@@ -102,7 +102,19 @@ h1{font:700 clamp(30px,4.6vw,44px)/1.05 var(--serif);letter-spacing:-.02em;margi
 .cr a{color:inherit}
 .bogi{position:relative;border:1px solid var(--ink);padding:20px 18px 10px;margin:18px 0 14px;font:16.5px/1.7 var(--serif)}
 .bogi::before{content:"보 기";position:absolute;top:-12px;left:50%;transform:translateX(-50%);background:var(--paper);padding:0 12px;font:500 14px var(--sans)}
-.bogi p{margin:0 0 8px;padding-left:1.7em;text-indent:-1.7em}
+.bogi p{margin:0 0 6px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center}
+.bogi .bt{padding-left:1.7em;text-indent:-1.7em}
+/* 보기 옆 ○/× 메모: 내 판단을 적어 두고, 채점 뒤 정답과 맞춰 본다 */
+.mk2{display:flex;gap:4px}
+.mkb{width:40px;height:40px;padding:0;border:1px dashed var(--rule);border-radius:50%;background:none;color:var(--mute);font:400 24px/1 var(--hand);display:grid;place-items:center}
+.mkb:hover:not(:disabled){border-color:var(--ink);color:var(--ink)}
+.mkb[aria-pressed=true]{border:1.5px solid var(--ink);background:var(--ink);color:var(--paper)}
+.mkb:disabled{cursor:default}
+.mkb.truth{border:2.5px solid var(--pen);color:var(--pen)}
+.mkb.truth[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--paper);box-shadow:0 0 0 2.5px var(--pen)}
+.mkb.miss{border-color:var(--pen);background:var(--pentint);color:var(--pen);text-decoration:line-through}
+.c.hint{border:1.5px dashed var(--ink)}
+.mkhint{font:13px var(--sans);color:var(--mute);margin:2px 0 0}
 .chs{display:grid;gap:2px;margin-top:6px}
 .chs.inl{display:flex;flex-wrap:wrap;gap:4px 10px}
 .c{position:relative;display:flex;gap:6px;align-items:flex-start;min-height:44px;padding:9px 10px;border:1px solid transparent;border-radius:8px;background:none;text-align:left;font:16.5px/1.55 var(--serif)}
@@ -178,7 +190,7 @@ h1{font:700 clamp(30px,4.6vw,44px)/1.05 var(--serif);letter-spacing:-.02em;margi
  <header class="top">
   <div>
    <h1>생명 시험 대비 문제</h1>
-   <p class="lede">효소, 세포호흡, 발효, 광합성. 두 필기 정리에서 시험장에 꼭 들고 가야 할 것과 틀리기 쉬운 것을 골라 만든 문제예요. 답을 고르면 바로 빨간 펜으로 채점되고 해설이 나와요.</p>
+   <p class="lede">효소, 세포호흡, 발효, 광합성. 두 필기 정리에서 시험장에 꼭 들고 가야 할 것과 틀리기 쉬운 것을 골라 만든 문제예요. 답을 고르면 바로 빨간 펜으로 채점되고 해설이 나와요. 답을 고르면 바로 빨간 펜으로 채점되고 해설이 나와요.lt;보기답을 고르면 바로 빨간 펜으로 채점되고 해설이 나와요.gt; 옆 ○ × 를 눌러 판단을 적어 두면, 채점 뒤 잘못 판단한 보기가 빨갛게 표시돼요.</p>
   </div>
   <div class="tally" id="tally"></div>
  </header>
@@ -204,7 +216,7 @@ const ALL7 = ['ㄱ', 'ㄴ', 'ㄷ', 'ㄱ, ㄴ', 'ㄱ, ㄷ', 'ㄴ, ㄷ', 'ㄱ, ㄴ
 const TYN = { mc: '객관식', ox: 'OX', sa: '단답', es: '서술' };
 const NUM = new Map(QS.map((q, i) => [q.id, i + 1]));
 const BYID = new Map(QS.map(q => [q.id, q]));
-let st = { a: {}, star: {}, f: { u: 'all', t: 'all', s: 'all' } };
+let st = { a: {}, star: {}, mk: {}, f: { u: 'all', t: 'all', s: 'all' } };
 
 const hash = s => { let h = 2166136261; for (const c of s) { h ^= c.codePointAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
 const order = (n, seed) => { let s = seed % 2147483646 + 1; const r = () => (s = s * 16807 % 2147483647) / 2147483647; const a = [...Array(n).keys()]; for (let i = n - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -248,13 +260,22 @@ const stemHTML = q => `<div class="stem">${q.q.replace(/<보기>/g, '&lt;보기&
 function bodyHTML(q) {
   const r = res(q.id), done = r && r.ok != null;
   if (q.ty === 'mc') {
-    const bogi = q.B ? `<div class="bogi">${q.B.map((b, i) => `<p>${LET[i]}. ${b.t}</p>`).join('')}</div>` : '';
+    const mk = st.mk[q.id] || {};
+    const mkBtn = (i, v, b) => {
+      const on = mk[i] === v, cls = done ? (!!b.v === !!v ? " truth" : on ? " miss" : "") : "";
+      return `<button type="button" class="mkb${cls}" data-act="mk" data-i="${i}" data-v="${v}" aria-pressed="${on}"${done ? ' disabled' : ''} aria-label="${LET[i]} ${v ? '옳다' : '틀리다'}고 표시">${v ? '○' : '×'}</button>`;
+    };
+    const bogi = q.B ? `<div class="bogi">${q.B.map((b, i) => `<p><span class="bt">${LET[i]}. ${b.t}</span><span class="mk2">${mkBtn(i, 1, b)}${mkBtn(i, 0, b)}</span></p>`).join('')}</div>` : '';
+    const full = q.B && q.B.every((_, i) => mk[i] != null);
+    const guess = full ? q.B.map((_, i) => mk[i] ? LET[i] : '').filter(Boolean).join(', ') : null;
+    const hintI = !done && guess ? q.C.indexOf(guess) : -1;
     const inl = q.C.every(c => c.length <= 12);
     const ch = q.C.map((c, i) => {
-      const cls = done ? (i === q.A ? ' ans' : '') + (i === r.v && !r.ok ? ' bad' : '') + (i === r.v ? ' pick' : '') : '';
+      const cls = done ? (i === q.A ? ' ans' : '') + (i === r.v && !r.ok ? ' bad' : '') + (i === r.v ? ' pick' : '') : (i === hintI ? ' hint' : '');
       return `<button class="c${cls}" data-act="mc" data-i="${i}"${done ? ' disabled' : ''}><span class="n">${CIR[i]}</span><span>${c}</span></button>`;
     }).join('');
-    return bogi + `<div class="chs${inl ? ' inl' : ''}">${ch}</div>`;
+    const note = !q.B || done ? '' : full ? (hintI >= 0 ? `<p class="mkhint">내 표시대로면 ${CIR[hintI]} (점선)</p>` : '<p class="mkhint">내 표시와 같은 조합이 선지에 없어요. 다시 따져 보세요.</p>') : '';
+    return bogi + `<div class="chs${inl ? ' inl' : ''}">${ch}</div>` + note;
   }
   if (q.ty === 'ox') {
     const b = (v, t) => {
@@ -369,7 +390,14 @@ document.addEventListener('click', e => {
   else if (act === 'es') { const v = document.getElementById('in-' + id).value; st.a[id] = { v, shown: true, ok: null }; refreshQ(id); }
   else if (act === 'self') { st.a[id].ok = t.dataset.v === '1'; refreshQ(id); }
   else if (act === 'fix') { st.a[id].ok = true; refreshQ(id); }
-  else if (act === 'redo') { delete st.a[id]; refreshQ(id); document.getElementById('q-' + id)?.querySelector('button.c,input,textarea')?.focus(); }
+  else if (act === 'mk') {
+    const i = +t.dataset.i, v = +t.dataset.v, m = st.mk[id] = st.mk[id] || {};
+    if (m[i] === v) delete m[i]; else m[i] = v;
+    if (!Object.keys(m).length) delete st.mk[id];
+    refreshQ(id);
+    document.querySelector(`#q-${id} .mkb[data-i="${i}"][data-v="${v}"]`)?.focus();
+  }
+  else if (act === 'redo') { delete st.a[id]; delete st.mk[id]; refreshQ(id); document.getElementById('q-' + id)?.querySelector('button.c,input,textarea')?.focus(); }
   else if (act === 'star') { st.star[id] = !st.star[id]; if (!st.star[id]) delete st.star[id]; refreshQ(id); }
   else if (act === 'f') { st.f[t.dataset.g] = t.dataset.v; renderCtl(); renderPaper(); save(); }
   else if (act === 'clearf') { st.f = { u: 'all', t: 'all', s: 'all' }; renderAll(); }
@@ -383,7 +411,7 @@ document.addEventListener('click', e => {
   }
   else if (act === 'reset') {
     if (!t.classList.contains('arm')) { t.classList.add('arm'); t.textContent = '한 번 더 누르면 모든 기록이 지워져요'; clearTimeout(armT); armT = setTimeout(() => { t.classList.remove('arm'); t.textContent = '기록 지우기'; }, 3500); }
-    else { st.a = {}; st.star = {}; renderAll(); }
+    else { st.a = {}; st.star = {}; st.mk = {}; renderAll(); }
   }
 });
 document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.omr-h')) { e.preventDefault(); e.target.click(); } });
@@ -405,8 +433,9 @@ document.addEventListener('input', e => {
 function start(data) {
   let saved = data && data.a ? data : null;
   if (!saved) { try { saved = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {} }
-  if (saved && typeof saved === 'object') st = { a: saved.a || {}, star: saved.star || {}, f: Object.assign({ u: 'all', t: 'all', s: 'all' }, saved.f) };
+  if (saved && typeof saved === 'object') st = { a: saved.a || {}, star: saved.star || {}, mk: saved.mk || {}, f: Object.assign({ u: 'all', t: 'all', s: 'all' }, saved.f) };
   for (const id of Object.keys(st.a)) if (!BYID.has(id)) delete st.a[id];
+  for (const id of Object.keys(st.mk)) if (!BYID.has(id)) delete st.mk[id];
   renderAll();
 }
 window.claude?.hot?.snapshot?.(() => st);
