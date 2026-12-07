@@ -64,6 +64,28 @@ button{cursor:pointer}
 .end{border:1px solid var(--ink);padding:8px 12px;font:13px/1.6 var(--sans);margin-top:8mm}
 .sah{border-top:2px solid var(--ink);border-bottom:1px solid var(--ink);padding:4px 0;margin:0 0 5mm;font:700 16px var(--serif);letter-spacing:.3em}
 .sah small{font:400 13px var(--sans);letter-spacing:0;margin-left:10px}
+/* 용지 전환 (넓은 화면에서만) */
+.psw{max-width:257mm;margin:0 auto 14px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:14px;color:var(--mute)}
+.psw button{min-height:40px;padding:4px 14px;border:1px solid var(--rule);border-radius:999px;background:var(--paper);color:var(--ink)}
+.psw button[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.paper-a4 .psw{max-width:210mm}
+@media screen and (max-width:1000px){.psw{display:none}}
+/* A4: 같은 2단, 글자를 줄이고 쪽마다 자동으로 채움 */
+.page.a4p{width:210mm;height:297mm;min-height:0;padding:8mm 9mm 6mm;font-size:12.3px;line-height:1.62}
+.a4p .cols{min-height:0;grid-template-rows:minmax(0,1fr)}
+.a4p .col{overflow:hidden;padding-right:4mm}.a4p .col+.col{padding:0 0 0 4mm}
+.a4p .q{margin-bottom:5mm}
+.a4p .qs{margin-bottom:4px}.a4p .fig{margin:5px 0 6px}.a4p .bogi{padding:13px 10px 2px;margin:11px 0 5px}.a4p .bogi p{margin-bottom:4px}
+.a4p .fsvg{width:calc(var(--w) * .64px)}.a4p .fig.small .fsvg{width:calc(var(--w) * .55px)}
+.a4p .dt,.a4p .feat,.a4p .exp,.a4p .eh,.a4p .exp p.eh,.a4p .words{font-size:11.8px}.a4p .dt th,.a4p .dt td{padding:3px 8px}.a4p .feat,.a4p .exp{padding:5px 9px;margin:6px 0}
+.a4p .tn,.a4p .rh,.a4p .pf,.a4p .ph-top,.a4p .bl,.a4p .end,.a4p .sah small{font-size:11.5px}
+.a4p .ch{font-size:12.3px;min-height:26px;padding:1px 2px}
+.a4p .ph1 h1{font-size:24px;margin:1mm 0 2.5mm}
+.a4p .ht,.a4p .nm{font-size:12px}
+.a4p .rh{margin-bottom:3mm}.a4p .pf{margin-top:2mm}.a4p .ph1{margin-bottom:4mm;padding-bottom:2.5mm}
+.a4p .bk{font-size:12.6px}.a4p .bk input{min-height:30px}
+.a4p .ans textarea{min-height:118px}
+.a4p .sah{font-size:14px;margin-bottom:4mm}
 
 .q{margin:0 0 7mm;scroll-margin-top:72px}
 .qs{margin:0 0 6px;text-align:justify}
@@ -221,12 +243,15 @@ button{cursor:pointer}
 @page{margin:0}
 @page exam{size:257mm 364mm;margin:0}
 @page key{size:A4;margin:13mm 0 14mm}
+@page examA4{size:A4;margin:0}
 @media print{
   :root,:root[data-theme]{color-scheme:light}
   body{background:#fff}
   .bar,.notice,.view[hidden]{display:none!important}
   .view{padding:0}
   .page{page:exam;width:257mm;height:364mm;min-height:0;margin:0;box-shadow:none;break-after:page;overflow:hidden}
+  .page.a4p{page:examA4;width:210mm;height:297mm}
+  .psw{display:none!important}
   .page:last-child{break-after:auto}
   .ch{padding:0 2px;min-height:0}
   .ch .cn::after,.ch .cn::before,.qn::after{display:none}
@@ -257,7 +282,7 @@ button{cursor:pointer}
   </div>
  </div>
 </div>
-<main class="view" id="v-exam" data-v="exam"></main>
+<main class="view" id="v-exam" data-v="exam"><div class="psw" role="group" aria-label="인쇄 용지"><span>인쇄 용지</span><button type="button" data-paper="b4">B4 (6쪽)</button><button type="button" data-paper="a4">A4</button><span>A4는 글자를 조금 줄여 2단으로 다시 배치합니다.</span></div><div id="pages"></div></main>
 <main class="view" id="v-omr" data-v="omr" hidden></main>
 <main class="view" id="v-key" data-v="key" hidden></main>
 <script src="figs.js"></script>
@@ -284,7 +309,7 @@ if (mcTotal !== 80 || saTotal !== 20) issues.push(`배점 합계 ${mcTotal} + ${
 if (issues.length) console.error('[모의평가 검사]', issues.join(' / '));
 
 let st;
-const fresh = () => ({ mc: {}, sa: {}, graded: false, self: {}, tm: { left: 3000, run: false, t0: 0 }, theme: null });
+const fresh = () => ({ mc: {}, sa: {}, graded: false, self: {}, tm: { left: 3000, run: false, t0: 0 }, theme: null, paper: 'b4' });
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
 
 /* ── 시험지 ── */
@@ -307,21 +332,76 @@ const saHTML = (q) => `<article class="q sa" id="s-${q.n}">
     <p class="qs"><b class="qn">[서답형 ${q.n}]</b> ${q.q} <span class="pt">[${q.pt}점]</span></p>
     ${q.body}<div class="ans">${saField(q, 'exam')}</div>
   </article>`;
-const itemHTML = id => typeof id === 'number' ? mcHTML(MCBY.get(id)) : id === 'sh' ? '<div class="sah">서답형<small>답은 답란에 쓰시오. 계산 문항은 단위까지 써야 한다.</small></div>' : saHTML(SA[+id.slice(1) - 1]);
+const END = '<div class="end">※ 확인 사항<br>선택형 답은 OMR 카드에, 서답형 답은 답란에 바르게 썼는지 확인하시오. 계산 문항은 단위를 빠뜨리면 0점이다.</div>';
+const itemHTML = id => typeof id === 'number' ? mcHTML(MCBY.get(id)) : id === 'sh' ? '<div class="sah">서답형<small>답은 답란에 쓰시오. 계산 문항은 단위까지 써야 한다.</small></div>' : id === 'end' ? END : saHTML(SA[+id.slice(1) - 1]);
 
-function renderExam() {
-  $('#v-exam').innerHTML = PAGES.map((cols, p) => `<section class="page" aria-label="시험지 ${p + 1}쪽">
-    ${p === 0 ? `<header class="ph1">
+const HEAD1 = `<header class="ph1">
       <div class="ph-top"><span>2026학년도 2학년 2학기 기말고사 대비</span><span>자체 제작 모의평가 · 연습용</span></div>
       <h1>세포와 물질대사</h1>
       <table class="ht"><tr><th>범위</th><td>Ⅱ-02 효소 · Ⅲ-01 세포 호흡 · Ⅲ-02 발효 · Ⅲ-03 광합성</td><th>시험 시간</th><td>50분</td></tr>
       <tr><th>문항 수</th><td>선택형 20문항(80점) · 서답형 5문항(20점)</td><th>총점</th><td>100점</td></tr></table>
       <div class="nm"><span>2학년 (&emsp;&emsp;)반</span><span>(&emsp;&emsp;)번</span><span>이름 (&emsp;&emsp;&emsp;&emsp;&emsp;)</span></div>
       <p class="notice">선지를 누르면 답이 표시되고 답안·채점 탭의 OMR 카드에도 같이 칠해집니다. 다 풀면 답안·채점 탭에서 채점하세요.</p>
-    </header>` : `<div class="rh"><span>세포와 물질대사 · 기말 대비 모의평가</span><span>${p === 5 ? '선택형 · 서답형' : '선택형'}</span></div>`}
-    <div class="cols">${cols.map(c => `<div class="col">${c.map(itemHTML).join('')}${p === 5 && c === cols[1] ? `<div class="end">※ 확인 사항<br>선택형 답은 OMR 카드에, 서답형 답은 답란에 바르게 썼는지 확인하시오. 계산 문항은 단위를 빠뜨리면 0점이다.</div>` : ''}</div>`).join('')}</div>
+    </header>`;
+const RH = k => `<div class="rh"><span>세포와 물질대사 · 기말 대비 모의평가</span><span>${k}</span></div>`;
+const usePaper = () => st.paper === 'a4' && matchMedia('(min-width: 1001px)').matches ? 'a4' : 'b4';
+let packing = 0;
+function renderExam() {
+  const paper = usePaper();
+  document.documentElement.classList.toggle('paper-a4', paper === 'a4');
+  document.querySelectorAll('[data-paper]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.paper === (st.paper || 'b4'))));
+  if (paper === 'a4') return packA4();
+  $('#pages').innerHTML = PAGES.map((cols, p) => `<section class="page" aria-label="시험지 ${p + 1}쪽">
+    ${p === 0 ? HEAD1 : RH(p === 5 ? '선택형 · 서답형' : '선택형')}
+    <div class="cols">${cols.map(c => `<div class="col">${c.map(itemHTML).join('')}${p === 5 && c === cols[1] ? END : ''}</div>`).join('')}</div>
     <footer class="pf">${p + 1} / ${PAGES.length}</footer>
   </section>`).join('');
+  return Promise.resolve();
+}
+/* A4: 문항을 차례로 넣다가 단이 넘치면 다음 단·다음 쪽으로 넘긴다. 서답형 제목은 서답형 1번과 함께 움직인다. */
+async function packA4() {
+  const run = ++packing;
+  try { await document.fonts.ready; } catch (e) {}
+  if (run !== packing) return;
+  const root = $('#pages'), order = [...MC.map(q => q.n), 'sh', 's1', 's2', 's3', 's4', 's5', 'end'];
+  root.innerHTML = '';
+  let p = -1, ci = 1, page = null, col = null;
+  const next = () => {
+    if (ci >= 1) { p++; root.insertAdjacentHTML('beforeend', `<section class="page a4p">${p === 0 ? HEAD1 : RH('')}<div class="cols"><div class="col"></div><div class="col"></div></div><footer class="pf"></footer></section>`); page = root.lastElementChild; ci = 0; }
+    else ci++;
+    col = page.querySelectorAll('.col')[ci];
+  };
+  const over = c => c.lastElementChild.getBoundingClientRect().bottom > c.getBoundingClientRect().bottom - 2;
+  next();
+  for (let k = 0; k < order.length; k++) {
+    const grp = order[k] === 'sh' ? [order[k], order[++k]] : [order[k]];
+    const html = grp.map(itemHTML).join('');
+    col.insertAdjacentHTML('beforeend', html);
+    if (over(col) && col.children.length > grp.length) {
+      grp.forEach(() => col.lastElementChild.remove());
+      next(); col.insertAdjacentHTML('beforeend', html);
+    }
+    if (over(col)) console.error('[모의평가 A4] 한 단에 들어가지 않는 문항', grp);
+  }
+  // 마지막 쪽 오른쪽 단이 비면 왼쪽 단의 끝 문항을 옮겨 두 단 높이를 맞춘다
+  const [lc, rc] = page.querySelectorAll('.col');
+  const hsum = c => [...c.children].reduce((s, k) => s + k.offsetHeight, 0);
+  if (!rc.children.length) {
+    while (lc.children.length > 1) {
+      const last = lc.lastElementChild, h = last.offsetHeight;
+      if (hsum(lc) - h < hsum(rc) + h) break;
+      rc.prepend(last);
+    }
+  }
+  const pages = [...root.querySelectorAll('.page')];
+  pages.forEach((pg, i) => {
+    pg.setAttribute('aria-label', `시험지 ${i + 1}쪽`);
+    pg.querySelector('.pf').textContent = `${i + 1} / ${pages.length}`;
+    const k = pg.querySelector('.rh span:last-child');
+    if (k) k.textContent = pg.querySelector('.sa') ? (pg.querySelector('.q:not(.sa)') ? '선택형 · 서답형' : '서답형') : '선택형';
+  });
+  root.dataset.pages = pages.length;
+  fillSA(); paint();
 }
 
 /* ── 답안·채점 ── */
@@ -446,6 +526,11 @@ function drawTheme() {
   $('#theme').textContent = '◐';
   $('#theme').setAttribute('aria-label', dark ? '밝은 화면으로' : '어두운 화면으로');
 }
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-paper]');
+  if (!b || b.dataset.paper === st.paper) return;
+  st.paper = b.dataset.paper; save(); renderExam().then(() => { fillSA(); paint(); });
+});
 $('#theme').addEventListener('click', () => {
   const dark = st.theme ? st.theme === 'dark' : sysDark();
   st.theme = dark ? 'light' : 'dark'; save(); drawTheme();
@@ -507,7 +592,10 @@ function start(data) {
   if (!saved) { try { saved = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {} }
   st = Object.assign(fresh(), saved && typeof saved === 'object' ? saved : {});
   if (!st.tm || typeof st.tm.left !== 'number') st.tm = fresh().tm;
-  renderExam(); renderOmr(); renderKey();
+  const qp = new URLSearchParams(location.search).get('paper');
+  if (qp === 'a4' || qp === 'b4') st.paper = qp;
+  renderOmr(); renderKey();
+  renderExam().then(() => { fillSA(); paint(); route(); });
   fillSA(); paint(); renderResult(); drawTheme(); runTimer(); route();
 }
 window.claude?.hot?.snapshot?.(() => st);
