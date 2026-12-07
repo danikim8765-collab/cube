@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>세포와 물질대사 기말 대비 모의평가</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&family=Nanum+Pen+Script&family=Noto+Serif+KR:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE 시험지 문체 그대로. 화면 안내는 짧은 평서문
+   IDEA 학교 B4 2단 시험지 + 분홍 OMR 카드 + 빨간 펜 해설지
+   PICTURE 회색 책상 위 B4 시험지 6장. 명조 문항, <보 기> 상자, 먹선 그림. 채점하면 선생님 빨간 펜이 얹힘
+   COLOUR 종이 흰색·먹색, OMR 분홍 #e0577e, 채점·함정 빨강 #d9302c
+   TYPE Noto Serif KR(문항) · IBM Plex Sans KR(조작부·표·그림) · Nanum Pen Script(채점 표시)
+   LAYOUT 넓으면 실제 B4 크기 2단, 좁으면 1단. 위 고정 막대에 시험지/답안·채점/해설지 탭과 50분 타이머 */
+:root{color-scheme:light dark;
+--desk:light-dark(#e7e6e1,#0b0b0b);--paper:light-dark(#ffffff,#1a1a1a);--ink:light-dark(#141414,#ececec);--mute:light-dark(#5b5b5b,#a8a8a8);
+--rule:light-dark(#d6d6d2,#3a3a3a);--shade:light-dark(#ececea,#2f2f2f);--liq:light-dark(#dbe7f2,#22303d);
+--pen:light-dark(#d9302c,#ff6e64);--pentint:light-dark(#fdf0ef,#2b1817);--omr:light-dark(#e0577e,#ff8fab);--omrtint:light-dark(#fff3f7,#26181d);
+--serif:"Noto Serif KR","Nanum Myeongjo",serif;--sans:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;--hand:"Nanum Pen Script",cursive}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--desk);color:var(--ink);font:16px/1.6 var(--sans);overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--omr);outline-offset:2px}
+[hidden]{display:none!important}
+
+/* 고정 막대 */
+.bar{position:sticky;top:0;z-index:5;background:var(--paper);border-bottom:2px solid var(--ink)}
+.bar-in{max-width:1100px;margin:0 auto;padding:0 max(12px,env(safe-area-inset-left,0px));display:flex;align-items:center;gap:6px 18px;flex-wrap:wrap;min-height:56px}
+.bt{font:700 16px var(--serif);margin-right:auto;white-space:nowrap}
+.bt small{font:400 13px var(--sans);color:var(--mute);margin-left:8px}
+.tabs{display:flex;gap:2px}
+.tabs a{display:flex;align-items:center;min-height:44px;padding:0 12px;color:var(--mute);text-decoration:none;border-bottom:3px solid transparent;font-weight:500}
+.tabs a[aria-current=page]{color:var(--ink);border-bottom-color:var(--ink)}
+.tools{display:flex;gap:6px;align-items:center}
+.tbtn{min-height:40px;padding:4px 12px;border:1px solid var(--rule);border-radius:999px;background:var(--paper);font-size:14px;font-variant-numeric:tabular-nums}
+.tbtn.run{border-color:var(--ink)}
+.tbtn.over{border-color:var(--pen);color:var(--pen)}
+@media screen and (max-width:720px){.bt{display:none}.bar-in{flex-wrap:nowrap;gap:4px;min-height:48px}.tabs a{padding:0 7px;font-size:15px}.tools{margin-left:auto;gap:4px}.tbtn{padding:4px 10px}#theme{min-width:44px;padding:4px}}
+
+.view{padding:24px 12px 48px}
+
+/* 시험지 */
+.page{background:var(--paper);width:257mm;min-height:364mm;margin:0 auto 26px;padding:12mm 12mm 8mm;display:flex;flex-direction:column;box-shadow:0 1px 3px rgb(0 0 0/.12),0 8px 24px rgb(0 0 0/.08);font:14px/1.72 var(--serif)}
+.rh{display:flex;justify-content:space-between;font:13px var(--sans);border-bottom:3px double var(--ink);padding-bottom:4px;margin-bottom:6mm}
+.ph1{border-bottom:3px double var(--ink);margin-bottom:5mm;padding-bottom:3mm}
+.ph-top{display:flex;justify-content:space-between;font:13px var(--sans);color:var(--mute)}
+.ph1 h1{font:700 28px/1.2 var(--serif);text-align:center;letter-spacing:.35em;margin:2mm 0 3mm;padding-left:.35em}
+.ht{width:100%;border-collapse:collapse;font:13.5px var(--sans)}
+.ht th,.ht td{border:1px solid var(--ink);padding:4px 8px;text-align:center}
+.ht th{background:var(--shade);font-weight:500;width:13%}
+.nm{display:flex;justify-content:flex-end;gap:1.2em;font:14px var(--sans);margin-top:2mm}
+.nm span{white-space:nowrap}
+.notice{font:13px/1.6 var(--sans);color:var(--mute);margin:3mm 0 0;padding:6px 10px;border:1px dashed var(--rule)}
+.cols{display:grid;grid-template-columns:1fr 1fr;flex:1}
+.col{padding:0 5mm 0 0}
+.col+.col{padding:0 0 0 5mm;border-left:1px solid var(--ink)}
+.col>:last-child{margin-bottom:0}
+.pf{text-align:center;font:13px var(--sans);border-top:1px solid var(--ink);padding-top:3px;margin-top:4mm}
+.end{border:1px solid var(--ink);padding:8px 12px;font:13px/1.6 var(--sans);margin-top:8mm}
+.sah{border-top:2px solid var(--ink);border-bottom:1px solid var(--ink);padding:4px 0;margin:0 0 5mm;font:700 16px var(--serif);letter-spacing:.3em}
+.sah small{font:400 13px var(--sans);letter-spacing:0;margin-left:10px}
+
+.q{margin:0 0 7mm;scroll-margin-top:72px}
+.qs{margin:0 0 6px;text-align:justify}
+.qn{font-weight:700;margin-right:.25em;position:relative;display:inline-block}
+.qn.ok::after{content:"";position:absolute;inset:-7px -8px -6px -9px;border:2.5px solid var(--pen);border-radius:50%;transform:rotate(-8deg)}
+.qn.ng::after{content:"";position:absolute;left:-6px;right:-6px;top:50%;border-top:3px solid var(--pen);transform:rotate(-38deg)}
+.pt,.nw{white-space:nowrap}
+.fig{margin:8px 0 10px;overflow-x:auto}
+.fsvg{display:block;margin:0 auto;width:calc(var(--w) * .8px);max-width:100%;height:auto;color:var(--ink)}
+.fig.small .fsvg{width:calc(var(--w) * .7px)}
+.fsvg text{fill:currentColor;font:14px var(--sans);paint-order:stroke;stroke:var(--paper);stroke-width:4px;stroke-linejoin:round}
+.fsvg .sm{font-size:13.5px}.fsvg .xs{font-size:12.5px}.fsvg .it{font:italic 16px var(--serif)}.fsvg .rom{font-size:16px;font-weight:700}
+.ln{fill:none;stroke:currentColor;stroke-width:1.5}
+.thick{stroke-width:2.3}.thin{stroke-width:1.1}.dash{stroke-dasharray:7 4}.dot{stroke-dasharray:2 3}
+.dot2{stroke-dasharray:1 4.5;stroke-width:2.8;stroke-linecap:round}
+.box{fill:var(--paper);stroke:currentColor;stroke-width:1.4}
+.dotf{fill:currentColor}
+.liqs{stroke:var(--liq);fill:none}.gass{stroke:var(--paper)}.liq2{fill:var(--liq);stroke:currentColor;stroke-width:2.3}.liqf{fill:var(--liq)}
+.bagf{fill:url(#dots);stroke:currentColor;stroke-width:1.6}
+.spot{fill:color-mix(in srgb,var(--ink) 45%,transparent);stroke:currentColor;stroke-width:1}
+.sac{fill:color-mix(in srgb,var(--ink) 12%,var(--paper));stroke:currentColor;stroke-width:1.3}
+
+.feat,.exp{border:1px solid var(--ink);padding:6px 10px;margin:8px 0;font:13.5px/1.65 var(--sans)}
+.feat p,.exp p{margin:2px 0;padding-left:2em;text-indent:-2em}
+.exp p.pl{padding-left:0;text-indent:0}
+.exp p.eh,.eh{font:700 13.5px var(--sans);margin:8px 0 2px;padding:0;text-indent:0}
+.exp p.eh:first-child{margin-top:0}
+.dt{border-collapse:collapse;margin:6px auto;font:13.5px/1.45 var(--sans)}
+.dt th,.dt td{border:1px solid var(--ink);padding:4px 10px;text-align:center}
+.dt thead th{background:var(--shade);font-weight:500}
+.dt tbody th{font-weight:500}
+.dt.wide{width:100%}.dt.wide td,.dt.wide th{padding:4px 5px}
+.dt.left td:last-child{text-align:left}
+.tn{font:13px var(--sans);text-align:right;margin:2px 0 6px}
+.words{border:1px solid var(--ink);text-align:center;padding:6px;font:14px var(--sans);margin:8px 0}
+
+.bogi{position:relative;border:1px solid var(--ink);padding:15px 12px 4px;margin:14px 0 8px}
+.bl{position:absolute;top:-.8em;left:50%;transform:translateX(-50%);background:var(--paper);padding:0 .7em;font:13.5px var(--sans);letter-spacing:.25em;white-space:nowrap}
+.bogi p{margin:0 0 6px;padding-left:1.6em;text-indent:-1.6em}
+.chs{display:flex;flex-wrap:wrap;gap:0 16px}
+.ch{border:0;background:none;padding:4px 2px;min-height:40px;font:14px var(--serif);display:inline-flex;align-items:center;gap:5px;border-radius:4px}
+.ch:hover{background:var(--shade)}
+.cn{position:relative;display:inline-block;width:1.2em;text-align:center}
+.ch[aria-pressed=true] .cn::after{content:"";position:absolute;inset:-4px -5px -3px;border:2px solid var(--ink);border-radius:50%;transform:rotate(-7deg)}
+.ch.cor .cn::before,.bub.cor::before{content:"";position:absolute;inset:-7px -8px -6px;border:2.5px solid var(--pen);border-radius:50%;transform:rotate(10deg)}
+
+/* 서답형 답 칸 */
+.ans{border:1px solid var(--ink);padding:8px 10px;margin-top:8px;display:grid;gap:6px}
+.bk{display:flex;align-items:center;gap:8px;font:14px var(--sans)}
+.bk span{flex:none;min-width:2em}
+.bk input{flex:1;min-height:40px;border:0;border-bottom:1px solid var(--ink);background:transparent;padding:4px 2px;font:15px var(--sans)}
+.ans textarea{width:100%;min-height:150px;border:0;background:repeating-linear-gradient(transparent 0 31px,var(--rule) 31px 32px);line-height:32px;padding:0 2px;font:15px/32px var(--sans);resize:vertical}
+
+/* 답안·채점 */
+.ow{max-width:1080px;margin:0 auto;display:grid;gap:24px}
+@media(min-width:900px){.ow{grid-template-columns:400px minmax(0,1fr);align-items:start}.omr{position:sticky;top:80px}}
+.card{background:var(--paper);border:1px solid var(--rule);padding:18px}
+.card h2{font:700 20px var(--serif);margin:0 0 10px}
+.card h3{font:700 16px var(--serif);margin:18px 0 6px}
+.omr{background:var(--omrtint);border:2px solid var(--omr);padding:0}
+.omr h2{background:var(--omr);color:#fff;font:700 15px var(--sans);letter-spacing:.2em;margin:0;padding:8px 14px}
+.og{display:grid;grid-template-columns:1fr 1fr}
+.og>div+div{border-left:2px solid var(--omr)}
+.orow{display:grid;grid-template-columns:2.4em repeat(5,1fr);align-items:center;border-bottom:1px solid color-mix(in srgb,var(--omr) 30%,transparent)}
+.orow:nth-child(5n){border-bottom:2px solid var(--omr)}
+.orow b{font:700 14px var(--sans);text-align:center;color:var(--omr);position:relative}
+.orow b.ok,.orow b.ng{color:var(--pen)}
+.orow b.ng::after{content:"";position:absolute;left:2px;right:2px;top:50%;border-top:2.5px solid var(--pen);transform:rotate(-35deg)}
+.orow b.ok::after{content:"";position:absolute;inset:-2px 4px;border:2px solid var(--pen);border-radius:50%}
+.bub{border:0;background:none;min-height:40px;padding:0;display:grid;place-items:center;position:relative}
+.bub span{display:block;width:20px;height:30px;border:1.5px solid var(--omr);border-radius:10px;font:12px/27px var(--sans);color:var(--omr);text-align:center}
+.bub[aria-pressed=true] span{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.bub.cor::before{inset:2px calc(50% - 16px)}
+@media screen and (max-width:520px){.og{grid-template-columns:1fr}.og>div+div{border-left:0;border-top:2px solid var(--omr)}}
+.sab{display:grid;gap:4px;padding:10px 0;border-bottom:1px solid var(--rule)}
+.sab>b{font:700 14px var(--sans)}
+.sab textarea{min-height:110px;border:1px solid var(--rule);background:var(--paper);padding:8px;line-height:1.6;font:15px/1.6 var(--sans)}
+.sab .bk input{border:1px solid var(--rule);border-radius:4px;padding:6px 8px}
+.acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+.btn{min-height:44px;padding:8px 18px;border:1px solid var(--ink);border-radius:6px;background:var(--ink);color:var(--paper);font-weight:500}
+.btn.ghost{background:none;color:var(--mute);border-color:transparent;text-decoration:underline}
+.btn.ghost.arm{color:var(--pen)}
+.hint{font-size:14px;color:var(--mute);margin:6px 0 0}
+.score{display:flex;flex-wrap:wrap;gap:18px 30px;align-items:flex-end;border-bottom:2px solid var(--ink);padding-bottom:12px}
+.score div{display:grid}
+.score span{font-size:13px;color:var(--mute)}
+.score b{font:700 28px/1.15 var(--serif);font-variant-numeric:tabular-nums}
+.score .tot b{font:400 54px/1 var(--hand);color:var(--pen);transform:rotate(-4deg);transform-origin:left bottom}
+.rl{list-style:none;margin:0;padding:0}
+.rl li{display:grid;grid-template-columns:3.2em 1fr;gap:4px 10px;padding:9px 0;border-bottom:1px solid var(--rule);font-size:15px}
+.rl li b{font:700 15px var(--serif);color:var(--pen)}
+.rl a{color:inherit}
+.rl small{display:block;color:var(--mute);font-size:13.5px}
+.sg{padding:12px 0;border-bottom:1px solid var(--rule)}
+.sg .mine{white-space:pre-wrap;background:var(--shade);padding:8px 10px;border-radius:4px;font-size:15px;margin:6px 0}
+.sg .model{border-left:3px solid var(--pen);padding:4px 10px;font-size:15px}
+.sg ul{margin:6px 0;padding-left:1.2em;font-size:14px;color:var(--mute)}
+.pts{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:6px;font-size:14px}
+.pts button{min-width:44px;min-height:40px;border:1px solid var(--rule);border-radius:6px;background:var(--paper)}
+.pts button[aria-pressed=true]{background:var(--pen);border-color:var(--pen);color:#fff}
+
+/* 해설지 */
+.key{max-width:210mm;margin:0 auto;background:var(--paper);padding:14mm 14mm 10mm;box-shadow:0 1px 3px rgb(0 0 0/.12);font:15px/1.7 var(--sans)}
+.kt{border-bottom:3px double var(--ink);padding-bottom:6px;margin-bottom:18px}
+.kt h1{font:700 26px/1.25 var(--serif);margin:0}
+.kt p{margin:4px 0 0;color:var(--mute);font-size:14px}
+.key h2{font:700 19px var(--serif);margin:26px 0 8px;padding-bottom:4px;border-bottom:1px solid var(--ink)}
+.at{width:100%;border-collapse:collapse;font-size:14px;margin:6px 0 12px}
+.at th,.at td{border:1px solid var(--rule);padding:6px 8px;text-align:left;vertical-align:top}
+.at thead th{background:var(--shade);font-weight:500}
+.at td:last-child{white-space:nowrap}
+.at.facts td:last-child{white-space:normal}
+.qa{display:grid;grid-template-columns:repeat(10,1fr);border:1px solid var(--ink);margin:8px 0 6px}
+.qa div{display:grid;text-align:center;border-right:1px solid var(--rule);border-bottom:1px solid var(--rule);padding:4px 0}
+.qa div:nth-child(10n){border-right:0}
+.qa div:nth-child(n+11){border-bottom:0}
+.qa span{font-size:13px;color:var(--mute)}
+.qa b{font:700 19px var(--serif)}
+.qa small{font-size:13px;color:var(--mute)}
+@media screen and (max-width:560px){.qa{grid-template-columns:repeat(5,1fr)}.qa div:nth-child(5n){border-right:0}.qa div:nth-child(n+11){border-bottom:1px solid var(--rule)}.qa div:nth-child(n+16){border-bottom:0}}
+.k{padding:16px 0 14px;border-bottom:1px solid var(--rule);break-inside:avoid;scroll-margin-top:72px}
+.kh{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin-bottom:6px}
+.kn{font:700 22px var(--serif)}
+.ka{font:700 18px var(--serif)}
+.ka i{font-style:normal;color:var(--pen)}
+.kh span{font-size:13.5px;color:var(--mute)}
+.lv{letter-spacing:.1em}
+.mine-tag{font-size:13.5px;padding:1px 8px;border-radius:4px;border:1px solid var(--rule)}
+.mine-tag.ng{border-color:var(--pen);color:var(--pen)}
+.ks{background:var(--shade);padding:8px 12px;border-radius:4px;font-size:14.5px;margin:6px 0}
+.kox{list-style:none;margin:6px 0;padding:0}
+.kox li{display:grid;grid-template-columns:1.6em 1.6em 1fr;gap:6px;padding:3px 0;align-items:baseline}
+.kox b{font:700 15px var(--serif)}
+.mk{font:400 24px/1 var(--hand);color:var(--pen);text-align:center}
+.trap{border:1.5px solid var(--pen);background:var(--pentint);border-radius:4px;padding:8px 12px;margin:8px 0 6px}
+.trap h4{margin:0 0 2px;font:700 14px var(--sans);color:var(--pen);letter-spacing:.05em}
+.trap ul{margin:0;padding-left:1.1em}
+.trap li{margin:2px 0}
+.src{font-size:13.5px;color:var(--mute);margin:4px 0 0}
+.crit{margin:4px 0;padding-left:1.2em;font-size:14.5px}
+
+@media screen and (max-width:1000px){
+  .page{width:auto;max-width:760px;min-height:0;padding:22px 18px 14px;font-size:16px}
+  .cols{grid-template-columns:1fr}
+  .col,.col+.col{padding:0;border:0}
+  .ph1 h1{font-size:26px;letter-spacing:.15em}
+  .fsvg{min-width:min(340px,100%)}
+  .ch{min-height:44px;font-size:16px}
+  .qs{text-align:left}
+  .dt,.feat,.exp{font-size:14.5px}
+  .key{padding:24px 18px}
+}
+@media screen and (max-width:560px){.view{padding:14px 8px 40px}.nm{justify-content:flex-start;flex-wrap:wrap}.ht th{width:auto}.fig{margin-left:-6px;margin-right:-6px}}
+
+@page{margin:0}
+@page exam{size:257mm 364mm;margin:0}
+@page key{size:A4;margin:13mm 0 14mm}
+@media print{
+  :root,:root[data-theme]{color-scheme:light}
+  body{background:#fff}
+  .bar,.notice,.view[hidden]{display:none!important}
+  .view{padding:0}
+  .page{page:exam;width:257mm;height:364mm;min-height:0;margin:0;box-shadow:none;break-after:page;overflow:hidden}
+  .page:last-child{break-after:auto}
+  .ch{padding:0 2px;min-height:0}
+  .ch .cn::after,.ch .cn::before,.qn::after{display:none}
+  .bk input{border-bottom:1px solid #000}
+  .ans textarea{resize:none}
+  .key{page:key;box-shadow:none;padding:0 14mm;max-width:none}
+  .mine-tag{display:none}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <defs>
+  <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker>
+  <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="currentColor" stroke-width="1.3"/></pattern>
+  <pattern id="dots" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="3.5" cy="3.5" r="1" fill="currentColor"/></pattern>
+ </defs>
+</svg>
+<div class="bar">
+ <div class="bar-in">
+  <div class="bt">세포와 물질대사 모의평가<small>기말 대비 · 자체 제작</small></div>
+  <nav class="tabs" aria-label="보기 전환">
+   <a href="#exam" data-v="exam">시험지</a><a href="#omr" data-v="omr">답안·채점</a><a href="#key" data-v="key">해설지</a>
+  </nav>
+  <div class="tools">
+   <button class="tbtn" id="tm" type="button" aria-label="50분 타이머">▶ 50:00</button>
+   <button class="tbtn" id="theme" type="button" aria-label="화면 밝기 바꾸기">◐</button>
+  </div>
+ </div>
+</div>
+<main class="view" id="v-exam" data-v="exam"></main>
+<main class="view" id="v-omr" data-v="omr" hidden></main>
+<main class="view" id="v-key" data-v="key" hidden></main>
+<script src="figs.js"></script>
+<script src="exam.js"></script>
+<script>
+{
+const KEY = 'bio-mock-v1', CIRC = '①②③④⑤', JAMO = 'ㄱㄴㄷ';
+const ASK = '이에 대한 설명으로 옳은 것만을 <span class="nw">&lt;보기&gt;</span>에서 있는 대로 고른 것은?';
+const PAGES = [
+  [[1, 2], [3]], [[4, 5], [6, 7]], [[8, 9], [10, 11]], [[12, 13], [14, 15]], [[16, 17], [18, 19]], [[20, 'sh', 's1', 's2'], ['s3', 's4', 's5']],
+];
+const MCBY = new Map(MC.map(q => [q.n, q]));
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const r1 = v => Math.round(v * 10) / 10;
+
+/* 정답·배점 검사: ox와 선지 조합에서 계산한 답이 a와 같아야 한다 */
+const setLabel = s => s.map(i => JAMO[i]).join(', ');
+const calc = q => SETS[q.set].findIndex(s => s.length === q.ox.filter(Boolean).length && s.every(i => q.ox[i])) + 1;
+const issues = [];
+MC.forEach(q => { if (calc(q) !== q.a) issues.push(`${q.n}번: 계산 ${calc(q)} ≠ 표기 ${q.a}`); });
+const mcTotal = r1(MC.reduce((s, q) => s + q.pt, 0)), saTotal = SA.reduce((s, q) => s + q.pt, 0);
+if (mcTotal !== 80 || saTotal !== 20) issues.push(`배점 합계 ${mcTotal} + ${saTotal}`);
+if (issues.length) console.error('[모의평가 검사]', issues.join(' / '));
+
+let st;
+const fresh = () => ({ mc: {}, sa: {}, graded: false, self: {}, tm: { left: 3000, run: false, t0: 0 }, theme: null });
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
+
+/* ── 시험지 ── */
+const figHTML = (q) => q.fig ? `<div class="fig${q.figSmall ? ' small' : ''}">${FIG[q.fig]()}</div>` : '';
+const mcHTML = (q) => {
+  const ask = `${q.ask || ASK} <span class="pt">[${q.pt}점]</span>`;
+  return `<article class="q" id="q-${q.n}">
+    <p class="qs"><b class="qn" data-qn="${q.n}">${q.n}.</b> ${q.stem}${q.askAfter ? '' : ' ' + ask}</p>
+    ${q.pre || ''}${figHTML(q)}${q.after || ''}
+    ${q.askAfter ? `<p class="qs">${ask}</p>` : ''}
+    <div class="bogi"><span class="bl">&lt;보 기&gt;</span>${q.box.map((t, i) => `<p>${JAMO[i]}. ${t}</p>`).join('')}</div>
+    <div class="chs" role="group" aria-label="${q.n}번 답 고르기">${SETS[q.set].map((s, i) =>
+      `<button type="button" class="ch" data-q="${q.n}" data-c="${i + 1}" aria-pressed="false"><span class="cn">${CIRC[i]}</span>${setLabel(s)}</button>`).join('')}</div>
+  </article>`;
+};
+const saField = (q, ctx) => q.blanks
+  ? q.blanks.map((b, i) => `<label class="bk"><span>${b}</span><input type="text" data-sa="${q.n}" data-i="${i}" aria-label="서답형 ${q.n}번 ${b}" autocomplete="off"></label>`).join('')
+  : `<textarea data-sa="${q.n}" data-i="t" aria-label="서답형 ${q.n}번 답" rows="${ctx === 'exam' ? 6 : 4}"></textarea>`;
+const saHTML = (q) => `<article class="q sa" id="s-${q.n}">
+    <p class="qs"><b class="qn">[서답형 ${q.n}]</b> ${q.q} <span class="pt">[${q.pt}점]</span></p>
+    ${q.body}<div class="ans">${saField(q, 'exam')}</div>
+  </article>`;
+const itemHTML = id => typeof id === 'number' ? mcHTML(MCBY.get(id)) : id === 'sh' ? '<div class="sah">서답형<small>답은 답란에 쓰시오. 계산 문항은 단위까지 써야 한다.</small></div>' : saHTML(SA[+id.slice(1) - 1]);
+
+function renderExam() {
+  $('#v-exam').innerHTML = PAGES.map((cols, p) => `<section class="page" aria-label="시험지 ${p + 1}쪽">
+    ${p === 0 ? `<header class="ph1">
+      <div class="ph-top"><span>2026학년도 2학년 2학기 기말고사 대비</span><span>자체 제작 모의평가 · 연습용</span></div>
+      <h1>세포와 물질대사</h1>
+      <table class="ht"><tr><th>범위</th><td>Ⅱ-02 효소 · Ⅲ-01 세포 호흡 · Ⅲ-02 발효 · Ⅲ-03 광합성</td><th>시험 시간</th><td>50분</td></tr>
+      <tr><th>문항 수</th><td>선택형 20문항(80점) · 서답형 5문항(20점)</td><th>총점</th><td>100점</td></tr></table>
+      <div class="nm"><span>2학년 (&emsp;&emsp;)반</span><span>(&emsp;&emsp;)번</span><span>이름 (&emsp;&emsp;&emsp;&emsp;&emsp;)</span></div>
+      <p class="notice">선지를 누르면 답이 표시되고 답안·채점 탭의 OMR 카드에도 같이 칠해집니다. 다 풀면 답안·채점 탭에서 채점하세요.</p>
+    </header>` : `<div class="rh"><span>세포와 물질대사 · 기말 대비 모의평가</span><span>${p === 5 ? '선택형 · 서답형' : '선택형'}</span></div>`}
+    <div class="cols">${cols.map(c => `<div class="col">${c.map(itemHTML).join('')}${p === 5 && c === cols[1] ? `<div class="end">※ 확인 사항<br>선택형 답은 OMR 카드에, 서답형 답은 답란에 바르게 썼는지 확인하시오. 계산 문항은 단위를 빠뜨리면 0점이다.</div>` : ''}</div>`).join('')}</div>
+    <footer class="pf">${p + 1} / ${PAGES.length}</footer>
+  </section>`).join('');
+}
+
+/* ── 답안·채점 ── */
+function renderOmr() {
+  const col = (a, b) => `<div>${Array.from({ length: b - a + 1 }, (_, k) => a + k).map(n => `<div class="orow"><b data-qn="${n}">${n}</b>${[1, 2, 3, 4, 5].map(c =>
+    `<button type="button" class="bub" data-q="${n}" data-c="${c}" aria-pressed="false" aria-label="${n}번 ${c}번"><span>${c}</span></button>`).join('')}</div>`).join('')}</div>`;
+  $('#v-omr').innerHTML = `<div class="ow">
+    <section class="card omr" aria-label="선택형 OMR 카드"><h2>선택형 답안</h2><div class="og">${col(1, 10)}${col(11, 20)}</div></section>
+    <div style="display:grid;gap:24px">
+      <section class="card" id="res" hidden></section>
+      <section class="card"><h2>서답형 답안</h2>
+        ${SA.map(q => `<div class="sab"><b>서답형 ${q.n}</b>${saField(q, 'omr')}</div>`).join('')}
+        <div class="acts"><button type="button" class="btn" id="grade">채점하기</button><button type="button" class="btn ghost" id="reset">처음부터 다시</button></div>
+        <p class="hint" id="ghint">선택형은 자동으로 채점됩니다. 서답형은 모범 답안과 채점 기준을 보고 직접 점수를 매기세요.</p>
+      </section>
+    </div>
+  </div>`;
+}
+
+const mcScore = () => MC.reduce((s, q) => s + (st.mc[q.n] === q.a ? q.pt : 0), 0);
+const saText = q => q.blanks ? q.blanks.map((b, i) => `${b} ${(st.sa[q.n] || {})[i] || '(빈칸)'}`).join('\n') : ((st.sa[q.n] || {}).t || '(빈칸)');
+function renderResult() {
+  const el = $('#res');
+  if (!st.graded) { el.hidden = true; $('#grade').textContent = '채점하기'; return; }
+  el.hidden = false; $('#grade').textContent = '다시 채점';
+  const right = MC.filter(q => st.mc[q.n] === q.a).length, mc = r1(mcScore());
+  const saDone = SA.filter(q => st.self[q.n] != null).length, sa = SA.reduce((s, q) => s + (st.self[q.n] || 0), 0);
+  const wrong = MC.filter(q => st.mc[q.n] !== q.a);
+  el.innerHTML = `<h2>채점 결과</h2>
+    <div class="score"><div><span>선택형</span><b>${mc} / 80</b></div><div><span>맞힌 문항</span><b>${right} / 20</b></div>
+      <div><span>서답형 (${saDone}/5 채점)</span><b>${sa} / 20</b></div><div class="tot"><span>총점</span><b>${r1(mc + sa)}</b></div></div>
+    <h3>틀린 선택형 ${wrong.length ? `${wrong.length}문항` : '없음'}</h3>
+    ${wrong.length ? `<ul class="rl">${wrong.map(q => `<li><b>${q.n}번</b><div>내 답 ${st.mc[q.n] ? CIRC[st.mc[q.n] - 1] : '없음'} → 정답 ${CIRC[q.a - 1]} · ${q.pt}점
+      <small>함정: ${q.trap[0].replace(/<[^>]+>/g, '')}</small><a href="#key-${q.n}">해설 보기</a></div></li>`).join('')}</ul>` : '<p class="hint">선택형 만점입니다.</p>'}
+    <h3>서답형 직접 채점</h3>
+    ${SA.map(q => `<div class="sg"><b>서답형 ${q.n}</b> <span class="hint">${q.unit}</span>
+      <div class="mine">${esc(saText(q))}</div>
+      <div class="model">모범 답안: ${q.model}</div>
+      <ul>${q.crit.map(c => `<li>${c}</li>`).join('')}</ul>
+      <div class="pts" role="group" aria-label="서답형 ${q.n}번 점수"><span>내 점수</span>${[0, 1, 2, 3, 4].map(v => `<button type="button" data-self="${q.n}" data-v="${v}" aria-pressed="${st.self[q.n] === v}">${v}</button>`).join('')}</div>
+    </div>`).join('')}`;
+}
+
+/* ── 해설지 ── */
+function renderKey() {
+  const A = ANALYSIS;
+  const mineTag = q => {
+    if (!st.graded) return '';
+    const m = st.mc[q.n];
+    return m === q.a ? '<span class="mine-tag">내 답 맞음</span>' : `<span class="mine-tag ng">내 답 ${m ? CIRC[m - 1] : '없음'}</span>`;
+  };
+  $('#v-key').innerHTML = `<article class="key">
+    <header class="kt"><h1>해설지 · 세포와 물질대사 기말 대비 모의평가</h1><p>정답, 보기별 판단 근거, 함정 포인트, 출제 근거(교과서·필기·PPT·보충)</p></header>
+    <h2>1. 중간고사 분석</h2>
+    <table class="at facts"><tbody>${A.facts.map(([a, b]) => `<tr><th scope="row" style="width:22%">${a}</th><td>${b}</td></tr>`).join('')}</tbody></table>
+    <table class="at"><thead><tr><th>나온 형식</th><th>특징</th><th>이 모의고사</th></tr></thead><tbody>${A.kinds.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</tbody></table>
+    <table class="at"><thead><tr><th>함정 유형</th><th>방식</th><th>이 모의고사</th></tr></thead><tbody>${A.traps.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</tbody></table>
+    <h2>2. 빠른 정답</h2>
+    <div class="qa">${MC.map(q => `<div><span>${q.n}</span><b>${CIRC[q.a - 1]}</b><small>${q.pt}</small></div>`).join('')}</div>
+    <p class="src">서답형: ${SA.map(q => `${q.n}) ${q.model.length > 40 ? '서술형' : q.model}`).join(' &nbsp; ')}</p>
+    <h2>3. 선택형 해설</h2>
+    ${MC.map(q => `<section class="k" id="key-${q.n}">
+      <div class="kh"><span class="kn">${q.n}</span><span class="ka">정답 <i>${CIRC[q.a - 1]}</i> ${setLabel(SETS[q.set][q.a - 1])}</span>
+        <span>${q.pt}점 · ${q.unit} · ${q.type}</span><span class="lv" aria-label="난도 ${q.lv}단계">난도 ${'●'.repeat(q.lv)}${'○'.repeat(3 - q.lv)}</span>${mineTag(q)}</div>
+      ${q.sol ? `<div class="ks">${q.sol}</div>` : ''}
+      <ul class="kox">${q.why.map((w, i) => `<li><b>${JAMO[i]}</b><span class="mk" aria-label="${q.ox[i] ? '옳음' : '틀림'}">${q.ox[i] ? '○' : '×'}</span><span>${w}</span></li>`).join('')}</ul>
+      <div class="trap"><h4>함정 포인트</h4><ul>${q.trap.map(t => `<li>${t}</li>`).join('')}</ul></div>
+      <p class="src">근거: ${q.src}</p>
+    </section>`).join('')}
+    <h2>4. 서답형 모범 답안과 채점 기준</h2>
+    ${SA.map(q => `<section class="k" id="key-s${q.n}">
+      <div class="kh"><span class="kn">서답형 ${q.n}</span><span>${q.pt}점 · ${q.unit}</span></div>
+      <div class="ks"><b>모범 답안</b> ${q.model}${q.work ? `<br>${q.work}` : ''}</div>
+      <ul class="crit">${q.crit.map(c => `<li>${c}</li>`).join('')}</ul>
+      <div class="trap"><h4>함정 포인트</h4><ul><li>${q.trap}</li></ul></div>
+      <p class="src">근거: ${q.src}</p>
+    </section>`).join('')}
+  </article>`;
+}
+
+/* ── 표시 갱신 ── */
+function paint() {
+  document.querySelectorAll('[data-q][data-c]').forEach(b => {
+    const n = +b.dataset.q, c = +b.dataset.c;
+    b.setAttribute('aria-pressed', String(st.mc[n] === c));
+    b.classList.toggle('cor', st.graded && MCBY.get(n).a === c && st.mc[n] !== c);
+  });
+  document.querySelectorAll('[data-qn]').forEach(el => {
+    const n = +el.dataset.qn;
+    el.classList.toggle('ok', st.graded && st.mc[n] === MCBY.get(n).a);
+    el.classList.toggle('ng', st.graded && st.mc[n] !== MCBY.get(n).a);
+  });
+}
+function fillSA() {
+  document.querySelectorAll('[data-sa]').forEach(f => { f.value = (st.sa[f.dataset.sa] || {})[f.dataset.i] || ''; });
+}
+
+/* ── 타이머 ── */
+let tick = null;
+const left = () => Math.max(0, st.tm.run ? st.tm.left - (Date.now() - st.tm.t0) / 1000 : st.tm.left);
+const fmt = s => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+function drawTimer() {
+  const b = $('#tm'), s = left();
+  if (s <= 0) { st.tm = { left: 0, run: false, t0: 0 }; clearInterval(tick); tick = null; b.textContent = '시간 종료'; b.className = 'tbtn over'; return; }
+  b.textContent = (st.tm.run ? '❚❚ ' : '▶ ') + fmt(Math.ceil(s));
+  b.setAttribute('aria-label', `50분 타이머 ${fmt(Math.ceil(s))} 남음, ${st.tm.run ? '누르면 멈춤' : '누르면 시작'}`);
+  b.className = 'tbtn' + (st.tm.run ? ' run' : '');
+}
+function runTimer() { clearInterval(tick); tick = st.tm.run ? setInterval(drawTimer, 500) : null; drawTimer(); }
+$('#tm').addEventListener('click', () => {
+  if (st.tm.left <= 0 && !st.tm.run) st.tm.left = 3000;
+  else if (st.tm.run) st.tm = { left: left(), run: false, t0: 0 };
+  else st.tm = { left: st.tm.left, run: true, t0: Date.now() };
+  save(); runTimer();
+});
+
+/* ── 테마 ── */
+const sysDark = () => matchMedia('(prefers-color-scheme: dark)').matches;
+function drawTheme() {
+  if (st.theme) document.documentElement.dataset.theme = st.theme; else delete document.documentElement.dataset.theme;
+  const dark = st.theme ? st.theme === 'dark' : sysDark();
+  $('#theme').textContent = '◐';
+  $('#theme').setAttribute('aria-label', dark ? '밝은 화면으로' : '어두운 화면으로');
+}
+$('#theme').addEventListener('click', () => {
+  const dark = st.theme ? st.theme === 'dark' : sysDark();
+  st.theme = dark ? 'light' : 'dark'; save(); drawTheme();
+});
+
+/* ── 입력 ── */
+let armT = null;
+document.addEventListener('click', e => {
+  const c = e.target.closest('[data-q][data-c]');
+  if (c) {
+    const n = +c.dataset.q, v = +c.dataset.c;
+    st.mc[n] = st.mc[n] === v ? undefined : v;
+    if (st.mc[n] === undefined) delete st.mc[n];
+    save(); paint(); if (st.graded) { renderResult(); renderKey(); }
+    return;
+  }
+  const s = e.target.closest('[data-self]');
+  if (s) { st.self[s.dataset.self] = +s.dataset.v; save(); renderResult(); return; }
+  if (e.target.closest('#grade')) {
+    st.graded = true; save(); paint(); renderResult(); renderKey();
+    const r = $('#res'); r.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    return;
+  }
+  const rs = e.target.closest('#reset');
+  if (rs) {
+    if (!rs.classList.contains('arm')) {
+      rs.classList.add('arm'); rs.textContent = '한 번 더 누르면 모두 지워집니다';
+      clearTimeout(armT); armT = setTimeout(() => { rs.classList.remove('arm'); rs.textContent = '처음부터 다시'; }, 4000);
+      return;
+    }
+    const theme = st.theme; st = fresh(); st.theme = theme; save();
+    rs.classList.remove('arm'); rs.textContent = '처음부터 다시';
+    fillSA(); paint(); renderResult(); renderKey(); runTimer();
+  }
+});
+let draftT = null;
+document.addEventListener('input', e => {
+  const f = e.target.closest('[data-sa]');
+  if (!f) return;
+  const n = f.dataset.sa, i = f.dataset.i;
+  st.sa[n] = Object.assign({}, st.sa[n], { [i]: f.value });
+  document.querySelectorAll(`[data-sa="${n}"][data-i="${i}"]`).forEach(o => { if (o !== f) o.value = f.value; });
+  clearTimeout(draftT); draftT = setTimeout(() => { save(); if (st.graded) renderResult(); }, 400);
+});
+
+/* ── 화면 전환 ── */
+function route() {
+  const h = location.hash.slice(1);
+  const v = h.startsWith('key') ? 'key' : h.startsWith('omr') ? 'omr' : 'exam';
+  document.querySelectorAll('.view').forEach(m => { m.hidden = m.dataset.v !== v; });
+  document.querySelectorAll('.tabs a').forEach(a => { if (a.dataset.v === v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  const target = h && h !== v ? document.getElementById(h) : null;
+  if (target) target.scrollIntoView({ block: 'start' }); else window.scrollTo(0, 0);
+}
+addEventListener('hashchange', route);
+
+function start(data) {
+  let saved = data && data.mc ? data : null;
+  if (!saved) { try { saved = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {} }
+  st = Object.assign(fresh(), saved && typeof saved === 'object' ? saved : {});
+  if (!st.tm || typeof st.tm.left !== 'number') st.tm = fresh().tm;
+  renderExam(); renderOmr(); renderKey();
+  fillSA(); paint(); renderResult(); drawTheme(); runTimer(); route();
+}
+window.claude?.hot?.snapshot?.(() => st);
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+}
+</script>
+</body>
+</html>
