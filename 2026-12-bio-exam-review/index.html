@@ -102,17 +102,17 @@ h1{font:700 clamp(30px,4.6vw,44px)/1.05 var(--serif);letter-spacing:-.02em;margi
 .cr a{color:inherit}
 .bogi{position:relative;border:1px solid var(--ink);padding:20px 18px 10px;margin:18px 0 14px;font:16.5px/1.7 var(--serif)}
 .bogi::before{content:"보 기";position:absolute;top:-12px;left:50%;transform:translateX(-50%);background:var(--paper);padding:0 12px;font:500 14px var(--sans)}
-.bogi p{margin:0 0 6px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center}
-.bogi .bt{padding-left:1.7em;text-indent:-1.7em}
-/* 보기 옆 ○/× 메모: 내 판단을 적어 두고, 채점 뒤 정답과 맞춰 본다 */
-.mk2{display:flex;gap:4px}
-.mkb{width:40px;height:40px;padding:0;border:1px dashed var(--rule);border-radius:50%;background:none;color:var(--mute);font:400 24px/1 var(--hand);display:grid;place-items:center}
-.mkb:hover:not(:disabled){border-color:var(--ink);color:var(--ink)}
-.mkb[aria-pressed=true]{border:1.5px solid var(--ink);background:var(--ink);color:var(--paper)}
-.mkb:disabled{cursor:default}
-.mkb.truth{border:2.5px solid var(--pen);color:var(--pen)}
-.mkb.truth[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--paper);box-shadow:0 0 0 2.5px var(--pen)}
-.mkb.miss{border-color:var(--pen);background:var(--pentint);color:var(--pen);text-decoration:line-through}
+.bogi p{margin:0 0 2px}
+/* 보기 줄을 누르면 ㄱ에 동그라미 → 빗금 → 지움. 채점 뒤 잘못 판단한 표시는 빨강 */
+.bk{display:block;width:100%;min-height:44px;padding:6px 6px 6px 1.9em;text-indent:-1.9em;border:0;border-radius:6px;background:none;text-align:left;font:inherit;color:inherit}
+.bk:hover:not(:disabled){background:var(--shade)}
+.bk:disabled{cursor:default}
+.lt{position:relative;display:inline-block;text-indent:0;min-width:1.4em;line-height:1.25}
+.bk.o .lt::after{content:"";position:absolute;inset:-6px 1px -5px -7px;border:2px solid currentColor;border-radius:50%;transform:rotate(-8deg)}
+.bk.x .lt::after{content:"";position:absolute;left:-7px;right:2px;top:52%;border-top:2.5px solid currentColor;transform:rotate(-42deg)}
+.bk.x .tx{color:var(--mute)}
+.bk.bad .lt{color:var(--pen)}
+.fixk{font:400 22px/1 var(--hand);color:var(--pen);margin-left:8px;white-space:nowrap}
 .c.hint{border:1.5px dashed var(--ink)}
 .mkhint{font:13px var(--sans);color:var(--mute);margin:2px 0 0}
 .chs{display:grid;gap:2px;margin-top:6px}
@@ -190,7 +190,7 @@ h1{font:700 clamp(30px,4.6vw,44px)/1.05 var(--serif);letter-spacing:-.02em;margi
  <header class="top">
   <div>
    <h1>생명 시험 대비 문제</h1>
-   <p class="lede">효소, 세포호흡, 발효, 광합성. 두 필기 정리에서 시험장에 꼭 들고 가야 할 것과 틀리기 쉬운 것을 골라 만든 문제예요. 답을 고르면 바로 빨간 펜으로 채점되고 해설이 나와요. 답을 고르면 바로 빨간 펜으로 채점되고 해설이 나와요.lt;보기답을 고르면 바로 빨간 펜으로 채점되고 해설이 나와요.gt; 옆 ○ × 를 눌러 판단을 적어 두면, 채점 뒤 잘못 판단한 보기가 빨갛게 표시돼요.</p>
+   <p class="lede">효소, 세포호흡, 발효, 광합성. 두 필기 정리에서 시험장에 꼭 들고 가야 할 것과 틀리기 쉬운 것을 골라 만든 문제예요. 답을 고르면 바로 빨간 펜으로 채점되고 해설이 나와요. &lt;보기&gt; 줄을 누르면 ㄱ에 동그라미, 한 번 더 누르면 빗금, 또 누르면 지워져요.</p>
   </div>
   <div class="tally" id="tally"></div>
  </header>
@@ -261,11 +261,14 @@ function bodyHTML(q) {
   const r = res(q.id), done = r && r.ok != null;
   if (q.ty === 'mc') {
     const mk = st.mk[q.id] || {};
-    const mkBtn = (i, v, b) => {
-      const on = mk[i] === v, cls = done ? (!!b.v === !!v ? " truth" : on ? " miss" : "") : "";
-      return `<button type="button" class="mkb${cls}" data-act="mk" data-i="${i}" data-v="${v}" aria-pressed="${on}"${done ? ' disabled' : ''} aria-label="${LET[i]} ${v ? '옳다' : '틀리다'}고 표시">${v ? '○' : '×'}</button>`;
+    const SAY = { 1: '동그라미', 0: '빗금' };
+    const line = (b, i) => {
+      const m = mk[i], has = m != null, bad = done && has && !!m !== !!b.v;
+      const cls = (has ? (m ? ' o' : ' x') : '') + (bad ? ' bad' : '');
+      const lab = `${LET[i]} 보기, ${has ? SAY[m] + ' 표시됨' : '표시 없음'}${done ? '' : `, 누르면 ${has ? (m ? '빗금' : '지움') : '동그라미'}`}`;
+      return `<p><button type="button" class="bk${cls}" data-act="mk" data-i="${i}"${done ? ' disabled' : ''} aria-label="${lab}"><span class="lt">${LET[i]}.</span> <span class="tx">${b.t}</span>${bad ? `<span class="fixk">→ ${b.v ? '○' : '×'}</span>` : ''}</button></p>`;
     };
-    const bogi = q.B ? `<div class="bogi">${q.B.map((b, i) => `<p><span class="bt">${LET[i]}. ${b.t}</span><span class="mk2">${mkBtn(i, 1, b)}${mkBtn(i, 0, b)}</span></p>`).join('')}</div>` : '';
+    const bogi = q.B ? `<div class="bogi">${q.B.map(line).join('')}</div>` : '';
     const full = q.B && q.B.every((_, i) => mk[i] != null);
     const guess = full ? q.B.map((_, i) => mk[i] ? LET[i] : '').filter(Boolean).join(', ') : null;
     const hintI = !done && guess ? q.C.indexOf(guess) : -1;
@@ -391,11 +394,11 @@ document.addEventListener('click', e => {
   else if (act === 'self') { st.a[id].ok = t.dataset.v === '1'; refreshQ(id); }
   else if (act === 'fix') { st.a[id].ok = true; refreshQ(id); }
   else if (act === 'mk') {
-    const i = +t.dataset.i, v = +t.dataset.v, m = st.mk[id] = st.mk[id] || {};
-    if (m[i] === v) delete m[i]; else m[i] = v;
+    const i = +t.dataset.i, m = st.mk[id] = st.mk[id] || {};
+    if (m[i] == null) m[i] = 1; else if (m[i] === 1) m[i] = 0; else delete m[i];
     if (!Object.keys(m).length) delete st.mk[id];
     refreshQ(id);
-    document.querySelector(`#q-${id} .mkb[data-i="${i}"][data-v="${v}"]`)?.focus();
+    document.querySelector(`#q-${id} .bk[data-i="${i}"]`)?.focus();
   }
   else if (act === 'redo') { delete st.a[id]; delete st.mk[id]; refreshQ(id); document.getElementById('q-' + id)?.querySelector('button.c,input,textarea')?.focus(); }
   else if (act === 'star') { st.star[id] = !st.star[id]; if (!st.star[id]) delete st.star[id]; refreshQ(id); }
