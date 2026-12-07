@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>생명 시험 대비 문제</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&family=Nanum+Pen+Script&family=Noto+Serif+KR:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday study: 시험 전날 혼자 푸는 점검지
+   IDEA 학교 지필평가 시험지 + 옆에 붙은 OMR 답안지, 채점은 빨간 펜
+   PICTURE 시험지 자체: 명조 문항, <보기> 상자, 시험지 그림·사진. OMR 칸이 풀수록 채워짐
+   COLOUR 흰 종이 · 먹색 · OMR 분홍(#e0577e) · 채점 빨강(#d9302c)
+   TYPE Noto Serif KR(문항) + IBM Plex Sans KR(조작부) + Nanum Pen Script(선생님 메모)
+   LAYOUT 넓으면 시험지 + 오른쪽 고정 OMR, 좁으면 시험지 한 줄 + 아래 OMR 막대 */
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f3ef,#101010);--paper:light-dark(#ffffff,#1a1a1a);--ink:light-dark(#151515,#ebebeb);--mute:light-dark(#5d5d5d,#a6a6a6);
+--rule:light-dark(#d8d8d4,#363636);--shade:light-dark(#e6e6e3,#343434);--liq:light-dark(#dbe7f2,#22303d);
+--pen:light-dark(#d9302c,#ff6e64);--pentint:light-dark(#fdf1f0,#2a1817);--omr:light-dark(#e0577e,#ff8fab);--omrtint:light-dark(#fff2f6,#26181d);
+--serif:"Noto Serif KR","Nanum Myeongjo",serif;--sans:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;--hand:"Nanum Pen Script",cursive}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--sans);overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--omr);outline-offset:2px}
+.wrap{max-width:1200px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left,0px)) 40px}
+.top{padding:26px 0 14px;display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 28px;justify-content:space-between}
+h1{font:700 clamp(30px,4.6vw,44px)/1.05 var(--serif);letter-spacing:-.02em;margin:0;text-wrap:balance}
+.lede{margin:8px 0 0;color:var(--mute);max-width:62ch}
+.tally{display:flex;gap:18px;font-variant-numeric:tabular-nums}
+.tally div{display:grid}
+.tally b{font:700 28px/1.1 var(--serif)}
+.tally span{font-size:13px;color:var(--mute)}
+.tally .w b{color:var(--pen)}
+.ctl{display:grid;gap:8px;padding:12px 0 16px;border-top:2px solid var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.row>span{font-size:13px;color:var(--mute);width:3.4em;flex:none}
+.chip{min-height:40px;padding:6px 13px;border:1px solid var(--rule);border-radius:999px;background:var(--paper)}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.chip small{opacity:.7;margin-left:4px;font-size:13px}
+.reset{margin-left:auto;border-color:transparent;background:none;color:var(--mute);text-decoration:underline}
+.reset.arm{color:var(--pen)}
+.grid{display:grid;gap:28px}
+@media(min-width:1000px){.grid{grid-template-columns:minmax(0,1fr) 300px}}
+.sheet{background:var(--paper);border:1px solid var(--rule);padding:8px clamp(16px,3.4vw,40px) 24px}
+.exh{display:grid;grid-template-columns:repeat(3,auto) 1fr;border-bottom:3px double var(--ink);font-size:13px}
+.exh div{padding:10px 14px 8px 0;margin-right:14px;border-right:1px solid var(--rule)}
+.exh div:last-child{border:0;margin:0}
+.exh b{display:block;font:700 15px var(--serif)}
+.q{padding:26px 0 24px;border-bottom:1px solid var(--rule);scroll-margin-top:16px}
+.q:last-child{border-bottom:0}
+.q.flash{animation:fl 1.2s ease-out}
+@keyframes fl{from{background:var(--omrtint)}to{background:transparent}}
+@media(prefers-reduced-motion:reduce){.q.flash{animation:none}}
+.qh{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.no{position:relative;font:700 22px/1 var(--serif);min-width:2.2em;padding:6px 4px}
+.no.ok::after{content:"";position:absolute;inset:-6px -2px -4px -8px;border:2.5px solid var(--pen);border-radius:50%;transform:rotate(-8deg)}
+.no.ng::after{content:"";position:absolute;left:-4px;right:-6px;top:50%;border-top:3px solid var(--pen);transform:rotate(-35deg)}
+.tg{font-size:13px;padding:1px 8px;border-radius:4px;border:1px solid var(--rule);color:var(--mute)}
+.tg.t-함정{border-color:var(--pen);color:var(--pen)}
+.tg.t-고난도{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.tg.t-보충{border-style:dashed}
+.star{margin-left:auto;min-height:40px;padding:4px 12px;border:1px solid var(--rule);border-radius:999px;background:none;font-size:13px;color:var(--mute)}
+.star[aria-pressed=true]{border-color:var(--omr);background:var(--omrtint);color:var(--ink)}
+.stem{font:17px/1.8 var(--serif)}
+.stem p{margin:.4em 0}
+.eq{text-align:center;font-weight:700;margin:.6em 0}
+.sl{list-style:none;padding:0;margin:.6em 0}
+.dt{border-collapse:collapse;margin:12px auto;font:15px/1.5 var(--sans)}
+.dt th,.dt td{border:1px solid var(--ink);padding:6px 12px;text-align:center}
+.dt th{background:var(--shade);font-weight:500}
+.fig{margin:16px 0;overflow-x:auto}
+.fsvg{display:block;width:100%;max-width:540px;min-width:320px;height:auto;margin:0 auto;color:var(--ink)}
+.fsvg text{fill:currentColor;font:14px var(--sans);paint-order:stroke;stroke:var(--paper);stroke-width:4px;stroke-linejoin:round}
+.fsvg .sm{font-size:13.5px}.fsvg .xs{font-size:12.5px}.fsvg .it{font:italic 17px var(--serif)}.fsvg .rom{font-size:16px;font-weight:700}
+.ln{fill:none;stroke:currentColor;stroke-width:1.5}
+.thick{stroke-width:2.3}.thin{stroke-width:1.1}.dash{stroke-dasharray:7 4}.dot{stroke-dasharray:2 3}
+.dot2{stroke-dasharray:1 4;stroke-width:2.6;stroke-linecap:round}
+.box{fill:var(--paper);stroke:currentColor;stroke-width:1.4}
+.enz,.mito{fill:var(--paper)}
+.sub{fill:var(--shade)}
+.inh{fill:color-mix(in srgb,var(--ink) 55%,transparent)}
+.mem{fill:var(--shade);stroke:currentColor;stroke-width:1.2}
+.liq{fill:var(--liq);stroke:none}
+.liqs{stroke:var(--liq);fill:none}.gass{stroke:var(--paper)}.liq2{fill:var(--liq);stroke:currentColor;stroke-width:2.3}.liqf{fill:var(--liq)}
+.spot{fill:color-mix(in srgb,var(--ink) 30%,transparent);stroke:currentColor;stroke-width:1}
+.spot2{fill:color-mix(in srgb,var(--ink) 80%,transparent)}
+.dotf{fill:currentColor}
+.ph{max-width:540px;margin:0 auto}
+.pw{position:relative;border:1px solid var(--ink)}
+.pw img{display:block;width:100%;height:auto}
+.ov{position:absolute;inset:0;width:100%;height:100%}
+.mk-c{fill:#fff;stroke:#111;stroke-width:2}
+.mk-t{font:700 19px var(--sans);fill:#111}
+.mk-lb{stroke:#111;stroke-width:5}.mk-l{stroke:#fff;stroke-width:2.4}.mk-d{fill:#fff;stroke:#111;stroke-width:2}
+.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;max-width:620px;margin:0 auto}
+.pl{margin:4px 0 0;text-align:center;font:15px var(--serif)}
+.cr{margin:6px auto 0;max-width:540px;font-size:13px;color:var(--mute);text-align:right}
+.cr a{color:inherit}
+.bogi{position:relative;border:1px solid var(--ink);padding:20px 18px 10px;margin:18px 0 14px;font:16.5px/1.7 var(--serif)}
+.bogi::before{content:"보 기";position:absolute;top:-12px;left:50%;transform:translateX(-50%);background:var(--paper);padding:0 12px;font:500 14px var(--sans)}
+.bogi p{margin:0 0 8px;padding-left:1.7em;text-indent:-1.7em}
+.chs{display:grid;gap:2px;margin-top:6px}
+.chs.inl{display:flex;flex-wrap:wrap;gap:4px 10px}
+.c{position:relative;display:flex;gap:6px;align-items:flex-start;min-height:44px;padding:9px 10px;border:1px solid transparent;border-radius:8px;background:none;text-align:left;font:16.5px/1.55 var(--serif)}
+.c:hover:not([disabled]){background:var(--shade)}
+.c[disabled]{cursor:default}
+.c .n{position:relative;flex:none;font-family:var(--sans)}
+.c.pick{border-color:var(--rule)}
+.c.ans .n::after{content:"";position:absolute;inset:-5px -6px -4px -6px;border:2.5px solid var(--pen);border-radius:50%}
+.c.bad{text-decoration:line-through;text-decoration-color:var(--pen);text-decoration-thickness:2px}
+.ox{display:flex;gap:12px;margin-top:12px}
+.ox .c{width:76px;justify-content:center;font:700 24px/1 var(--sans);border-color:var(--rule);align-items:center}
+.ox .c.ans::after{content:"";position:absolute;inset:4px 12px;border:2.5px solid var(--pen);border-radius:50%}
+.ox .c.ans .n::after{display:none}
+.sa,.es{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.sa input{flex:1 1 220px;min-height:44px;padding:8px 12px;border:1px solid var(--ink);border-radius:6px;background:var(--paper);font-size:16px}
+.es textarea{flex:1 1 100%;min-height:110px;padding:10px 12px;border:1px solid var(--ink);border-radius:6px;background:var(--paper);font:16px/1.6 var(--serif);resize:vertical}
+.btn{min-height:44px;padding:8px 16px;border:1px solid var(--ink);border-radius:6px;background:var(--ink);color:var(--paper);font-weight:500}
+.btn.ghost{background:none;color:var(--ink)}
+.ex{margin-top:16px;padding:14px 16px;border-left:3px solid var(--pen);background:var(--pentint);font-size:15.5px}
+.ex .k{font-weight:700;color:var(--pen);margin-right:8px}
+.ex ul{margin:8px 0;padding:0;list-style:none}
+.ex li{margin:4px 0;padding-left:2.1em;text-indent:-2.1em}
+.ex li b{display:inline-block;width:2.1em;text-indent:0;color:var(--pen)}
+.ex p{margin:6px 0}
+.pt{font:24px/1.25 var(--hand);color:var(--pen);margin:10px 0 0}
+.model{font:16px/1.7 var(--serif);padding:10px 12px;border:1px dashed var(--pen);background:var(--paper);margin:8px 0}
+.keys{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.keys span{font-size:13px;padding:2px 9px;border-radius:999px;border:1px solid var(--rule)}
+.keys span.hit{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.redo{margin-top:10px;border:0;background:none;color:var(--mute);text-decoration:underline;min-height:40px;padding:0}
+.empty{padding:40px 0;text-align:center;color:var(--mute)}
+/* OMR */
+.omr{align-self:start;background:var(--paper);border:2px solid var(--omr)}
+.omr-h{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--omr);color:#fff;padding:8px 14px;font:700 17px var(--serif);letter-spacing:.3em}
+.omr-h small{letter-spacing:0;font:500 13px var(--sans)}
+.omr-bar{display:none}
+.bar{height:8px;margin:12px 14px 4px;background:var(--omrtint);border:1px solid var(--omr);display:flex}
+.bar i{display:block;height:100%}
+.bar .bo{background:var(--ink)}.bar .bx{background:var(--pen)}
+.omr-s{padding:0 14px 6px;font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
+.omr-body{padding:4px 14px 14px;overflow:auto;flex:1 1 auto;min-height:0}
+.ou{font-size:13px;color:var(--omr);font-weight:700;margin:12px 0 6px;border-bottom:1px solid var(--omr);padding-bottom:2px}
+.og{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
+.ob{display:grid;justify-items:center;gap:2px;padding:4px 0;border:0;background:none;font-size:13px;color:var(--omr);min-height:44px;font-variant-numeric:tabular-nums}
+.ob i{position:relative;width:15px;height:22px;border:1.5px solid var(--omr);border-radius:8px}
+.ob.o i{background:var(--ink);border-color:var(--ink)}
+.ob.x i{background:var(--ink);border-color:var(--ink)}
+.ob.x i::after{content:"";position:absolute;left:-5px;right:-5px;top:50%;border-top:2.5px solid var(--pen);transform:rotate(-50deg)}
+.ob.s{color:var(--ink);font-weight:700}
+.ob.p i{border-style:dashed}
+.legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;color:var(--mute);padding:0 14px 12px}
+@media(min-width:1000px){.omr{position:sticky;top:16px;max-height:calc(100vh - 32px);display:flex;flex-direction:column}}
+@media(max-width:999px){
+ .wrap{padding-bottom:96px}
+ .omr{position:fixed;left:0;right:0;bottom:0;z-index:5;border-width:2px 0 0;max-height:72vh;display:flex;flex-direction:column}
+ .omr .omr-h{cursor:pointer}
+ .omr:not(.open) .omr-body,.omr:not(.open) .legend,.omr:not(.open) .bar,.omr:not(.open) .omr-s{display:none}
+ .omr-bar{display:inline}
+}
+@media(max-width:600px){.top{padding-top:18px}.tally b{font-size:24px}.stem{font-size:16.5px}.exh{grid-template-columns:1fr 1fr}.exh div:nth-child(2){border:0;margin:0}.exh div:nth-child(n+3){border-top:1px solid var(--rule)}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute;color:var(--ink)" aria-hidden="true">
+ <defs>
+  <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker>
+  <marker id="ahs" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker>
+  <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="currentColor" stroke-width="1.3"/></pattern>
+  <linearGradient id="spec" x1="0" x2="1"><stop offset="0" stop-color="#7a3fc4"/><stop offset=".167" stop-color="#2f5fe0"/><stop offset=".3" stop-color="#1fb0c8"/><stop offset=".433" stop-color="#3db54a"/><stop offset=".583" stop-color="#f0d630"/><stop offset=".667" stop-color="#f39a26"/><stop offset=".833" stop-color="#e2412b"/><stop offset="1" stop-color="#9e1c24"/></linearGradient>
+ </defs>
+</svg>
+<div class="wrap">
+ <header class="top">
+  <div>
+   <h1>생명 시험 대비 문제</h1>
+   <p class="lede">효소, 세포호흡, 발효, 광합성. 두 필기 정리에서 시험장에 꼭 들고 가야 할 것과 틀리기 쉬운 것을 골라 만든 문제예요. 답을 고르면 바로 빨간 펜으로 채점되고 해설이 나와요.</p>
+  </div>
+  <div class="tally" id="tally"></div>
+ </header>
+ <div class="ctl" id="ctl"></div>
+ <div class="grid">
+  <main class="sheet">
+   <div class="exh">
+    <div>과목<b>생명과학</b></div><div>범위<b>Ⅱ-02 · Ⅲ-01~03</b></div><div>문항<b id="cnt"></b></div><div>표시<b>보충 = 교과서 밖 내용 포함</b></div>
+   </div>
+   <div id="paper"></div>
+  </main>
+  <aside class="omr" id="omr" aria-label="답안지"></aside>
+ </div>
+</div>
+<script src="figs.js"></script>
+<script src="data.js"></script>
+<script>
+{
+const QS = window.QS, UNITS = window.UNITS, FIG = window.FIG;
+const KEY = 'bio-review-v1';
+const CIR = ['①', '②', '③', '④', '⑤'], LET = ['ㄱ', 'ㄴ', 'ㄷ', 'ㄹ'];
+const ALL7 = ['ㄱ', 'ㄴ', 'ㄷ', 'ㄱ, ㄴ', 'ㄱ, ㄷ', 'ㄴ, ㄷ', 'ㄱ, ㄴ, ㄷ'];
+const TYN = { mc: '객관식', ox: 'OX', sa: '단답', es: '서술' };
+const NUM = new Map(QS.map((q, i) => [q.id, i + 1]));
+const BYID = new Map(QS.map(q => [q.id, q]));
+let st = { a: {}, star: {}, f: { u: 'all', t: 'all', s: 'all' } };
+
+const hash = s => { let h = 2166136261; for (const c of s) { h ^= c.codePointAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
+const order = (n, seed) => { let s = seed % 2147483646 + 1; const r = () => (s = s * 16807 % 2147483647) / 2147483647; const a = [...Array(n).keys()]; for (let i = n - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const norm = s => String(s).toLowerCase().replace(/[₀-₉]/g, d => '0123456789'['₀₁₂₃₄₅₆₇₈₉'.indexOf(d)]).replace(/⁺/g, '+').replace(/[\s·・\-–—()\[\]{}.,/'"]/g, '');
+
+// 보기 순서와 선택지 순서를 문항마다 고정된 방식으로 섞어 정답 위치가 한쪽으로 몰리지 않게 한다
+for (const q of QS) {
+  if (q.box) {
+    const p = order(q.box.length, hash(q.id));
+    q.B = p.map(i => ({ t: q.box[i], v: q.bt[i], e: q.be[i] }));
+    const key = q.B.map((b, i) => b.v ? LET[i] : '').filter(Boolean).join(', ');
+    const drop = order(6, hash(q.id + 'd')).slice(0, 2).map(i => ALL7.filter(x => x !== key)[i]);
+    q.C = ALL7.filter(x => !drop.includes(x));
+    q.A = q.C.indexOf(key);
+  } else if (q.ty === 'mc') {
+    const keep = q.ch.every(c => /^[\d., Ⅰ-Ⅳ]+$/.test(c));
+    const p = keep ? [...q.ch.keys()] : order(q.ch.length, hash(q.id + 'c'));
+    q.C = p.map(i => q.ch[i]);
+    q.A = p.indexOf(q.a);
+  }
+}
+
+const res = id => st.a[id];
+const okOf = id => res(id)?.ok;
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
+const visible = q => {
+  const f = st.f, r = res(q.id);
+  if (f.u !== 'all' && q.u !== f.u) return false;
+  if (f.t !== 'all' && q.ty !== f.t) return false;
+  if (f.s === 'todo') return !r || r.ok == null;
+  if (f.s === 'wrong') return r?.ok === false;
+  if (f.s === 'star') return !!st.star[q.id];
+  return true;
+};
+
+const tagsHTML = q => q.tg.map(t => `<span class="tg t-${t}">${t}</span>`).join('') + (q.tg.includes(TYN[q.ty]) ? '' : `<span class="tg">${TYN[q.ty]}</span>`);
+const figHTML = q => q.fig ? `<div class="fig">${FIG[q.fig]()}</div>` : '';
+const stemHTML = q => `<div class="stem">${q.q.replace(/<보기>/g, '&lt;보기&gt;')}</div>`;
+
+function bodyHTML(q) {
+  const r = res(q.id), done = r && r.ok != null;
+  if (q.ty === 'mc') {
+    const bogi = q.B ? `<div class="bogi">${q.B.map((b, i) => `<p>${LET[i]}. ${b.t}</p>`).join('')}</div>` : '';
+    const inl = q.C.every(c => c.length <= 12);
+    const ch = q.C.map((c, i) => {
+      const cls = done ? (i === q.A ? ' ans' : '') + (i === r.v && !r.ok ? ' bad' : '') + (i === r.v ? ' pick' : '') : '';
+      return `<button class="c${cls}" data-act="mc" data-i="${i}"${done ? ' disabled' : ''}><span class="n">${CIR[i]}</span><span>${c}</span></button>`;
+    }).join('');
+    return bogi + `<div class="chs${inl ? ' inl' : ''}">${ch}</div>`;
+  }
+  if (q.ty === 'ox') {
+    const b = (v, t) => {
+      const cls = done ? (v === q.a ? ' ans' : '') + (v === r.v && !r.ok ? ' bad' : '') + (v === r.v ? ' pick' : '') : '';
+      return `<button class="c${cls}" data-act="ox" data-v="${v ? 1 : 0}"${done ? ' disabled' : ''} aria-label="${t === 'O' ? '맞다' : '틀리다'}"><span class="n">${t}</span></button>`;
+    };
+    return `<div class="ox">${b(true, 'O')}${b(false, 'X')}</div>`;
+  }
+  if (q.ty === 'sa') {
+    return `<form class="sa" data-act="sa"><input id="in-${q.id}" name="v" autocomplete="off" placeholder="답을 쓰고 확인" value="${esc(r?.v ?? '')}"${done ? ' disabled' : ''} aria-label="${NUM.get(q.id)}번 답"><button class="btn"${done ? ' disabled' : ''}>확인</button></form>`;
+  }
+  const shown = r?.shown;
+  return `<div class="es"><textarea id="in-${q.id}" data-act="draft" placeholder="답안을 써 본 뒤 모범답안과 비교해요" aria-label="${NUM.get(q.id)}번 서술 답안"${shown ? ' readonly' : ''}>${esc(r?.v ?? '')}</textarea>${shown ? '' : '<button class="btn" data-act="es">모범답안과 비교</button>'}</div>`;
+}
+
+function exHTML(q) {
+  const r = res(q.id);
+  if (!r || (r.ok == null && !r.shown)) return '';
+  let h = '';
+  if (q.ty === 'mc') {
+    h += `<p><span class="k">정답 ${CIR[q.A]}</span>${q.B ? q.C[q.A] : ''}</p>`;
+    if (q.B) h += `<ul>${q.B.map((b, i) => `<li><b>${LET[i]} ${b.v ? 'O' : 'X'}</b>${b.e}</li>`).join('')}</ul>`;
+    if (q.e) h += `<p>${q.e}</p>`;
+  } else if (q.ty === 'ox') {
+    h += `<p><span class="k">정답 ${q.a ? 'O' : 'X'}</span>${q.e}</p>`;
+  } else if (q.ty === 'sa') {
+    h += `<p><span class="k">정답 ${esc(q.a[0])}</span>${q.e}</p>`;
+    if (!r.ok) h += `<button class="redo" data-act="fix">내 답도 맞는 표현이에요 (맞음으로 고치기)</button>`;
+  } else {
+    const txt = norm(r.v || '');
+    h += `<p><span class="k">모범답안</span></p><div class="model">${q.model}</div>`;
+    h += `<div class="keys">${q.keys.map(k => `<span class="${txt.includes(norm(k)) ? 'hit' : ''}">${k}</span>`).join('')}</div>`;
+    h += `<p>${q.e}</p>`;
+    if (r.ok == null) h += `<div class="row"><button class="btn" data-act="self" data-v="1">맞았다고 채점</button><button class="btn ghost" data-act="self" data-v="0">틀렸다고 채점</button></div>`;
+  }
+  if (q.pt) h += `<p class="pt">${q.pt}</p>`;
+  if (r.ok != null) h += `<button class="redo" data-act="redo">이 문제 다시 풀기</button>`;
+  return `<div class="ex">${h}</div>`;
+}
+
+function qHTML(q) {
+  const n = NUM.get(q.id), ok = okOf(q.id);
+  return `<article class="q" id="q-${q.id}" data-id="${q.id}">
+  <div class="qh"><span class="no${ok === true ? ' ok' : ok === false ? ' ng' : ''}">${n}.</span>${tagsHTML(q)}<button class="star" data-act="star" aria-pressed="${!!st.star[q.id]}">헷갈림</button></div>
+  ${stemHTML(q)}${figHTML(q)}${bodyHTML(q)}${exHTML(q)}</article>`;
+}
+
+const $ = s => document.querySelector(s);
+function stats(list = QS) {
+  let o = 0, x = 0;
+  for (const q of list) { const k = okOf(q.id); if (k === true) o++; else if (k === false) x++; }
+  return { o, x, n: list.length, left: list.length - o - x };
+}
+
+function renderCtl() {
+  const f = st.f;
+  const cnt = u => QS.filter(q => u === 'all' || q.u === u).length;
+  const chip = (g, v, t, extra = '') => `<button class="chip" data-act="f" data-g="${g}" data-v="${v}" aria-pressed="${f[g] === v}">${t}${extra}</button>`;
+  $('#ctl').innerHTML =
+    `<div class="row"><span>단원</span>${chip('u', 'all', '전체', `<small>${QS.length}</small>`)}${UNITS.map(u => chip('u', u.k, u.n, `<small>${cnt(u.k)}</small>`)).join('')}</div>` +
+    `<div class="row"><span>유형</span>${chip('t', 'all', '전체')}${Object.entries(TYN).map(([k, v]) => chip('t', k, v)).join('')}</div>` +
+    `<div class="row"><span>보기</span>${chip('s', 'all', '모두')}${chip('s', 'todo', '안 푼 것')}${chip('s', 'wrong', '틀린 것')}${chip('s', 'star', '헷갈림 표시')}<button class="chip reset" data-act="reset">기록 지우기</button></div>`;
+}
+
+function renderPaper() {
+  const list = QS.filter(visible);
+  $('#cnt').textContent = `${list.length} / ${QS.length}`;
+  $('#paper').innerHTML = list.length ? list.map(qHTML).join('') :
+    `<div class="empty"><p>이 조건에 맞는 문제가 없어요.</p><button class="btn ghost" data-act="clearf">조건 풀고 전체 보기</button></div>`;
+}
+
+function renderTally() {
+  const s = stats();
+  $('#tally').innerHTML = `<div><b>${s.o}</b><span>맞힘</span></div><div class="w"><b>${s.x}</b><span>틀림</span></div><div><b>${s.left}</b><span>남음</span></div>`;
+}
+
+function renderOMR() {
+  const s = stats(), el = $('#omr'), open = el.classList.contains('open');
+  const cell = q => { const k = okOf(q.id), r = res(q.id); const c = k === true ? 'o' : k === false ? 'x' : r?.shown ? 'p' : ''; return `<button class="ob ${c}${st.star[q.id] ? ' s' : ''}" data-act="go" data-id="${q.id}" aria-label="${NUM.get(q.id)}번${k === true ? ' 맞힘' : k === false ? ' 틀림' : ''}">${NUM.get(q.id)}<i></i></button>`; };
+  el.innerHTML = `<div class="omr-h" data-act="omr" role="button" tabindex="0" aria-expanded="${open}">답 안 지<small><span class="omr-bar">맞 ${s.o} · 틀 ${s.x} · 남 ${s.left} · </span>${Math.round((s.o + s.x) / s.n * 100)}% 풀었음</small></div>
+   <div class="bar" aria-hidden="true"><i class="bo" style="width:${s.o / s.n * 100}%"></i><i class="bx" style="width:${s.x / s.n * 100}%"></i></div>
+   <div class="omr-s">정답률 ${s.o + s.x ? Math.round(s.o / (s.o + s.x) * 100) : 0}% · 맞 ${s.o} · 틀 ${s.x} · 남 ${s.left}</div>
+   <div class="omr-body">${UNITS.map(u => `<div class="ou">${u.n}</div><div class="og">${QS.filter(q => q.u === u.k).map(cell).join('')}</div>`).join('')}</div>
+   <div class="legend"><span>칠함 = 맞힘</span><span>빨간 사선 = 틀림</span><span>굵은 번호 = 헷갈림</span></div>`;
+  if (open) el.classList.add('open');
+}
+
+function refreshQ(id) {
+  const el = document.getElementById('q-' + id), q = BYID.get(id);
+  if (el) el.outerHTML = qHTML(q);
+  renderTally(); renderOMR(); save();
+}
+const renderAll = () => { renderCtl(); renderPaper(); renderTally(); renderOMR(); save(); };
+
+function grade(id, v) {
+  const q = BYID.get(id);
+  let ok;
+  if (q.ty === 'mc') ok = v === q.A;
+  else if (q.ty === 'ox') ok = v === q.a;
+  else if (q.ty === 'sa') ok = q.a.some(a => norm(a) === norm(v));
+  st.a[id] = { v, ok };
+  refreshQ(id);
+}
+
+let armT;
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-act]');
+  if (!t) return;
+  const act = t.dataset.act, art = t.closest('.q'), id = art?.dataset.id;
+  if (act === 'mc') grade(id, +t.dataset.i);
+  else if (act === 'ox') grade(id, t.dataset.v === '1');
+  else if (act === 'es') { const v = document.getElementById('in-' + id).value; st.a[id] = { v, shown: true, ok: null }; refreshQ(id); }
+  else if (act === 'self') { st.a[id].ok = t.dataset.v === '1'; refreshQ(id); }
+  else if (act === 'fix') { st.a[id].ok = true; refreshQ(id); }
+  else if (act === 'redo') { delete st.a[id]; refreshQ(id); document.getElementById('q-' + id)?.querySelector('button.c,input,textarea')?.focus(); }
+  else if (act === 'star') { st.star[id] = !st.star[id]; if (!st.star[id]) delete st.star[id]; refreshQ(id); }
+  else if (act === 'f') { st.f[t.dataset.g] = t.dataset.v; renderCtl(); renderPaper(); save(); }
+  else if (act === 'clearf') { st.f = { u: 'all', t: 'all', s: 'all' }; renderAll(); }
+  else if (act === 'omr') { const o = $('#omr'); o.classList.toggle('open'); t.setAttribute('aria-expanded', o.classList.contains('open')); }
+  else if (act === 'go') {
+    const gid = t.dataset.id;
+    if (!visible(BYID.get(gid))) { st.f = { u: 'all', t: 'all', s: 'all' }; renderCtl(); renderPaper(); }
+    $('#omr').classList.remove('open');
+    const el = document.getElementById('q-' + gid);
+    if (el) { el.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); }
+  }
+  else if (act === 'reset') {
+    if (!t.classList.contains('arm')) { t.classList.add('arm'); t.textContent = '한 번 더 누르면 모든 기록이 지워져요'; clearTimeout(armT); armT = setTimeout(() => { t.classList.remove('arm'); t.textContent = '기록 지우기'; }, 3500); }
+    else { st.a = {}; st.star = {}; renderAll(); }
+  }
+});
+document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.omr-h')) { e.preventDefault(); e.target.click(); } });
+document.addEventListener('submit', e => {
+  const f = e.target.closest('[data-act=sa]');
+  if (!f) return;
+  e.preventDefault();
+  const v = f.querySelector('input').value.trim();
+  if (v) grade(f.closest('.q').dataset.id, v);
+});
+let draftT;
+document.addEventListener('input', e => {
+  if (!e.target.matches('[data-act=draft]')) return;
+  const id = e.target.closest('.q').dataset.id;
+  st.a[id] = { v: e.target.value, shown: false, ok: null };
+  clearTimeout(draftT); draftT = setTimeout(save, 400);
+});
+
+function start(data) {
+  let saved = data && data.a ? data : null;
+  if (!saved) { try { saved = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {} }
+  if (saved && typeof saved === 'object') st = { a: saved.a || {}, star: saved.star || {}, f: Object.assign({ u: 'all', t: 'all', s: 'all' }, saved.f) };
+  for (const id of Object.keys(st.a)) if (!BYID.has(id)) delete st.a[id];
+  renderAll();
+}
+window.claude?.hot?.snapshot?.(() => st);
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+}
+</script>
+</body>
+</html>
