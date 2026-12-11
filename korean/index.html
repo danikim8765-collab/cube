@@ -216,6 +216,14 @@ u{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:
 .dlg h3{font-size:20px;font-weight:700;padding:0 4px}
 .dlg p{font-size:16px;color:var(--sub);padding:6px 4px 20px}
 .dlg .row2{display:flex;gap:8px}
+.sync{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;margin-top:16px;padding-top:14px;border-top:1px solid var(--line);font-size:14px;color:var(--sub);text-align:left;min-height:44px}
+.sync b{color:var(--blue);font-weight:600;white-space:nowrap}
+.sync-k{font-size:14px!important;font-weight:600;color:var(--ink)!important;padding:8px 4px 6px!important}
+.sync-code{width:100%;font:13px/1.45 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--ink);background:var(--fill);border:0;border-radius:12px;padding:10px 12px;resize:none;word-break:break-all}
+.sync-code:focus{outline:2px solid var(--blue)}
+.sync-b{width:100%;margin:8px 0 4px}
+.sync-msg{font-size:14px!important;color:var(--red)!important;padding:4px 4px 8px!important;min-height:1em}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:10;background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;font-size:15px;max-width:90vw;animation:up .2s ease-out}
 </style>
 </head>
 <body>

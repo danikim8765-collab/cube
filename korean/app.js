@@ -23,15 +23,94 @@ const I = {
   timer: sv('<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9.5 2.5h5"/>'),
 };
 
-/* ---------- 기록 (이 브라우저에만 저장) ---------- */
+/* ---------- 기록 (브라우저에 저장, Claude에서 열면 계정으로 동기화) ---------- */
 const KEY = 'kgr-v1';
 let store = {};
 try { store = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { store = {}; }
 store.r = store.r || {};
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} };
 const rec = id => store.r[id];
-const mark = (id, ok) => { const o = store.r[id] || { n: 0 }; o.n++; o.ok = !!ok; o.w = !ok; o.t = Date.now(); store.r[id] = o; save(); };
-const toggleFlag = id => { const o = store.r[id] || { n: 0 }; o.f = !o.f; store.r[id] = o; save(); return o.f; };
+const mark = (id, ok) => { const o = store.r[id] || { n: 0 }; o.n++; o.ok = !!ok; o.w = !ok; o.t = Date.now(); store.r[id] = o; save(); sync.push(); };
+const toggleFlag = id => { const o = store.r[id] || { n: 0 }; o.f = !o.f; o.ft = Date.now(); store.r[id] = o; save(); sync.push(); return o.f; };
+
+/* 두 기록 합치기: 문항마다 더 나중에 푼 쪽, 헷갈림 표시는 더 나중에 누른 쪽을 따른다. 바뀐 게 있으면 true */
+function mergeIn(r) {
+  let changed = false;
+  for (const [id, b] of Object.entries(r || {})) {
+    if (!b || typeof b !== 'object') continue;
+    const a = store.r[id];
+    if (!a) { store.r[id] = Object.assign({}, b); changed = true; continue; }
+    const o = Object.assign({}, a);
+    o.n = Math.max(a.n || 0, b.n || 0);
+    if ((b.t || 0) > (a.t || 0)) { o.ok = b.ok; o.w = b.w; o.t = b.t; }
+    if ((b.ft || 0) > (a.ft || 0)) { o.f = b.f; o.ft = b.ft; }
+    if (JSON.stringify(o) !== JSON.stringify(a)) { store.r[id] = o; changed = true; }
+  }
+  return changed;
+}
+
+/* 기록 옮기기 코드: 'KG1' + gzip + base64url (gzip이 없으면 'KG0' + base64url) */
+const b64 = u8 => { let s = ''; for (let i = 0; i < u8.length; i += 8192) s += String.fromCharCode.apply(null, u8.subarray(i, i + 8192)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+const unb64 = s => { s = s.replace(/-/g, '+').replace(/_/g, '/'); const b = atob(s + '==='.slice((s.length + 3) % 4)); return Uint8Array.from(b, c => c.charCodeAt(0)); };
+const pipe = (u8, T) => new Response(new Blob([u8]).stream().pipeThrough(new T('gzip'))).arrayBuffer().then(b => new Uint8Array(b));
+async function exportCode() {
+  const raw = new TextEncoder().encode(JSON.stringify(store.r));
+  try { return 'KG1' + b64(await pipe(raw, CompressionStream)); } catch (e) { return 'KG0' + b64(raw); }
+}
+async function importCode(code) {
+  code = (code || '').replace(/\s+/g, '');
+  const m = /^KG([01])([A-Za-z0-9_-]+)$/.exec(code);
+  if (!m) throw new Error('code');
+  let u8 = unb64(m[2]);
+  if (m[1] === '1') u8 = await pipe(u8, DecompressionStream);
+  return JSON.parse(new TextDecoder().decode(u8));
+}
+
+/* 홈 화면이 떠 있고 창이 열려 있지 않을 때만 다시 그린다 */
+const refreshHome = () => { if (!location.hash.slice(1) && !document.querySelector('.dlg')) home(); };
+
+/* Claude 계정 동기화 (Claude 링크에서 열었을 때만) */
+const sync = {
+  on: false, state: 'off', doc: null, t: 0,
+  push() {
+    if (!this.doc) return;
+    clearTimeout(this.t);
+    this.t = setTimeout(() => {
+      this.doc.set({ j: JSON.stringify(store.r), at: Date.now() }).then(() => { this.state = 'ok'; }, () => { this.state = 'err'; });
+    }, 1500);
+  },
+  pull(snap) {
+    if (!snap || !snap.exists) return false;
+    let r; try { r = JSON.parse(snap.data().j || '{}'); } catch (e) { return false; }
+    const changed = mergeIn(r);
+    if (changed) save();
+    return changed;
+  },
+  async start() {
+    const use = window.claude && window.claude.use;
+    if (typeof use !== 'function') return;
+    try {
+      const [db, user] = await Promise.all([use('db'), use('user')]);
+      if (!db || !user) return;
+      const id = await user.id();
+      if (!id) return;
+      this.doc = db.doc('data/users/' + id + '/progress');
+      this.on = true; this.state = 'wait';
+      refreshHome();
+      const first = await this.doc.get();
+      this.pull(first);
+      this.state = 'ok';
+      // 이 기기에만 있던 기록이 있으면 올린다
+      const remote = first && first.exists ? first.data().j : '';
+      if (remote !== JSON.stringify(store.r)) this.push();
+      refreshHome();
+      this.doc.onSnapshot(s => {
+        if (s.metadata && s.metadata.hasPendingWrites) return;
+        if (this.pull(s)) refreshHome();
+      }, () => { this.state = 'err'; });
+    } catch (e) { this.state = 'err'; this.on = !!this.doc; }
+  },
+};
 
 /* ---------- 문제 목록 ---------- */
 const uTitle = id => (D.units.find(u => u.id === id) || {}).title || '';
@@ -112,6 +191,7 @@ function home() {
       <p class="stat-n">${ok + bad}<small>/ ${total}개</small></p>
       <div class="bar"><i style="width:${pc(ok)}%;background:var(--blue)"></i><i style="width:${pc(bad)}%;background:var(--red)"></i></div>
       <div class="legend"><span style="--c:var(--blue)">맞힘 ${ok}</span><span style="--c:var(--red)">틀림 ${bad}</span><span style="--c:var(--line)">안 푼 것 ${left}</span></div>
+      <button class="sync" data-a="move"><span>${sync.on ? (sync.state === 'err' ? '동기화가 잠시 안 되고 있어요' : sync.state === 'wait' ? '기록 불러오는 중' : 'Claude 계정으로 기록이 동기화돼요') : '기록은 이 브라우저에만 저장돼요'}</span><b>기록 옮기기</b></button>
     </section>
     <section class="card" style="padding:16px 12px 8px">
       <p class="ct" style="padding-left:8px">공부하기</p>
@@ -126,7 +206,41 @@ function home() {
       ${row('mock', 'timer', '모의고사', '시험처럼 한 번에 풀고 점수 보기')}
     </section>`, '', true);
   H.go = v => { location.hash = v; };
+  H.move = async () => {
+    const code = await exportCode();
+    document.body.insertAdjacentHTML('beforeend', `<div class="dlg" role="dialog" aria-modal="true"><div>
+      <h3>기록 옮기기</h3>
+      <p>다른 기기나 다른 주소(Claude 링크 ↔ GitHub 페이지)로 기록을 옮길 때 써요. 여기 코드를 복사해서, 옮길 곳의 같은 칸에 붙여 넣으면 두 기록이 합쳐져요.</p>
+      <p class="sync-k">이 기기의 기록 코드</p>
+      <textarea class="sync-code" readonly rows="3">${code}</textarea>
+      <button class="btn sec sync-b" data-a="copy">코드 복사하기</button>
+      <p class="sync-k">다른 곳의 코드 붙여 넣기</p>
+      <textarea class="sync-code" id="sync-in" rows="3" placeholder="KG1로 시작하는 코드" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
+      <p class="sync-msg" id="sync-msg"></p>
+      <div class="row2"><button class="btn sec" data-a="cancel">닫기</button><button class="btn" data-a="take">합치기</button></div>
+    </div></div>`);
+  };
+  H.copy = async (v, b) => {
+    const ta = document.querySelector('.sync-code');
+    let ok = false;
+    try { await navigator.clipboard.writeText(ta.value); ok = true; } catch (e) { ta.select(); try { ok = document.execCommand('copy'); } catch (e2) {} }
+    b.textContent = ok ? '복사했어요' : '코드를 길게 눌러 복사해 주세요';
+  };
+  H.take = async () => {
+    const msg = document.getElementById('sync-msg');
+    try {
+      const r = await importCode(document.getElementById('sync-in').value);
+      const before = Object.keys(store.r).length;
+      const changed = mergeIn(r);
+      if (changed) { save(); sync.push(); }
+      document.querySelector('.dlg')?.remove();
+      route();
+      toast(changed ? `기록을 합쳤어요 (${Object.keys(store.r).length - before}문항 새로 들어옴)` : '이미 같은 기록이에요');
+    } catch (e) { msg.textContent = '코드를 읽지 못했어요. 끝까지 다 붙여 넣었는지 확인해 주세요.'; }
+  };
+  H.cancel = () => document.querySelector('.dlg')?.remove();
 }
+const toast = t => { const el = document.createElement('div'); el.className = 'toast'; el.textContent = t; document.body.appendChild(el); setTimeout(() => el.remove(), 2600); };
 
 /* ---------- 단원 고르기 ---------- */
 function picker({ title, sub, pool, seg, start, back }) {
@@ -377,4 +491,5 @@ addEventListener('hashchange', route);
 const boot = d => { if (d && d.r && !Object.keys(store.r).length) { store = d; save(); } route(); };
 if (window.claude?.hot?.snapshot) window.claude.hot.snapshot(() => store);
 if (window.claude?.hot?.ready) window.claude.hot.ready(boot); else boot(window.claude?.hot?.data ?? {});
+sync.start();
 }
