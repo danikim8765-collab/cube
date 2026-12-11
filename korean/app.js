@@ -30,24 +30,25 @@ try { store = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { store =
 store.r = store.r || {};
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} };
 const rec = id => store.r[id];
-const mark = (id, ok) => { const o = store.r[id] || { n: 0 }; o.n++; o.ok = !!ok; o.w = !ok; o.t = Date.now(); store.r[id] = o; save(); sync.push(); };
-const toggleFlag = id => { const o = store.r[id] || { n: 0 }; o.f = !o.f; o.ft = Date.now(); store.r[id] = o; save(); sync.push(); return o.f; };
+const mark = (id, ok) => { const o = store.r[id] || { n: 0 }; o.n++; o.ok = !!ok; o.w = !ok; o.t = Date.now(); store.r[id] = o; save(); pushAll(); };
+const toggleFlag = id => { const o = store.r[id] || { n: 0 }; o.f = !o.f; o.ft = Date.now(); store.r[id] = o; save(); pushAll(); return o.f; };
 
-/* 두 기록 합치기: 문항마다 더 나중에 푼 쪽, 헷갈림 표시는 더 나중에 누른 쪽을 따른다. 바뀐 게 있으면 true */
-function mergeIn(r) {
+/* 두 기록 합치기: 문항마다 더 나중에 푼 쪽, 헷갈림 표시는 더 나중에 누른 쪽을 따른다. dst가 바뀌면 true */
+function mergeInto(dst, r) {
   let changed = false;
   for (const [id, b] of Object.entries(r || {})) {
     if (!b || typeof b !== 'object') continue;
-    const a = store.r[id];
-    if (!a) { store.r[id] = Object.assign({}, b); changed = true; continue; }
+    const a = dst[id];
+    if (!a) { dst[id] = Object.assign({}, b); changed = true; continue; }
     const o = Object.assign({}, a);
     o.n = Math.max(a.n || 0, b.n || 0);
     if ((b.t || 0) > (a.t || 0)) { o.ok = b.ok; o.w = b.w; o.t = b.t; }
     if ((b.ft || 0) > (a.ft || 0)) { o.f = b.f; o.ft = b.ft; }
-    if (JSON.stringify(o) !== JSON.stringify(a)) { store.r[id] = o; changed = true; }
+    if (JSON.stringify(o) !== JSON.stringify(a)) { dst[id] = o; changed = true; }
   }
   return changed;
 }
+const mergeIn = r => mergeInto(store.r, r);
 
 /* 기록 옮기기 코드: 'KG1' + gzip + base64url (gzip이 없으면 'KG0' + base64url) */
 const b64 = u8 => { let s = ''; for (let i = 0; i < u8.length; i += 8192) s += String.fromCharCode.apply(null, u8.subarray(i, i + 8192)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
@@ -76,6 +77,7 @@ const sync = {
     if (!this.doc) return;
     clearTimeout(this.t);
     this.t = setTimeout(() => {
+      this.t = 0;
       this.doc.set({ j: JSON.stringify(store.r), at: Date.now() }).then(() => { this.state = 'ok'; }, () => { this.state = 'err'; });
     }, 1500);
   },
@@ -110,6 +112,93 @@ const sync = {
       }, () => { this.state = 'err'; });
     } catch (e) { this.state = 'err'; this.on = !!this.doc; }
   },
+};
+
+/* GitHub Gist 동기화 (GitHub 페이지처럼 Claude 밖에서 열었을 때): 내 계정의 비공개 Gist 하나에 기록을 둔다 */
+const GKEY = 'kgr-gist', GDESC = '국어 기말 복습 기록 (kgr-sync)', GFILE = 'kgr-progress.json';
+const gist = {
+  cfg: null, state: 'off', last: 0, t: 0, busy: null, again: false, timer: 0,
+  load() { try { this.cfg = JSON.parse(localStorage.getItem(GKEY)) || null; } catch (e) { this.cfg = null; } return this.cfg; },
+  async api(path, opt = {}) {
+    const r = await fetch('https://api.github.com' + path, Object.assign({ cache: 'no-store' }, opt, {
+      headers: { Authorization: 'Bearer ' + this.cfg.token, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json' },
+    }));
+    if (r.status === 401 || r.status === 403 || r.status === 404) { const e = new Error('auth'); e.auth = true; throw e; }
+    if (!r.ok) throw new Error('http ' + r.status);
+    return r.json();
+  },
+  body: () => JSON.stringify({ files: { [GFILE]: { content: JSON.stringify({ v: 1, r: store.r }) } } }),
+  async find() { // 이미 만든 기록 Gist가 있으면 그걸 쓰고, 없으면 비공개로 새로 만든다
+    for (let page = 1; page <= 10; page++) {
+      const list = await this.api('/gists?per_page=100&page=' + page);
+      const g = list.find(x => x.description === GDESC && x.files && x.files[GFILE]);
+      if (g) return g.id;
+      if (list.length < 100) break;
+    }
+    const g = await this.api('/gists', { method: 'POST', body: JSON.stringify(Object.assign(JSON.parse(this.body()), { description: GDESC, public: false })) });
+    return g.id;
+  },
+  async connect(input) {
+    input = (input || '').trim();
+    let cfg = null;
+    if (/^KGL[A-Za-z0-9_-]+$/.test(input)) { try { cfg = JSON.parse(new TextDecoder().decode(unb64(input.slice(3)))); } catch (e) {} }
+    else if (/^(ghp_|github_pat_|gho_)[A-Za-z0-9_]+$/.test(input)) cfg = { token: input };
+    if (!cfg || !cfg.token) throw new Error('format');
+    this.cfg = cfg;
+    try {
+      if (!cfg.id) cfg.id = await this.find();
+      await this.round(true);
+      if (this.state !== 'ok') throw new Error(this.state);
+    } catch (e) { this.cfg = null; this.state = 'off'; throw e; }
+    localStorage.setItem(GKEY, JSON.stringify(cfg));
+    this.watch();
+  },
+  disconnect() { localStorage.removeItem(GKEY); this.cfg = null; this.state = 'off'; clearInterval(this.timer); },
+  code() { return 'KGL' + b64(new TextEncoder().encode(JSON.stringify(this.cfg))); },
+  async read() {
+    const g = await this.api('/gists/' + this.cfg.id);
+    const f = g.files && g.files[GFILE];
+    if (!f) return {};
+    const txt = f.truncated ? await fetch(f.raw_url, { cache: 'no-store' }).then(r => r.text()) : f.content;
+    try { return JSON.parse(txt).r || {}; } catch (e) { return {}; }
+  },
+  /* 한 번 맞추기: 받아서 합치고, 저쪽에 없는 게 있으면 올린다 */
+  round(quiet) {
+    if (!this.cfg || !this.cfg.id) return Promise.resolve();
+    if (this.busy) { this.again = true; return this.busy; }
+    this.busy = (async () => {
+      try {
+        const remote = await this.read();
+        if (mergeIn(remote)) save();
+        if (mergeInto(JSON.parse(JSON.stringify(remote)), store.r)) await this.api('/gists/' + this.cfg.id, { method: 'PATCH', body: this.body() });
+        this.state = 'ok'; this.last = Date.now();
+      } catch (e) { this.state = e.auth ? 'auth' : 'err'; }
+      this.busy = null;
+      if (!quiet) refreshHome();
+      if (this.again) { this.again = false; return this.round(quiet); }
+    })();
+    return this.busy;
+  },
+  push() { if (!this.cfg) return; clearTimeout(this.t); this.t = setTimeout(() => { this.t = 0; this.round(); }, 2000); },
+  watch() {
+    clearInterval(this.timer);
+    this.timer = setInterval(() => { if (document.visibilityState === 'visible') this.round(); }, 60000);
+  },
+  start() {
+    if (!this.load()) return;
+    this.state = 'wait';
+    this.round();
+    this.watch();
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') this.round(); });
+    // 올리기 전에 닫혀도 기록은 이 기기에 남아 있고, 다음에 열 때 올라간다
+  },
+};
+const pushAll = () => { sync.push(); gist.push(); };
+const inClaude = () => !!(window.claude && typeof window.claude.use === 'function');
+const syncText = () => {
+  if (sync.on) return { err: '동기화가 잠시 안 되고 있어요', wait: '기록 불러오는 중' }[sync.state] || 'Claude 계정으로 기록이 동기화돼요';
+  if (gist.cfg) return { err: '동기화가 잠시 안 되고 있어요', wait: '기록 불러오는 중', auth: 'GitHub 연결이 끊겼어요. 다시 연결해 주세요' }[gist.state] || 'GitHub로 기록이 자동 동기화돼요';
+  return '기록은 이 브라우저에만 저장돼요';
 };
 
 /* ---------- 문제 목록 ---------- */
@@ -191,7 +280,7 @@ function home() {
       <p class="stat-n">${ok + bad}<small>/ ${total}개</small></p>
       <div class="bar"><i style="width:${pc(ok)}%;background:var(--blue)"></i><i style="width:${pc(bad)}%;background:var(--red)"></i></div>
       <div class="legend"><span style="--c:var(--blue)">맞힘 ${ok}</span><span style="--c:var(--red)">틀림 ${bad}</span><span style="--c:var(--line)">안 푼 것 ${left}</span></div>
-      <button class="sync" data-a="move"><span>${sync.on ? (sync.state === 'err' ? '동기화가 잠시 안 되고 있어요' : sync.state === 'wait' ? '기록 불러오는 중' : 'Claude 계정으로 기록이 동기화돼요') : '기록은 이 브라우저에만 저장돼요'}</span><b>기록 옮기기</b></button>
+      <button class="sync" data-a="move"><span class="${(gist.state === 'auth' || gist.state === 'err' || sync.state === 'err') ? 'bad' : ''}">${syncText()}</span><b>${inClaude() ? '기록 옮기기' : gist.cfg ? '동기화 설정' : '자동 동기화 켜기'}</b></button>
     </section>
     <section class="card" style="padding:16px 12px 8px">
       <p class="ct" style="padding-left:8px">공부하기</p>
@@ -208,11 +297,30 @@ function home() {
   H.go = v => { location.hash = v; };
   H.move = async () => {
     const code = await exportCode();
-    document.body.insertAdjacentHTML('beforeend', `<div class="dlg" role="dialog" aria-modal="true"><div>
-      <h3>기록 옮기기</h3>
-      <p>다른 기기나 다른 주소(Claude 링크 ↔ GitHub 페이지)로 기록을 옮길 때 써요. 여기 코드를 복사해서, 옮길 곳의 같은 칸에 붙여 넣으면 두 기록이 합쳐져요.</p>
+    const tokenUrl = 'https://github.com/settings/tokens/new?scopes=gist&description=' + encodeURIComponent('국어 기말 복습 동기화');
+    const gh = inClaude() ? '' : gist.cfg && gist.state !== 'auth' ? `
+      <h3>자동 동기화 (GitHub)</h3>
+      <p>${esc(syncText())}${gist.last ? ` · 마지막 ${new Date(gist.last).toTimeString().slice(0, 5)}` : ''}<br>다른 기기도 연결하려면 아래 연결 코드를 복사해서 그 기기의 같은 칸에 붙여 넣으세요. 이 코드는 비밀번호처럼 남에게 보내지 마세요.</p>
+      <button class="btn sec sync-b" data-a="gcode">다른 기기용 연결 코드 복사</button>
+      <div class="row2" style="margin-bottom:8px"><button class="btn sec" data-a="gnow">지금 맞추기</button><button class="btn sec" data-a="goff">연결 끊기</button></div>
+      <hr class="sync-hr">` : `
+      <h3>자동 동기화 켜기 (GitHub)</h3>
+      ${gist.state === 'auth' ? '<p class="sync-msg">GitHub 토큰이 만료됐거나 지워졌어요. 새 토큰을 만들어 다시 연결해 주세요.</p>' : ''}<p>내 GitHub 계정의 비공개 Gist에 기록을 저장해서, 이 페이지를 여는 모든 기기가 자동으로 같은 기록을 써요. 처음 한 번만 하면 돼요.</p>
+      <ol class="sync-steps">
+        <li><a href="${tokenUrl}" target="_blank" rel="noopener">토큰 만들기 페이지</a>를 열어요. gist 권한만 체크돼 있어요.</li>
+        <li>Expiration은 시험이 끝날 때까지(예: 30 days)로 두고, 맨 아래 <b>Generate token</b>을 눌러요.</li>
+        <li><b>ghp_</b>로 시작하는 토큰을 복사해서 아래에 붙여 넣어요.</li>
+      </ol>
+      <p class="sync-k">토큰 또는 다른 기기의 연결 코드</p>
+      <input class="sync-code" id="gh-in" placeholder="ghp_… 또는 KGL…" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <p class="sync-msg" id="gh-msg"></p>
+      <button class="btn sync-b" data-a="gon">연결하기</button>
+      <hr class="sync-hr">`;
+    document.body.insertAdjacentHTML('beforeend', `<div class="dlg" role="dialog" aria-modal="true"><div>${gh}
+      <h3>${inClaude() ? '기록 옮기기' : '기록 코드로 옮기기'}</h3>
+      <p>${inClaude() ? '다른 주소(GitHub 페이지)로 기록을 옮길 때 써요. ' : 'Claude 링크와 기록을 주고받을 때 써요. '}여기 코드를 복사해서, 옮길 곳의 같은 칸에 붙여 넣으면 두 기록이 합쳐져요.</p>
       <p class="sync-k">이 기기의 기록 코드</p>
-      <textarea class="sync-code" readonly rows="3">${code}</textarea>
+      <textarea class="sync-code" id="sync-out" readonly rows="3">${code}</textarea>
       <button class="btn sec sync-b" data-a="copy">코드 복사하기</button>
       <p class="sync-k">다른 곳의 코드 붙여 넣기</p>
       <textarea class="sync-code" id="sync-in" rows="3" placeholder="KG1로 시작하는 코드" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
@@ -220,26 +328,46 @@ function home() {
       <div class="row2"><button class="btn sec" data-a="cancel">닫기</button><button class="btn" data-a="take">합치기</button></div>
     </div></div>`);
   };
-  H.copy = async (v, b) => {
-    const ta = document.querySelector('.sync-code');
-    let ok = false;
-    try { await navigator.clipboard.writeText(ta.value); ok = true; } catch (e) { ta.select(); try { ok = document.execCommand('copy'); } catch (e2) {} }
-    b.textContent = ok ? '복사했어요' : '코드를 길게 눌러 복사해 주세요';
-  };
+  H.copy = async (v, b) => { b.textContent = await copyText(document.getElementById('sync-out').value) ? '복사했어요' : '코드를 길게 눌러 복사해 주세요'; };
   H.take = async () => {
     const msg = document.getElementById('sync-msg');
     try {
       const r = await importCode(document.getElementById('sync-in').value);
       const before = Object.keys(store.r).length;
       const changed = mergeIn(r);
-      if (changed) { save(); sync.push(); }
+      if (changed) { save(); pushAll(); }
       document.querySelector('.dlg')?.remove();
       route();
       toast(changed ? `기록을 합쳤어요 (${Object.keys(store.r).length - before}문항 새로 들어옴)` : '이미 같은 기록이에요');
     } catch (e) { msg.textContent = '코드를 읽지 못했어요. 끝까지 다 붙여 넣었는지 확인해 주세요.'; }
   };
   H.cancel = () => document.querySelector('.dlg')?.remove();
+  H.gon = async (v, b) => {
+    const msg = document.getElementById('gh-msg');
+    b.disabled = true; b.textContent = '연결하는 중…'; msg.textContent = '';
+    try {
+      await gist.connect(document.getElementById('gh-in').value);
+      document.querySelector('.dlg')?.remove(); home(); toast('GitHub 동기화를 켰어요');
+    } catch (e) {
+      b.disabled = false; b.textContent = '연결하기';
+      msg.textContent = e.message === 'format' ? 'ghp_ 또는 KGL로 시작하는 값을 끝까지 붙여 넣어 주세요.' : e.auth || e.message === 'auth' ? '토큰이 맞지 않거나 gist 권한이 없어요. 토큰을 다시 만들어 주세요.' : '인터넷 연결을 확인하고 다시 눌러 주세요.';
+    }
+  };
+  H.gcode = async (v, b) => {
+    if (await copyText(gist.code())) { b.textContent = '복사했어요'; return; }
+    b.insertAdjacentHTML('afterend', `<textarea class="sync-code" readonly rows="2" style="margin-bottom:8px">${esc(gist.code())}</textarea>`);
+    b.textContent = '아래 코드를 길게 눌러 복사해 주세요';
+  };
+  H.gnow = async (v, b) => { b.textContent = '맞추는 중…'; await gist.round(true); document.querySelector('.dlg')?.remove(); home(); toast(gist.state === 'ok' ? '기록을 맞췄어요' : syncText()); };
+  H.goff = () => { gist.disconnect(); document.querySelector('.dlg')?.remove(); home(); toast('이 기기의 GitHub 동기화를 껐어요. 기록은 그대로 남아 있어요'); };
 }
+const copyText = async t => {
+  try { await navigator.clipboard.writeText(t); return true; } catch (e) {}
+  const ta = document.createElement('textarea'); ta.value = t; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+  document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, t.length);
+  let ok = false; try { ok = document.execCommand('copy'); } catch (e) {}
+  ta.remove(); return ok;
+};
 const toast = t => { const el = document.createElement('div'); el.className = 'toast'; el.textContent = t; document.body.appendChild(el); setTimeout(() => el.remove(), 2600); };
 
 /* ---------- 단원 고르기 ---------- */
@@ -491,5 +619,5 @@ addEventListener('hashchange', route);
 const boot = d => { if (d && d.r && !Object.keys(store.r).length) { store = d; save(); } route(); };
 if (window.claude?.hot?.snapshot) window.claude.hot.snapshot(() => store);
 if (window.claude?.hot?.ready) window.claude.hot.ready(boot); else boot(window.claude?.hot?.data ?? {});
-sync.start();
+if (inClaude()) sync.start(); else gist.start();
 }
