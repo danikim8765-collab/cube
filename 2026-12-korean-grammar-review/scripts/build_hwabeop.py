@@ -113,7 +113,7 @@ nb[-1] = nb[-1].replace('[다음 쪽으로 이어짐]', '') + tail[0][len('…' 
 nb += tail[1:]
 psg('hw-dystopia', '디스토피아 작품의 인기 현상 (대화 · 초고)', '2023학년도 6월 모의평가 · 교재 191~195', set_lead('IMG_2961', r'^\*\*191~195'),
     [('(가)', block_after('IMG_2961', r'^\*\*\(가\)')), ('(나)', nb)])
-psg('hw-info', '담화의 정보성: 구정보와 신정보', '학교 문제지 [1~3]', set_lead('IMG_2963', r'^\*\*\[1~3\]'),
+psg('hw-info', '담화의 정보성: 구정보와 신정보', '10월 모의고사 1~3번', set_lead('IMG_2963', r'^\*\*\[1~3\]'),
     [(None, block_after('IMG_2963', r'^\*\*\[1~3\]'))])
 
 for p in P.values():
@@ -127,7 +127,7 @@ def question(f, num):
     pat = re.compile(rf'^\*\*{num}\*\* ▸\S+ \[([^\]]+)\]|^\*\*{num}\.\*\* (.+)')
     i = next(k for k, l in enumerate(L) if pat.match(l))
     m = pat.match(L[i])
-    src, q = (m.group(1), []) if m.group(1) else ('학교 문제지', [m.group(2)])
+    src, q = (m.group(1), []) if m.group(1) else ('10월 모의고사', [m.group(2)])
     box, tbl, ch = [], [], []
     for l in L[i + 1:]:
         if re.match(r'^\*\*\d', l) or l.startswith('정답:') or l.startswith('---') or (l.startswith('(') and ch):
@@ -156,7 +156,7 @@ def question(f, num):
 
 
 # (파일, 문항 번호, 지문 id, 정답, 해설). 범위: 사진 속 메모 114~115, 122~124, 125~126, 133~135, 136~139,
-# 166~168, 171, 173, 177~179, 182, 188~190, 191~192 + 학교 문제지 [1~3]. 111~113은 사진은 있으나 메모에 없음.
+# 166~168, 171, 173, 177~179, 182, 188~190, 191~192 + 10월 모의고사 1~10번(1~3 화법, 4~6 사진 없음, 7~10은 IMG_2964). 111~113은 사진은 있으나 메모에 없음.
 ANS = [
     ('IMG_2939', 111, 'hw-fish', 4, '"(청중의 반응을 살피며) 잘 떠오르지 않으시죠?", "그렇다면 꾸구리는 낮과 밤 중 언제 주로 활동할까요? (대답을 듣고)"처럼 질문하고 반응을 확인한다. 진행 순서 안내(③)나 공유 기억(⑤)은 없다.'),
     ('IMG_2939', 112, 'hw-fish', 5, '꾸구리 사진은 "나란히 놓인 두 사진"이다. 한 화면에 함께 보여 주었으므로 \'순차적으로\'가 틀렸다.'),
@@ -197,7 +197,7 @@ for f, num, pid, a, exp in ANS:
     src, q, box, tbl, ch = question(f, num)
     it = {'id': f'q-hw-{num}' if f != 'IMG_2963' else f'q-hw-s{num}', 'type': 'mc', 'psg': pid,
           'q': q, 'choices': ch, 'a': a,
-          'exp': f'{exp} ({src}{"" if f == "IMG_2963" else f" · 교재 {num}번"}. 교재에 정답 표시가 없어 풀이로 확인함)'}
+          'exp': f'{exp} (' + (f'{src} {num}번. 시험지' if f == 'IMG_2963' else f'{src} · 교재 {num}번. 교재') + '에 정답 표시가 없어 풀이로 확인함)'}
     if box:
         it['box'] = box
         if re.search(r'\[(화면|자료) ?\d|\[지도 그림\]|참고한 내용', box + q):
