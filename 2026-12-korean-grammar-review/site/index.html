@@ -5,6 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>국어 기말 복습</title>
 <meta name="claude:search" content="국어 문법과 화법 기말고사를 복습하는 학습 사이트. 개념 정리, OX와 용어 카드로 개념 확인, 학습지 빈칸 채우기, 객관식·단답·서술형 문제 풀이, 오답 노트, 모의고사를 한 곳에서 한다. 흰 바탕에 큰 글씨와 파란색 하나를 쓰는 모바일 금융 앱 같은 깔끔한 화면.">
+
+<style>
+@font-face{font-family:"Old Hangul";src:url(fonts/oldhangul-400.woff2) format("woff2");font-weight:100 500;font-display:swap;unicode-range:U+1100-11FF,U+A960-A97F,U+D7B0-D7FF,U+302E-302F,U+3165-318E,U+25CC}
+@font-face{font-family:"Old Hangul";src:url(fonts/oldhangul-700.woff2) format("woff2");font-weight:600 900;font-display:swap;unicode-range:U+1100-11FF,U+A960-A97F,U+D7B0-D7FF,U+302E-302F,U+3165-318E,U+25CC}
+</style>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
 /* VOICE  everyday study tool: calm, fast, nothing to read twice
@@ -20,7 +25,7 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0;margin:0;padding:0}
 html,body{background:var(--page)}
-body{color:var(--ink);font:16px/1.6 "Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased;word-break:keep-all;overflow-wrap:anywhere}
+body{color:var(--ink);font:16px/1.6 "Old Hangul","Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased;word-break:keep-all;overflow-wrap:anywhere}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
 button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 #app{max-width:520px;margin:0 auto;min-height:100vh;background:var(--bg);padding-bottom:120px;position:relative}
@@ -148,7 +153,8 @@ u{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:
 .tbl table{border-collapse:collapse;width:100%;font-size:15px}
 .tbl th{text-align:left;font-weight:600;color:var(--mute);font-size:13px;padding:8px 10px;border-bottom:1px solid var(--line)}
 .tbl td{padding:10px;border-bottom:1px solid var(--line);vertical-align:top;line-height:1.55}
-.tbl td:first-child{font-weight:600;white-space:nowrap}
+.tbl th,.tbl td{word-break:keep-all;min-width:4.2em}
+.tbl td:first-child{font-weight:600;min-width:5.5em}
 
 /* blanks */
 .sheet{padding:8px 24px 0}
@@ -193,6 +199,16 @@ u{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:
 <div id="app"><div class="empty"><b>불러오는 중</b>잠시만요</div></div>
 <div class="cta" id="cta"></div>
 <script src="data.js"></script>
+<script src="data/u1.js"></script>
+<script src="data/u2.js"></script>
+<script src="data/u3.js"></script>
+<script src="data/u4.js"></script>
+<script src="data/u5.js"></script>
+<script src="data/u6.js"></script>
+<script src="data/u7.js"></script>
+<script src="data/u8.js"></script>
+<script src="data/u9.js"></script>
+<script src="data/u10.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

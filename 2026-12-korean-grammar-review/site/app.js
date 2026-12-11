@@ -55,6 +55,8 @@ const wrongList = () => items.filter(i => { const r = rec(i.id); return r && (r.
 
 const textOf = it => it.kind === 'card' ? it.term : it.kind === 'blank' ? lineText(it.sheet.parsed[it.line], it.id) : it.q;
 const ansOf = it => ({ ox: () => (it.a ? 'O' : 'X'), card: () => it.def, mc: () => `${NUM[it.a - 1]} ${it.choices[it.a - 1]}`, short: () => it.a.join(', '), essay: () => it.a, blank: () => it.ans })[it.kind]();
+const tblHtml = t => `<div class="tbl"><table><thead><tr>${t[0].map(c => `<th>${md(c)}</th>`).join('')}</tr></thead><tbody>${t.slice(1).map(r => `<tr>${r.map(c => `<td>${md(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+const extra = it => `${it.box ? `<div class="box">${md(it.box)}</div>` : ''}${it.tbl ? tblHtml(it.tbl) : ''}`;
 function lineText(ln, hideId) { return ln.parts.map(p => typeof p === 'string' ? p : p.id === hideId ? '(　　)' : p.ans).join(''); }
 
 /* ---------- 화면 틀 ---------- */
@@ -150,7 +152,7 @@ function noteUnit(id) {
   const b = n.blocks.map(x =>
     x.h ? `<h2>${md(x.h)}</h2>` : x.p ? `<p>${md(x.p)}</p>` : x.list ? `<ul>${x.list.map(l => `<li>${md(l)}</li>`).join('')}</ul>` :
     x.ex ? `<div class="ex">${md(x.ex)}</div>` : x.warn ? `<div class="warn"><p class="k">헷갈리기 쉬워요</p>${md(x.warn)}</div>` :
-    x.table ? `<div class="tbl"><table><thead><tr>${x.table[0].map(c => `<th>${md(c)}</th>`).join('')}</tr></thead><tbody>${x.table.slice(1).map(r => `<tr>${r.map(c => `<td>${md(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>` : '').join('');
+    x.table ? tblHtml(x.table) : '').join('');
   const ox = items.filter(i => i.unit === id && (i.kind === 'ox' || i.kind === 'card'));
   render(`${hd(uTitle(id))}<article class="note pad">${b}</article>`, ox.length ? `<button class="btn" data-a="go">이 단원 개념 확인하기</button>` : '');
   H = { back: notes, go: () => session(shuffle(ox), { title: uTitle(id), back: () => noteUnit(id) }) };
@@ -203,15 +205,15 @@ function session(list, { back, onEnd } = {}) {
       cta = st.done ? nextBtn() : '';
     } else if (it.kind === 'mc') {
       const c = k => !st.done ? '' : k === it.a ? (st.pick === k ? 'on' : 'ans') : st.pick === k ? 'bad' : '';
-      body = `${tag}<h2 class="q">${md(it.q)}</h2>${it.box ? `<div class="box">${md(it.box)}</div>` : ''}
+      body = `${tag}<h2 class="q">${md(it.q)}</h2>${extra(it)}
         <div class="chs">${it.choices.map((ch, k) => `<button class="ch ${c(k + 1)}" data-a="mc" data-v="${k + 1}" ${st.done ? 'disabled' : ''}><span class="n">${NUM[k]}</span><span>${md(ch)}</span></button>`).join('')}</div>${st.done ? fb(it) : ''}`;
       cta = st.done ? nextBtn() : '';
     } else if (it.kind === 'short') {
-      body = `${tag}<h2 class="q">${md(it.q)}</h2>${it.box ? `<div class="box">${md(it.box)}</div>` : ''}
+      body = `${tag}<h2 class="q">${md(it.q)}</h2>${extra(it)}
         <input class="inp" id="sa" autocomplete="off" placeholder="답을 입력하세요" value="${esc(st.typed || '')}" ${st.done ? 'disabled' : ''} aria-label="답">${st.done ? fb(it) : ''}`;
       cta = st.done ? nextBtn() : '<button class="btn" data-a="sa">확인</button>';
     } else if (it.kind === 'essay') {
-      body = `${tag}<h2 class="q">${md(it.q)}</h2>${it.box ? `<div class="box">${md(it.box)}</div>` : ''}
+      body = `${tag}<h2 class="q">${md(it.q)}</h2>${extra(it)}
         <textarea class="ta" id="es" placeholder="답을 써 보세요. 안 써도 모범 답안은 볼 수 있어요." ${st.show ? 'disabled' : ''} aria-label="서술형 답">${esc(st.typed || '')}</textarea>
         ${st.show ? `<div class="fb"><div class="model"><p class="k">모범 답안</p>${md(it.a)}</div>${it.rubric ? `<p class="exp" style="margin-top:16px"><b>채점 기준</b>: 내 답에 다 들어 있나요?</p><ul class="rub">${it.rubric.map(r => `<li>${md(r)}</li>`).join('')}</ul>` : ''}</div>` : ''}`;
       cta = st.show ? '<button class="btn sec" data-a="self" data-v="0">빠진 게 있어요</button><button class="btn" data-a="self" data-v="1">다 맞았어요</button>' : '<button class="btn" data-a="show">모범 답안 보기</button>';
@@ -323,7 +325,7 @@ function exam(list) {
   const clock = () => { const s = Math.floor((Date.now() - t0) / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
   const done = () => Object.keys(ans).filter(k => ans[k] !== '' && ans[k] != null).length;
   const cta = () => `<button class="btn" data-a="submit">제출하기 · ${done()}/${list.length}</button>`;
-  render(`${hd('모의고사', `<span class="timer" id="tm">0:00</span>`)}${list.map((it, k) => `<section class="mq" id="mq${k}"><h2 class="q"><span class="no">${k + 1}.</span>${md(it.q)}</h2>${it.box ? `<div class="box">${md(it.box)}</div>` : ''}
+  render(`${hd('모의고사', `<span class="timer" id="tm">0:00</span>`)}${list.map((it, k) => `<section class="mq" id="mq${k}"><h2 class="q"><span class="no">${k + 1}.</span>${md(it.q)}</h2>${extra(it)}
     ${it.kind === 'mc' ? `<div class="chs">${it.choices.map((ch, j) => `<button class="ch" data-a="pick" data-v="${k}:${j + 1}"><span class="n">${NUM[j]}</span><span>${md(ch)}</span></button>`).join('')}</div>`
       : `<input class="inp" data-k="${k}" autocomplete="off" placeholder="답을 입력하세요" aria-label="${k + 1}번 답">`}</section>`).join('')}`, cta());
   app.querySelectorAll('.inp').forEach(el => el.addEventListener('input', () => { ans[el.dataset.k] = el.value.trim(); ctaEl.innerHTML = `<div>${cta()}</div>`; }));
