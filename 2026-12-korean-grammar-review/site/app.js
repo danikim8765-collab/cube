@@ -1,0 +1,369 @@
+{
+const D = Object.assign({ units: [], notes: [], ox: [], cards: [], blanks: [], quiz: [], exam: { date: '' } }, window.DATA || {});
+const app = document.getElementById('app');
+const ctaEl = document.getElementById('cta');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const md = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/__(.+?)__/g, '<u>$1</u>').replace(/\n/g, '<br>');
+const NUM = ['①', '②', '③', '④', '⑤', '⑥'];
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const norm = s => String(s).replace(/[\s.,'"‘’“”·~\-()]/g, '');
+
+const sv = (d, extra = '') => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ${extra}>${d}</svg>`;
+const I = {
+  back: sv('<path d="M15 5l-7 7 7 7" stroke-width="2.2"/>'),
+  chev: sv('<path d="M9 6l6 6-6 6"/>', 'class="chev"'),
+  ok: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="currentColor"/><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  no: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="currentColor"/><path d="M8.5 8.5l7 7M15.5 8.5l-7 7" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>',
+  flag: sv('<path d="M6 4h12v17l-6-4-6 4z"/>'),
+  book: sv('<path d="M4 5.5C4 4.7 4.7 4 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5zM20 5.5c0-.8-.7-1.5-1.5-1.5H13v16h5.5c.8 0 1.5-.7 1.5-1.5z"/>'),
+  check: sv('<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/>'),
+  blank: sv('<path d="M4 7h5M15 7h5M4 12h3M17 12h3M4 17h9"/><rect x="9.5" y="5" width="5" height="4" rx="1"/><rect x="7.5" y="10" width="9" height="4" rx="1"/>'),
+  list: sv('<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="5" cy="6" r="1.2"/><circle cx="5" cy="12" r="1.2"/><circle cx="5" cy="18" r="1.2"/>'),
+  redo: sv('<path d="M4 12a8 8 0 1 0 2.4-5.7L4 8.6"/><path d="M4 4v4.6h4.6"/>'),
+  timer: sv('<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9.5 2.5h5"/>'),
+};
+
+/* ---------- 기록 (이 브라우저에만 저장) ---------- */
+const KEY = 'kgr-v1';
+let store = {};
+try { store = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { store = {}; }
+store.r = store.r || {};
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} };
+const rec = id => store.r[id];
+const mark = (id, ok) => { const o = store.r[id] || { n: 0 }; o.n++; o.ok = !!ok; o.w = !ok; o.t = Date.now(); store.r[id] = o; save(); };
+const toggleFlag = id => { const o = store.r[id] || { n: 0 }; o.f = !o.f; store.r[id] = o; save(); return o.f; };
+
+/* ---------- 문제 목록 ---------- */
+const uTitle = id => (D.units.find(u => u.id === id) || {}).title || '';
+const KIND = { ox: 'OX', card: '용어 카드', mc: '객관식', short: '단답형', essay: '서술형', blank: '생쪽 빈칸' };
+const items = [];
+D.ox.forEach(x => items.push(Object.assign({}, x, { kind: 'ox' })));
+D.cards.forEach(x => items.push(Object.assign({}, x, { kind: 'card' })));
+D.quiz.forEach(x => items.push(Object.assign({}, x, { kind: x.type })));
+D.blanks.forEach(sh => {
+  let k = 0;
+  sh.parsed = sh.lines.map(line => {
+    let type = 'p', s = line;
+    if (s.startsWith('# ')) { type = 'h'; s = s.slice(2); } else if (s.startsWith('- ')) { type = 'li'; s = s.slice(2); }
+    const parts = s.split(/\{\{(.+?)\}\}/g).map((t, i) => i % 2 ? { id: `${sh.id}-${k++}`, ans: t.split('|')[0], alts: t.split('|') } : t);
+    return { type, parts };
+  });
+  sh.parsed.forEach((ln, li) => ln.parts.forEach(p => { if (typeof p === 'object') items.push({ id: p.id, kind: 'blank', unit: sh.unit, sheet: sh, line: li, ans: p.ans }); }));
+});
+const byKind = k => items.filter(i => i.kind === k);
+const wrongList = () => items.filter(i => { const r = rec(i.id); return r && (r.w || r.f); });
+
+const textOf = it => it.kind === 'card' ? it.term : it.kind === 'blank' ? lineText(it.sheet.parsed[it.line], it.id) : it.q;
+const ansOf = it => ({ ox: () => (it.a ? 'O' : 'X'), card: () => it.def, mc: () => `${NUM[it.a - 1]} ${it.choices[it.a - 1]}`, short: () => it.a.join(', '), essay: () => it.a, blank: () => it.ans })[it.kind]();
+function lineText(ln, hideId) { return ln.parts.map(p => typeof p === 'string' ? p : p.id === hideId ? '(　　)' : p.ans).join(''); }
+
+/* ---------- 화면 틀 ---------- */
+let H = {};
+let timerId = 0;
+function render(html, cta = '', grey = false) {
+  app.className = grey ? 'grey' : '';
+  app.innerHTML = html;
+  ctaEl.innerHTML = cta ? `<div>${cta}</div>` : '';
+}
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-a]');
+  if (!t || !H[t.dataset.a]) return;
+  e.preventDefault();
+  H[t.dataset.a](t.dataset.v, t);
+});
+const hd = (title, right = '') => `<header class="hd"><button class="ic" data-a="back" aria-label="뒤로">${I.back}</button><h1>${esc(title)}</h1>${right}</header>`;
+const hdProg = (i, n) => `<header class="hd"><button class="ic" data-a="back" aria-label="뒤로">${I.back}</button><div class="prog"><i style="width:${n ? Math.round(i / n * 100) : 0}%"></i></div><span class="cnt">${Math.min(i + 1, n)}/${n}</span></header>`;
+const goHome = () => { if (location.hash.length > 1) location.hash = ''; else route(); };
+const top = () => window.scrollTo(0, 0);
+
+/* ---------- 홈 ---------- */
+function home() {
+  H = {};
+  let ok = 0, bad = 0;
+  items.forEach(i => { const r = rec(i.id); if (r && r.n) r.ok ? ok++ : bad++; });
+  const total = items.length, left = total - ok - bad, wn = wrongList().length;
+  const [y, m, d] = (D.exam.date || '').split('-').map(Number);
+  let title = '국어 기말 복습', when = '';
+  if (y) {
+    const ex = new Date(y, m - 1, d), t = new Date(); t.setHours(0, 0, 0, 0);
+    const dd = Math.round((ex - t) / 864e5);
+    title = dd > 0 ? `기말까지 <em>${dd}일</em><br>남았어요` : dd === 0 ? `오늘이<br><em>시험날</em>이에요` : '시험이 끝났어요';
+    when = `${esc(D.exam.title || '시험')} · ${m}월 ${d}일 (${'일월화수목금토'[ex.getDay()]})`;
+  }
+  const pc = n => total ? (n / total * 100).toFixed(1) : 0;
+  const mc = byKind('mc').length, sa = byKind('short').length + byKind('essay').length;
+  const row = (r, icon, t, s, badge = '', red = false) => `<button class="row" data-a="go" data-v="${r}" style="--c:var(${red ? '--red' : '--blue'});--s:var(${red ? '--redS' : '--blueS'})"><span class="ico">${I[icon]}</span><span class="t"><b>${t}</b><span>${s}</span></span>${badge}${I.chev}</button>`;
+  render(`
+    <div class="home-top"><p class="k">${when}</p><h1>${title}</h1></div>
+    ${D.sample ? '<p class="sample">지금 보이는 문제는 화면 확인용 예시예요. 생각쪽지가 들어오면 실제 내용으로 바뀌어요.</p>' : ''}
+    <section class="card">
+      <p class="k" style="font-size:15px;color:var(--sub);font-weight:500">지금까지 푼 문제</p>
+      <p class="stat-n">${ok + bad}<small>/ ${total}개</small></p>
+      <div class="bar"><i style="width:${pc(ok)}%;background:var(--blue)"></i><i style="width:${pc(bad)}%;background:var(--red)"></i></div>
+      <div class="legend"><span style="--c:var(--blue)">맞힘 ${ok}</span><span style="--c:var(--red)">틀림 ${bad}</span><span style="--c:var(--line)">안 푼 것 ${left}</span></div>
+    </section>
+    <section class="card" style="padding:16px 12px 8px">
+      <p class="ct" style="padding-left:8px">공부하기</p>
+      ${row('notes', 'book', '개념 정리', `${D.units.length}개 단원`)}
+      ${row('check', 'check', '개념 확인', `OX ${D.ox.length}개 · 용어 카드 ${D.cards.length}개`)}
+      ${row('blanks', 'blank', '생쪽 빈칸', `${D.blanks.length}장 · 빈칸 ${byKind('blank').length}개`)}
+      ${row('quiz', 'list', '문제 풀기', `객관식 ${mc}개 · 단답·서술형 ${sa}개`)}
+    </section>
+    <section class="card" style="padding:16px 12px 8px;margin-bottom:12px">
+      <p class="ct" style="padding-left:8px">점검하기</p>
+      ${row('wrong', 'redo', '오답 노트', '틀린 문제와 헷갈림 표시한 문제', wn ? `<span class="badge">${wn}</span>` : '', true)}
+      ${row('mock', 'timer', '모의고사', '시험처럼 한 번에 풀고 점수 보기')}
+    </section>`, '', true);
+  H.go = v => { location.hash = v; };
+}
+
+/* ---------- 단원 고르기 ---------- */
+function picker({ title, sub, pool, seg, start, back }) {
+  const units = D.units.filter(u => pool(u.id).length);
+  let sel = new Set(units.map(u => u.id));
+  const draw = () => {
+    const n = units.filter(u => sel.has(u.id)).reduce((s, u) => s + pool(u.id).length, 0);
+    render(`${hd('')}
+      <p class="big">${title}</p>${sub ? `<p class="subt">${sub}</p>` : ''}
+      ${seg ? seg.html() : ''}
+      ${units.length ? `<p class="lbl">단원</p><div class="chips" style="padding-top:10px">${units.map(u => `<button class="chip ${sel.has(u.id) ? 'on' : ''}" data-a="chip" data-v="${esc(u.id)}" aria-pressed="${sel.has(u.id)}">${esc(u.title)}<small>${pool(u.id).length}</small></button>`).join('')}</div>`
+        : '<div class="empty"><b>아직 문제가 없어요</b>생각쪽지가 들어오면 채워져요</div>'}`,
+      `<button class="btn" data-a="start" ${n ? '' : 'disabled'}>${n}개 시작하기</button>`);
+  };
+  H = {
+    back: back || goHome,
+    chip: v => { sel.has(v) ? sel.delete(v) : sel.add(v); draw(); },
+    seg: v => { seg.set(v); sel = new Set(units.filter(u => pool(u.id).length).map(u => u.id)); draw(); },
+    start: () => start(items.filter(i => sel.has(i.unit) && pool(i.unit).includes(i))),
+  };
+  draw();
+}
+const segHtml = (opts, cur) => `<div class="seg" role="tablist">${opts.map(([v, t]) => `<button role="tab" class="${v === cur ? 'on' : ''}" data-a="seg" data-v="${v}" aria-selected="${v === cur}">${t}</button>`).join('')}</div>`;
+
+/* ---------- 개념 정리 ---------- */
+function notes() {
+  render(`${hd('개념 정리')}<div style="padding:4px 12px">${D.units.map(u => `<button class="row" data-a="unit" data-v="${esc(u.id)}" style="padding-left:12px"><span class="t"><b>${esc(u.title)}</b><span>${esc(u.src || '')}</span></span>${I.chev}</button>`).join('') || '<div class="empty"><b>아직 정리가 없어요</b></div>'}</div>`);
+  H = { back: goHome, unit: noteUnit };
+}
+function noteUnit(id) {
+  const n = D.notes.find(x => x.unit === id) || { blocks: [] };
+  const b = n.blocks.map(x =>
+    x.h ? `<h2>${md(x.h)}</h2>` : x.p ? `<p>${md(x.p)}</p>` : x.list ? `<ul>${x.list.map(l => `<li>${md(l)}</li>`).join('')}</ul>` :
+    x.ex ? `<div class="ex">${md(x.ex)}</div>` : x.warn ? `<div class="warn"><p class="k">헷갈리기 쉬워요</p>${md(x.warn)}</div>` :
+    x.table ? `<div class="tbl"><table><thead><tr>${x.table[0].map(c => `<th>${md(c)}</th>`).join('')}</tr></thead><tbody>${x.table.slice(1).map(r => `<tr>${r.map(c => `<td>${md(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>` : '').join('');
+  const ox = items.filter(i => i.unit === id && (i.kind === 'ox' || i.kind === 'card'));
+  render(`${hd(uTitle(id))}<article class="note pad">${b}</article>`, ox.length ? `<button class="btn" data-a="go">이 단원 개념 확인하기</button>` : '');
+  H = { back: notes, go: () => session(shuffle(ox), { title: uTitle(id), back: () => noteUnit(id) }) };
+  top();
+}
+
+/* ---------- 개념 확인 / 문제 풀기 ---------- */
+function check() {
+  let mode = 'ox';
+  picker({
+    title: '어떤 걸로 확인할까요?', sub: 'OX는 바로 채점하고, 용어 카드는 직접 떠올려 보고 넘겨요.',
+    seg: { html: () => segHtml([['ox', 'OX 퀴즈'], ['card', '용어 카드']], mode), set: v => { mode = v; } },
+    pool: u => items.filter(i => i.unit === u && i.kind === mode),
+    start: list => session(shuffle(list), { title: '개념 확인', back: check }),
+  });
+}
+function quiz() {
+  let mode = 'all';
+  const ok = { all: ['mc', 'short', 'essay'], mc: ['mc'], wr: ['short', 'essay'] };
+  picker({
+    title: '어느 단원을 풀까요?', sub: '고르면 바로 채점하고 해설을 보여 줘요.',
+    seg: { html: () => segHtml([['all', '전체'], ['mc', '객관식'], ['wr', '단답·서술형']], mode), set: v => { mode = v; } },
+    pool: u => items.filter(i => i.unit === u && ok[mode].includes(i.kind)),
+    start: list => session(shuffle(list), { title: '문제 풀기', back: quiz }),
+  });
+}
+
+/* 한 문제씩 푸는 흐름 */
+function session(list, { back, onEnd } = {}) {
+  let i = 0, st = {};
+  const results = [];
+  const next = () => { i++; st = {}; i >= list.length ? result(list, results, { back, retry: w => session(w, { back }) }) : draw(); top(); };
+  const finish = ok => { const it = list[i]; mark(it.id, ok); results.push({ it, ok }); st.done = true; st.ok = ok; };
+  const fb = it => {
+    const f = rec(it.id) && rec(it.id).f;
+    return `<div class="fb"><p class="res ${st.ok ? '' : 'bad'}">${st.ok ? I.ok + '맞았어요' : I.no + '틀렸어요'}</p>
+      ${it.kind === 'short' && !st.ok ? `<p class="exp">정답: <b>${esc(it.a.join(', '))}</b></p>` : ''}
+      ${it.exp ? `<p class="exp">${md(it.exp)}</p>` : ''}${it.ex ? `<div class="ex">${md(it.ex)}</div>` : ''}
+      ${it.kind === 'short' && !st.ok ? '<button class="linkb" data-a="override">내 답도 맞아요</button><br>' : ''}
+      <button class="flag ${f ? 'on' : ''}" data-a="flag">${I.flag}${f ? '헷갈림 표시함' : '헷갈림 표시'}</button></div>`;
+  };
+  const nextBtn = () => `<button class="btn" data-a="next">${i + 1 >= list.length ? '결과 보기' : '다음'}</button>`;
+  function draw() {
+    const it = list[i];
+    const tag = `<p class="tag">${esc(uTitle(it.unit))} · ${KIND[it.kind]}</p>`;
+    let body = '', cta = '';
+    if (it.kind === 'ox') {
+      const c = v => !st.done ? '' : (v === it.a ? (st.pick === v ? 'on' : 'ans') : (st.pick === v ? 'bad' : ''));
+      body = `${tag}<h2 class="q">${md(it.q)}</h2><div class="ox"><button class="${c(true)}" data-a="ox" data-v="1" ${st.done ? 'disabled' : ''}>O</button><button class="${c(false)}" data-a="ox" data-v="0" ${st.done ? 'disabled' : ''}>X</button></div>${st.done ? fb(it) : ''}`;
+      cta = st.done ? nextBtn() : '';
+    } else if (it.kind === 'mc') {
+      const c = k => !st.done ? '' : k === it.a ? (st.pick === k ? 'on' : 'ans') : st.pick === k ? 'bad' : '';
+      body = `${tag}<h2 class="q">${md(it.q)}</h2>${it.box ? `<div class="box">${md(it.box)}</div>` : ''}
+        <div class="chs">${it.choices.map((ch, k) => `<button class="ch ${c(k + 1)}" data-a="mc" data-v="${k + 1}" ${st.done ? 'disabled' : ''}><span class="n">${NUM[k]}</span><span>${md(ch)}</span></button>`).join('')}</div>${st.done ? fb(it) : ''}`;
+      cta = st.done ? nextBtn() : '';
+    } else if (it.kind === 'short') {
+      body = `${tag}<h2 class="q">${md(it.q)}</h2>${it.box ? `<div class="box">${md(it.box)}</div>` : ''}
+        <input class="inp" id="sa" autocomplete="off" placeholder="답을 입력하세요" value="${esc(st.typed || '')}" ${st.done ? 'disabled' : ''} aria-label="답">${st.done ? fb(it) : ''}`;
+      cta = st.done ? nextBtn() : '<button class="btn" data-a="sa">확인</button>';
+    } else if (it.kind === 'essay') {
+      body = `${tag}<h2 class="q">${md(it.q)}</h2>${it.box ? `<div class="box">${md(it.box)}</div>` : ''}
+        <textarea class="ta" id="es" placeholder="답을 써 보세요. 안 써도 모범 답안은 볼 수 있어요." ${st.show ? 'disabled' : ''} aria-label="서술형 답">${esc(st.typed || '')}</textarea>
+        ${st.show ? `<div class="fb"><div class="model"><p class="k">모범 답안</p>${md(it.a)}</div>${it.rubric ? `<p class="exp" style="margin-top:16px"><b>채점 기준</b>: 내 답에 다 들어 있나요?</p><ul class="rub">${it.rubric.map(r => `<li>${md(r)}</li>`).join('')}</ul>` : ''}</div>` : ''}`;
+      cta = st.show ? '<button class="btn sec" data-a="self" data-v="0">빠진 게 있어요</button><button class="btn" data-a="self" data-v="1">다 맞았어요</button>' : '<button class="btn" data-a="show">모범 답안 보기</button>';
+    } else if (it.kind === 'card' || it.kind === 'blank') {
+      const card = it.kind === 'card';
+      body = card
+        ? `${tag}</div><button class="flash ${st.show ? 'flip' : ''}" data-a="show"><span class="term">${esc(it.term)}</span>${st.show ? `<span class="def">${md(it.def)}</span>${it.ex ? `<span class="ex">${md(it.ex)}</span>` : ''}` : '<span class="hint">무슨 뜻인지 떠올려 보고 눌러 보세요</span>'}</button><div>`
+        : `${tag}<p class="exp" style="margin-top:4px">${esc(it.sheet.title)}</p><div class="sheet" style="padding:16px 0 0"><p>${it.sheet.parsed[it.line].parts.map(p => typeof p === 'string' ? esc(p) : p.id === it.id ? `<span class="bl ${st.show ? 'cur' : ''}">${esc(p.ans)}</span>` : `<b>${esc(p.ans)}</b>`).join('')}</p></div>`;
+      cta = st.show ? '<button class="btn sec" data-a="self" data-v="0">몰랐어요</button><button class="btn" data-a="self" data-v="1">알았어요</button>' : `<button class="btn" data-a="show">${card ? '뜻 보기' : '정답 보기'}</button>`;
+    }
+    render(`${hdProg(i, list.length)}<div class="pad">${body}</div>`, cta);
+    const inp = document.getElementById('sa');
+    if (inp && !st.done) inp.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) H.sa(); });
+  }
+  H = {
+    back: back || goHome,
+    next,
+    ox: v => { st.pick = v === '1'; finish(st.pick === list[i].a); draw(); },
+    mc: v => { st.pick = +v; finish(st.pick === list[i].a); draw(); },
+    sa: () => {
+      const v = document.getElementById('sa').value.trim();
+      if (!v) { document.getElementById('sa').focus(); return; }
+      st.typed = v; finish(list[i].a.some(a => norm(a) === norm(v))); draw();
+    },
+    override: () => { const it = list[i]; mark(it.id, true); results[results.length - 1].ok = true; st.ok = true; draw(); },
+    show: () => { const ta = document.getElementById('es'); if (ta) st.typed = ta.value; st.show = true; draw(); },
+    self: v => { finish(v === '1'); next(); },
+    flag: () => { toggleFlag(list[i].id); draw(); },
+  };
+  if (!list.length) { render(`${hd('')}<div class="empty"><b>풀 문제가 없어요</b></div>`); return; }
+  draw();
+}
+
+/* 결과 */
+function result(list, results, { back, retry, exam = false, time = '' }) {
+  const ok = results.filter(r => r.ok).length, n = results.length;
+  const wrong = results.filter(r => !r.ok).map(r => r.it);
+  const head = exam ? `<p class="subt" style="padding-top:20px">모의고사 결과${time ? ` · ${time}` : ''}</p><p class="score">${n ? Math.round(ok / n * 100) : 0}<small>점</small></p><p class="subt">${n}문제 중 ${ok}문제 맞혔어요</p>`
+    : `<p class="big">${n}개 중 ${ok}개<br>맞혔어요</p><p class="subt">${wrong.length ? '틀린 문제는 오답 노트에 모아 뒀어요.' : '모두 맞혔어요.'}</p>`;
+  const lst = (exam ? results : results.filter(r => !r.ok)).map(({ it, ok, mine }, k) => `<div class="li-q"><p class="k ${ok ? 'ok' : 'bad'}">${exam ? `${k + 1}번 · ` : ''}${ok ? '맞음' : '틀림'} · ${KIND[it.kind]}${exam ? ` · 내 답 ${esc(mine)}` : ''}</p><p>${md(textOf(it))}</p><details><summary>정답과 해설</summary><p class="exp"><b>${md(ansOf(it))}</b>${it.exp ? '<br>' + md(it.exp) : ''}</p></details></div>`).join('');
+  render(`${hd('')}${head}<div style="margin-top:24px;border-top:8px solid var(--fill)">${lst}</div>`,
+    wrong.length ? `<button class="btn sec" data-a="home">처음으로</button><button class="btn" data-a="retry">틀린 ${wrong.length}개 다시</button>` : '<button class="btn" data-a="home">처음으로</button>');
+  H = { back: back || goHome, home: goHome, retry: () => retry(shuffle(wrong)) };
+  top();
+}
+
+/* ---------- 생쪽 빈칸 ---------- */
+function blanks() {
+  render(`${hd('생쪽 빈칸')}<p class="subt" style="padding-top:4px">빈칸을 눌러 답을 떠올린 뒤, 알았는지 표시해요.</p><div style="padding:12px 12px 0">${D.blanks.map(sh => {
+    const ids = byKind('blank').filter(b => b.sheet === sh);
+    const k = ids.filter(b => rec(b.id) && rec(b.id).ok).length;
+    return `<button class="row" data-a="open" data-v="${esc(sh.id)}" style="padding-left:12px"><span class="t"><b>${esc(sh.title)}</b><span>${esc(uTitle(sh.unit))} · ${k}/${ids.length} 알았음</span></span>${I.chev}</button>`;
+  }).join('') || '<div class="empty"><b>아직 생쪽이 없어요</b></div>'}</div>`);
+  H = { back: goHome, open: v => sheet(D.blanks.find(s => s.id === v)) };
+}
+function sheet(sh) {
+  const state = {};
+  let cur = null;
+  const all = byKind('blank').filter(b => b.sheet === sh);
+  function draw() {
+    const known = all.filter(b => state[b.id] === 'ok').length;
+    const body = sh.parsed.map(ln => {
+      const inner = ln.parts.map(p => typeof p === 'string' ? esc(p) : `<button class="bl ${p.id === cur ? 'cur' : state[p.id] || ''}" data-a="bl" data-v="${p.id}" aria-label="${state[p.id] || p.id === cur ? esc(p.ans) : '빈칸'}">${esc(p.ans)}</button>`).join('');
+      return ln.type === 'h' ? `<h3>${inner}</h3>` : `<p class="${ln.type === 'li' ? 'li' : ''}">${inner}</p>`;
+    }).join('');
+    const left = all.filter(b => !state[b.id] && b.id !== cur).length;
+    render(`${hd(sh.title, `<span class="cnt">${known}/${all.length}</span>`)}<div class="tools"><button data-a="all">모두 보기</button><button data-a="reset">다시 가리기</button></div><div class="sheet">${body}</div>`,
+      cur ? `<p class="ask"><b>${esc(all.find(b => b.id === cur).ans)}</b>, 알고 있었나요?</p>` : '');
+    if (cur) ctaEl.firstChild.insertAdjacentHTML('beforeend', '<button class="btn sec" data-a="know" data-v="0">몰랐어요</button><button class="btn" data-a="know" data-v="1">알았어요</button>');
+    else if (left) ctaEl.innerHTML = '<div><button class="btn" data-a="nextb">다음 빈칸 보기</button></div>';
+    else ctaEl.innerHTML = '<div><button class="btn" data-a="back">다 봤어요</button></div>';
+    if (cur && ctaEl.firstChild) ctaEl.firstChild.style.flexWrap = 'wrap';
+  }
+  const reveal = id => { cur = id; draw(); const el = app.querySelector(`[data-v="${id}"]`); if (el) el.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); };
+  H = {
+    back: blanks,
+    bl: id => { if (state[id]) { delete state[id]; draw(); } else if (id !== cur) reveal(id); },
+    nextb: () => { const b = all.find(b => !state[b.id]); if (b) reveal(b.id); },
+    know: v => { mark(cur, v === '1'); state[cur] = v === '1' ? 'ok' : 'no'; cur = null; draw(); },
+    all: () => { all.forEach(b => { if (!state[b.id]) state[b.id] = 'ok'; }); cur = null; draw(); },
+    reset: () => { Object.keys(state).forEach(k => delete state[k]); cur = null; draw(); top(); },
+  };
+  draw(); top();
+}
+
+/* ---------- 오답 노트 ---------- */
+function wrong() {
+  const w = wrongList();
+  render(`${hd('오답 노트')}${w.length ? `<p class="subt" style="padding:4px 24px 12px">다시 풀어서 맞히면 빠져요. 헷갈림 표시는 직접 풀어야 빠져요.</p>
+    <div style="border-top:8px solid var(--fill)">${w.map(it => { const r = rec(it.id); return `<div class="li-q"><p class="k ${r.w ? 'bad' : ''}">${esc(uTitle(it.unit))} · ${KIND[it.kind]}${r.w ? ' · 틀림' : ''}${r.f ? ' · 헷갈림' : ''}</p><p>${md(textOf(it))}</p><details><summary>정답 보기</summary><p class="exp"><b>${md(ansOf(it))}</b>${it.exp ? '<br>' + md(it.exp) : ''}</p></details>${r.f ? `<button class="flag on" data-a="unflag" data-v="${esc(it.id)}" style="margin-top:4px">${I.flag}헷갈림 표시 빼기</button>` : ''}</div>`; }).join('')}</div>`
+    : '<div class="empty"><b>오답 노트가 비어 있어요</b>틀린 문제와 헷갈림 표시한 문제가 여기 모여요</div>'}`,
+    w.length ? `<button class="btn" data-a="go">${w.length}개 다시 풀기</button>` : '');
+  H = { back: goHome, go: () => session(shuffle(w), { back: wrong }), unflag: id => { toggleFlag(id); wrong(); } };
+}
+
+/* ---------- 모의고사 ---------- */
+function mock() {
+  let size = '10';
+  picker({
+    title: '모의고사를 볼게요', sub: '끝까지 다 풀고 제출하면 한꺼번에 채점해요. 객관식과 단답형이 나와요.',
+    seg: { html: () => segHtml([['10', '10문제'], ['20', '20문제'], ['all', '전체']], size), set: v => { size = v; } },
+    pool: u => items.filter(i => i.unit === u && (i.kind === 'mc' || i.kind === 'short')),
+    start: list => { list = shuffle(list); if (size !== 'all') list = list.slice(0, +size); exam(list); },
+  });
+}
+function exam(list) {
+  const ans = {};
+  const t0 = Date.now();
+  const clock = () => { const s = Math.floor((Date.now() - t0) / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+  const done = () => Object.keys(ans).filter(k => ans[k] !== '' && ans[k] != null).length;
+  const cta = () => `<button class="btn" data-a="submit">제출하기 · ${done()}/${list.length}</button>`;
+  render(`${hd('모의고사', `<span class="timer" id="tm">0:00</span>`)}${list.map((it, k) => `<section class="mq" id="mq${k}"><h2 class="q"><span class="no">${k + 1}.</span>${md(it.q)}</h2>${it.box ? `<div class="box">${md(it.box)}</div>` : ''}
+    ${it.kind === 'mc' ? `<div class="chs">${it.choices.map((ch, j) => `<button class="ch" data-a="pick" data-v="${k}:${j + 1}"><span class="n">${NUM[j]}</span><span>${md(ch)}</span></button>`).join('')}</div>`
+      : `<input class="inp" data-k="${k}" autocomplete="off" placeholder="답을 입력하세요" aria-label="${k + 1}번 답">`}</section>`).join('')}`, cta());
+  app.querySelectorAll('.inp').forEach(el => el.addEventListener('input', () => { ans[el.dataset.k] = el.value.trim(); ctaEl.innerHTML = `<div>${cta()}</div>`; }));
+  clearInterval(timerId);
+  timerId = setInterval(() => { const el = document.getElementById('tm'); if (el) el.textContent = clock(); else clearInterval(timerId); }, 1000);
+  const grade = () => {
+    clearInterval(timerId);
+    const time = clock();
+    const res = list.map((it, k) => {
+      const a = ans[k];
+      const ok = it.kind === 'mc' ? a === it.a : !!a && it.a.some(x => norm(x) === norm(a));
+      mark(it.id, ok);
+      return { it, ok, mine: a == null || a === '' ? '안 풂' : it.kind === 'mc' ? NUM[a - 1] : a };
+    });
+    document.querySelector('.dlg')?.remove();
+    result(list, res, { back: mock, exam: true, time, retry: w => session(w, { back: wrong }) });
+  };
+  H = {
+    back: () => { clearInterval(timerId); mock(); },
+    pick: v => {
+      const [k, j] = v.split(':').map(Number);
+      ans[k] = j;
+      app.querySelectorAll(`#mq${k} .ch`).forEach((b, x) => b.classList.toggle('on', x + 1 === j));
+      ctaEl.innerHTML = `<div>${cta()}</div>`;
+    },
+    submit: () => {
+      const left = list.length - done();
+      if (!left) return grade();
+      document.body.insertAdjacentHTML('beforeend', `<div class="dlg" role="dialog" aria-modal="true"><div><h3>안 푼 문제가 ${left}개 있어요</h3><p>그대로 제출하면 안 푼 문제는 틀린 것으로 채점돼요.</p><div class="row2"><button class="btn sec" data-a="cancel">계속 풀기</button><button class="btn" data-a="force">제출하기</button></div></div></div>`);
+    },
+    cancel: () => document.querySelector('.dlg')?.remove(),
+    force: grade,
+  };
+}
+
+/* ---------- 길 찾기 ---------- */
+const R = { notes, check, blanks, quiz, wrong, mock };
+function route() { clearInterval(timerId); document.querySelector('.dlg')?.remove(); (R[location.hash.slice(1)] || home)(); top(); }
+addEventListener('hashchange', route);
+const boot = d => { if (d && d.r && !Object.keys(store.r).length) { store = d; save(); } route(); };
+if (window.claude?.hot?.snapshot) window.claude.hot.snapshot(() => store);
+if (window.claude?.hot?.ready) window.claude.hot.ready(boot); else boot(window.claude?.hot?.data ?? {});
+}

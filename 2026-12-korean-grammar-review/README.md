@@ -27,4 +27,7 @@ python3 scripts/prep.py      # 새 자료 처리 + 전사 현황
 ## 결과물
 
 - `text/`: 원본을 글로 옮긴 전사본
-- 사이트: 만드는 중
+- `site/`: 복습 사이트 (토스 느낌의 모던 테마)
+  - 온라인: https://claude.ai/artifact/G3N3EitLkdac5zTqaDbC1V (처음에는 나만 볼 수 있음)
+  - `index.html` 화면, `app.js` 채점과 화면 흐름, `data.js` 문제 은행(내용은 여기만 고친다)
+  - 풀이 기록은 브라우저에 저장된다. 기기를 바꾸면 기록이 따로 쌓인다.
