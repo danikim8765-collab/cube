@@ -1,5 +1,5 @@
 {
-const D = Object.assign({ units: [], notes: [], ox: [], cards: [], blanks: [], quiz: [], exam: { date: '' } }, window.DATA || {});
+const D = Object.assign({ units: [], notes: [], ox: [], cards: [], blanks: [], quiz: [], passages: {}, exam: { date: '' } }, window.DATA || {});
 const app = document.getElementById('app');
 const ctaEl = document.getElementById('cta');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -56,7 +56,12 @@ const wrongList = () => items.filter(i => { const r = rec(i.id); return r && (r.
 const textOf = it => it.kind === 'card' ? it.term : it.kind === 'blank' ? lineText(it.sheet.parsed[it.line], it.id) : it.q;
 const ansOf = it => ({ ox: () => (it.a ? 'O' : 'X'), card: () => it.def, mc: () => `${NUM[it.a - 1]} ${it.choices[it.a - 1]}`, short: () => it.a.join(', '), essay: () => it.a, blank: () => it.ans })[it.kind]();
 const tblHtml = t => `<div class="tbl"><table><thead><tr>${t[0].map(c => `<th>${md(c)}</th>`).join('')}</tr></thead><tbody>${t.slice(1).map(r => `<tr>${r.map(c => `<td>${md(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
-const extra = it => `${it.box ? `<div class="box">${md(it.box)}</div>` : ''}${it.tbl ? tblHtml(it.tbl) : ''}`;
+/* 화법 지문: 한 번 펼친 지문은 같은 지문 문제로 넘어가도 펼친 채로 둔다 */
+const psgOpen = new Set();
+const spk = h => h.replace(/^([^\s:　][^:]{0,11}):\s/, '<b class="spk">$1</b> ');
+const psgPart = x => typeof x === 'string' ? `<p>${spk(md(x))}</p>` : x.h ? `<p class="psg-h">${md(x.h)}</p>` : x.g ? `<div class="brk"><span class="brk-k">[${esc(x.g)}]</span>${x.parts.map(psgPart).join('')}</div>` : '';
+const psgHtml = (id, open) => { const p = D.passages[id]; if (!p) return ''; return `<details class="psg" data-psg="${esc(id)}" ${open || psgOpen.has(id) ? 'open' : ''}><summary><span class="psg-k">지문</span><span class="psg-t"><b>${md(p.title)}</b><small>${esc(p.src)}</small></span>${I.chev}</summary><div class="psg-b">${p.lead ? `<p class="psg-lead">${md(p.lead)}</p>` : ''}${p.parts.map(psgPart).join('')}</div></details>`; };
+const extra = it => `${it.psg ? psgHtml(it.psg) : ''}${it.box ? `<div class="box"${it.bl ? ` data-l="${esc(it.bl)}"` : ''}>${md(it.box)}</div>` : ''}${it.tbl ? tblHtml(it.tbl) : ''}`;
 function lineText(ln, hideId) { return ln.parts.map(p => typeof p === 'string' ? p : p.id === hideId ? '(　　)' : p.ans).join(''); }
 
 /* ---------- 화면 틀 ---------- */
@@ -67,6 +72,10 @@ function render(html, cta = '', grey = false) {
   app.innerHTML = html;
   ctaEl.innerHTML = cta ? `<div>${cta}</div>` : '';
 }
+document.addEventListener('toggle', e => {
+  const d = e.target;
+  if (d.classList && d.classList.contains('psg')) d.open ? psgOpen.add(d.dataset.psg) : psgOpen.delete(d.dataset.psg);
+}, true);
 document.addEventListener('click', e => {
   const t = e.target.closest('[data-a]');
   if (!t || !H[t.dataset.a]) return;
@@ -152,7 +161,7 @@ function noteUnit(id) {
   const b = n.blocks.map(x =>
     x.h ? `<h2>${md(x.h)}</h2>` : x.p ? `<p>${md(x.p)}</p>` : x.list ? `<ul>${x.list.map(l => `<li>${md(l)}</li>`).join('')}</ul>` :
     x.ex ? `<div class="ex">${md(x.ex)}</div>` : x.warn ? `<div class="warn"><p class="k">헷갈리기 쉬워요</p>${md(x.warn)}</div>` :
-    x.table ? tblHtml(x.table) : '').join('');
+    x.table ? tblHtml(x.table) : x.psg ? psgHtml(x.psg) : '').join('');
   const ox = items.filter(i => i.unit === id && (i.kind === 'ox' || i.kind === 'card'));
   render(`${hd(uTitle(id))}<article class="note pad">${b}</article>`, ox.length ? `<button class="btn" data-a="go">이 단원 개념 확인하기</button>` : '');
   H = { back: notes, go: () => session(shuffle(ox), { title: uTitle(id), back: () => noteUnit(id) }) };

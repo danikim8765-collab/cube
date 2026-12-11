@@ -20,8 +20,9 @@ window.DATA = {
     { id: 'u8', title: '음운 체계', src: '음운 보충 프린트 · 수능 기출' },
     { id: 'u9', title: '음운 변동과 표준 발음', src: '생쪽 7·8차시' },
     { id: 'u10', title: '중세 국어 문법', src: '생쪽 9차시 · 기출문제 프린트' },
+    { id: 'u11', title: '화법 (기출 지문)', src: 'EBS 수능 기출의 미래 · 학교 문제지' },
   ],
-  notes: [], ox: [], cards: [], blanks: [], quiz: [],
+  notes: [], ox: [], cards: [], blanks: [], quiz: [], passages: {},
 };
 window.U = (unit, o) => {
   const D = window.DATA;
