@@ -28,6 +28,10 @@
 - 온라인: https://claude.ai/artifact/LjqsbTMNuPBWWSG9Xv1AY3 (처음에는 나만 볼 수 있다)
   - Claude에서 열면 풀이 기록이 계정으로 동기화된다.
   - 다른 곳에서는 브라우저에 저장된다.
+- 웹: https://danikim8765-collab.github.io/cube/physics/ (누구나 열 수 있다, 검색엔진 제외)
+  - 큐브 코치(`/cube/`), 국어(`/cube/korean/`)와 같은 Pages 브랜치의 `physics/` 폴더에만 올린다.
+  - 저장 키(`phys-v1`)와 동기화 Gist 이름이 달라서 큐브·국어 기록과 섞이지 않는다.
+  - `site/`를 고친 뒤 `scripts/deploy_pages.sh`로 갱신한다.
 - 로컬: `site/` 폴더에서 `python3 -m http.server`를 실행한 뒤 브라우저로 연다.
 
 ## 폴더
@@ -35,6 +39,7 @@
 | 경로 | 내용 |
 |---|---|
 | `input/` | 2단원·3단원 연습문제 PDF, 강조 번호 칠판 사진 (저장소에는 올리지 않음, `.gitignore`) |
+| `scripts/deploy_pages.sh` | `site/`를 GitHub Pages의 `physics/`로 올린다 |
 | `scripts/crop_figs.py` | PDF에서 강조 문제의 그림을 찾아 `site/img/`로 잘라 낸다 (pdfplumber, pdftoppm) |
 | `site/index.html` | 화면과 테마 |
 | `site/app.js` | 채점과 화면 흐름 (국어 앱 기반, 그림·⑮번까지 선택지·강조/변형 구분 추가) |
