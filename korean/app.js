@@ -204,7 +204,7 @@ const syncText = () => {
 
 /* ---------- 문제 목록 ---------- */
 const uTitle = id => (D.units.find(u => u.id === id) || {}).title || '';
-const KIND = { ox: 'OX', card: '용어 카드', mc: '객관식', short: '단답형', essay: '서술형', blank: '생쪽 빈칸' };
+const KIND = { ox: 'OX', card: '용어 카드', mc: '객관식', short: '단답형', essay: '서술형', blank: '생쪽 빈칸', cx: '선지 O·X' };
 /* 생쪽 원본: 생각쪽지에 실린 그대로의 발문·보기·선지로 바꿔 끼운다 (data/ws.js) */
 Object.entries(D.wsOverride || {}).forEach(([id, o]) => {
   const q = D.quiz.find(x => x.id === id);
@@ -230,8 +230,8 @@ D.blanks.forEach(sh => {
 const byKind = k => items.filter(i => i.kind === k);
 const wrongList = () => items.filter(i => { const r = rec(i.id); return r && (r.w || r.f); });
 
-const textOf = it => it.kind === 'card' ? it.term : it.kind === 'blank' ? lineText(it.sheet.parsed[it.line], it.id) : it.q;
-const ansOf = it => ({ ox: () => (it.a ? 'O' : 'X'), card: () => it.def, mc: () => `${NUM[it.a - 1]} ${it.choices[it.a - 1]}`, short: () => it.a.join(', '), essay: () => it.a, blank: () => it.ans })[it.kind]();
+const textOf = it => it.kind === 'card' ? it.term : it.kind === 'blank' ? lineText(it.sheet.parsed[it.line], it.id) : it.kind === 'cx' ? `${it.base.ws || ''} ${NUM[it.k - 1]} ${it.base.choices[it.k - 1]}` : it.q;
+const ansOf = it => ({ ox: () => (it.a ? 'O' : 'X'), card: () => it.def, mc: () => `${NUM[it.a - 1]} ${it.choices[it.a - 1]}`, short: () => it.a.join(', '), essay: () => it.a, blank: () => it.ans, cx: () => `${it.a ? 'O' : 'X'} · ${it.a ? it.yes : it.no} 선지` })[it.kind]();
 const tblHtml = t => `<div class="tbl${t[0].length >= 5 ? ' wide' : ''}"><table><thead><tr>${t[0].map(c => `<th>${md(c)}</th>`).join('')}</tr></thead><tbody>${t.slice(1).map(r => `<tr>${r.map(c => `<td>${md(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 /* 화법 지문: 한 번 펼친 지문은 같은 지문 문제로 넘어가도 펼친 채로 둔다 */
 const psgOpen = new Set(), psgShut = new Set();
@@ -432,7 +432,7 @@ function noteUnit(id) {
     x.table ? tblHtml(x.table) : x.psg ? psgHtml(x.psg) : '').join('');
   const ox = items.filter(i => i.unit === id && (i.kind === 'ox' || i.kind === 'card'));
   render(`${hd(uTitle(id))}<article class="note pad">${b}</article>`, ox.length ? `<button class="btn" data-a="go">이 단원 개념 확인하기</button>` : '');
-  H = { back: notes, go: () => session(shuffle(ox), { title: uTitle(id), back: () => noteUnit(id) }) };
+  H = { back: notes, go: () => session(shuffle(ox), { title: uTitle(id), back: () => noteUnit(id), key: `unit:${id}` }) };
   top();
 }
 
@@ -443,7 +443,7 @@ function check() {
     title: '어떤 걸로 확인할까요?', sub: 'OX는 바로 채점하고, 용어 카드는 직접 떠올려 보고 넘겨요.',
     seg: { html: () => segHtml([['ox', 'OX 퀴즈'], ['card', '용어 카드']], mode), set: v => { mode = v; } },
     pool: u => items.filter(i => i.unit === u && i.kind === mode),
-    start: list => session(shuffle(list), { title: '개념 확인', back: check }),
+    start: list => session(shuffle(list), { title: '개념 확인', back: check, key: `check:${mode}:${unitsOf(list)}` }),
   });
 }
 function quiz() {
@@ -453,16 +453,43 @@ function quiz() {
     title: '어느 단원을 풀까요?', sub: '고르면 바로 채점하고 해설을 보여 줘요.',
     seg: { html: () => segHtml([['all', '전체'], ['mc', '객관식'], ['wr', '단답·서술형']], mode), set: v => { mode = v; } },
     pool: u => items.filter(i => i.unit === u && ok[mode].includes(i.kind)),
-    start: list => session(shuffle(list), { title: '문제 풀기', back: quiz }),
+    start: list => session(shuffle(list), { title: '문제 풀기', back: quiz, key: `quiz:${mode}:${unitsOf(list)}` }),
   });
 }
 
 /* 한 문제씩 푸는 흐름 */
-function session(list, { back, onEnd, ws = false } = {}) {
-  let i = 0, st = {};
-  const results = [];
-  const next = () => { i++; st = {}; i >= list.length ? result(list, results, { back, retry: w => session(w, { back, ws }) }) : draw(); top(); };
-  const finish = ok => { const it = list[i]; mark(it.id, ok); results.push({ it, ok }); st.done = true; st.ok = ok; };
+/* 하다 만 묶음: 같은 묶음(key)을 다시 열면 이어서 할지 처음부터 할지 고른다. 이 기기에만 저장한다. */
+const RKEY = 'kgr-resume';
+const resume = {
+  all() { try { return JSON.parse(localStorage.getItem(RKEY)) || {}; } catch (e) { return {}; } },
+  get(k) { return this.all()[k]; },
+  set(k, v) { const a = this.all(); a[k] = v; try { localStorage.setItem(RKEY, JSON.stringify(a)); } catch (e) {} },
+  del(k) { const a = this.all(); if (!(k in a)) return; delete a[k]; try { localStorage.setItem(RKEY, JSON.stringify(a)); } catch (e) {} },
+};
+const unitsOf = list => [...new Set(list.map(it => it.unit))].join(',');
+function session(list, opts = {}) {
+  const { back, ws = false, key } = opts;
+  const sv = key && !opts.go ? resume.get(key) : null;
+  if (sv && sv.i > 0 && sv.i < sv.ids.length) {
+    const byId = new Map(list.map(it => [it.id, it]));
+    const kept = sv.ids.filter(id => byId.has(id)), seen = new Set(kept);
+    const l2 = [...kept.map(id => byId.get(id)), ...list.filter(it => !seen.has(it.id))];
+    const i2 = sv.ids.slice(0, sv.i).filter(id => byId.has(id)).length;
+    const res = sv.res.filter(([id]) => byId.has(id)).map(([id, ok]) => ({ it: byId.get(id), ok }));
+    const close = () => document.querySelector('.dlg')?.remove();
+    document.querySelector('.dlg')?.remove();
+    document.body.insertAdjacentHTML('beforeend', `<div class="dlg" role="dialog" aria-modal="true"><div><h3>지난번에 하던 게 있어요</h3><p>${l2.length}개 중 ${i2}개까지 했어요.${res.length ? ` 그중 ${res.filter(r => r.ok).length}개 맞혔어요.` : ''}</p><div class="row2"><button class="btn sec" data-a="fresh">처음부터</button><button class="btn" data-a="cont">이어서 하기</button></div></div></div>`);
+    H = {
+      cont: () => { close(); session(l2, Object.assign({}, opts, { go: true, i0: i2, res0: res })); },
+      fresh: () => { close(); resume.del(key); session(list, Object.assign({}, opts, { go: true })); },
+    };
+    return;
+  }
+  let i = opts.i0 || 0, st = {};
+  const results = (opts.res0 || []).slice();
+  const save = () => { if (key) resume.set(key, { ids: list.map(x => x.id), i: i + 1, res: results.map(r => [r.it.id, r.ok]), t: Date.now() }); };
+  const next = () => { i++; st = {}; if (i >= list.length) { if (key) resume.del(key); result(list, results, { back, retry: w => session(w, { back, ws }) }); } else draw(); top(); };
+  const finish = ok => { const it = list[i]; mark(it.id, ok); results.push({ it, ok }); st.done = true; st.ok = ok; save(); };
   const fb = it => {
     const f = rec(it.id) && rec(it.id).f;
     return `<div class="fb"><p class="res ${st.ok ? '' : 'bad'}">${st.ok ? I.ok + '맞았어요' : I.no + '틀렸어요'}</p>
@@ -480,6 +507,22 @@ function session(list, { back, onEnd, ws = false } = {}) {
     if (it.kind === 'ox') {
       const c = v => !st.done ? '' : (v === it.a ? (st.pick === v ? 'on' : 'ans') : (st.pick === v ? 'bad' : ''));
       body = `${tag}<h2 class="q">${md(it.q)}</h2><div class="ox"><button class="${c(true)}" data-a="ox" data-v="1" ${st.done ? 'disabled' : ''}>O</button><button class="${c(false)}" data-a="ox" data-v="0" ${st.done ? 'disabled' : ''}>X</button></div>${st.done ? fb(it) : ''}`;
+      cta = st.done ? nextBtn() : '';
+    } else if (it.kind === 'cx') {
+      const b = it.base, c = v => !st.done ? '' : (v === it.a ? (st.pick === v ? 'on' : 'ans') : (st.pick === v ? 'bad' : ''));
+      const right = b.choices[b.a - 1];
+      /* 해설과 필기에서 이 선지 번호가 나오는 문장만 뽑아 먼저 보여 준다 */
+      const head = (b.exp || '').split(/[①-⑤]/)[0].trim(), cut = x => x.replace(/(\.)\s*\(?\d{4}.*$/, '$1').trim();
+      const why = [...(it.k === b.a && head ? [['', head]] : []), ...[b.exp || '', ...(b.memo || [])].flatMap(cxChunks).filter(([n, t]) => n.length < 3 && n.includes(NUM[it.k - 1]) && !/^[①-⑤]+에 표시/.test(t))].map(x => cut(x[1])).filter(Boolean);
+      body = qa(`<p class="tag">${esc(b.ws || uTitle(b.unit))}${b.src ? `<small>${esc(b.src)}</small>` : ''}</p><h2 class="q cx-q">${md(b.q)}</h2>`, extra(b),
+        `<div class="cx-c"><span class="n">${NUM[it.k - 1]}</span><span>${md(b.choices[it.k - 1])}</span></div>
+        <p class="cx-ask">${it.yes} 선지일까요?</p>
+        <div class="ox"><button class="${c(true)}" data-a="ox" data-v="1" ${st.done ? 'disabled' : ''}>O</button><button class="${c(false)}" data-a="ox" data-v="0" ${st.done ? 'disabled' : ''}>X</button></div>
+        ${st.done ? `<div class="fb"><p class="res ${st.ok ? '' : 'bad'}">${st.ok ? I.ok + '맞았어요' : I.no + '틀렸어요'}</p>
+          <p class="exp"><b>${it.a ? it.yes : it.no} 선지예요.</b> ${it.k === b.a ? `이 문제의 정답(${it.neg ? it.no : it.yes} 것)이에요.` : `이 문제의 정답은 ${NUM[b.a - 1]}이에요.`}</p>
+          ${why.length ? `<div class="ex cx-why"><p class="k">이 선지 관련 해설·필기</p>${why.map(w => `<p>${md(w)}</p>`).join('')}</div>` : ''}
+          ${it.k !== b.a && !it.neg ? `<div class="ex"><p class="k">정답 선지</p><b>${NUM[b.a - 1]}</b> ${md(right)}</div>` : ''}
+          ${b.exp ? `<p class="exp">${md(b.exp)}</p>` : ''}${memoHtml(b)}</div>` : ''}`);
       cta = st.done ? nextBtn() : '';
     } else if (it.kind === 'mc') {
       const c = k => !st.done ? '' : k === it.a ? (st.pick === k ? 'on' : 'ans') : st.pick === k ? 'bad' : '';
@@ -516,7 +559,7 @@ function session(list, { back, onEnd, ws = false } = {}) {
       if (!v) { document.getElementById('sa').focus(); return; }
       st.typed = v; finish(list[i].a.some(a => norm(a) === norm(v))); draw();
     },
-    override: () => { const it = list[i]; mark(it.id, true); results[results.length - 1].ok = true; st.ok = true; draw(); },
+    override: () => { const it = list[i]; mark(it.id, true); results[results.length - 1].ok = true; st.ok = true; save(); draw(); },
     show: () => { const ta = document.getElementById('es'); if (ta) st.typed = ta.value; st.show = true; draw(); },
     self: v => { finish(v === '1'); next(); },
     flag: () => { toggleFlag(list[i].id); draw(); },
@@ -579,13 +622,32 @@ function sheet(sh) {
 
 /* ---------- 생쪽 원본 ---------- */
 const sheetItems = sh => sh.items.map(id => items.find(i => i.id === id)).filter(Boolean);
+/* 선지 O·X: 생쪽 객관식의 선지 하나하나를 맞는 말인지 따로 판단한다.
+   '적절하지 않은 것'을 묻는 문제는 정답 선지만 X, '적절한 것'을 묻는 문제는 정답 선지만 O. */
+/* 해설·필기 문장을 선지 번호가 나올 때마다 끊어 [번호들, 조각]으로 나눈다 */
+const cxChunks = t => { const at = [...t.matchAll(/[①-⑤]+/g)]; return at.map((m, j) => [m[0], t.slice(m.index, j + 1 < at.length ? at[j + 1].index : t.length).replace(/[\s,(·/]+$/, '')]); };
+const cxWord = q => /반영/.test(q) ? ['반영된', '반영되지 않은'] : /나타나/.test(q) ? ['나타난', '나타나지 않은'] : /옳/.test(q) ? ['옳은', '옳지 않은'] : ['적절한', '적절하지 않은'];
+const cxItems = sh => sheetItems(sh).filter(it => it.kind === 'mc').flatMap(it => {
+  const t = it.q.replace(/__/g, ''), neg = /않은|않는|옳지|잘못/.test(t), [yes, no] = cxWord(t);
+  return it.choices.map((c, j) => ({ id: `${it.id}~${j + 1}`, kind: 'cx', unit: it.unit, base: it, k: j + 1, neg, a: neg ? j + 1 !== it.a : j + 1 === it.a, yes, no, word: yes }));
+});
 function sheets() {
   render(`${hd('생쪽 원본', '<span class="cnt">푼 문제</span>')}<p class="subt" style="padding-top:4px">생각쪽지와 화법 교재에 실린 순서 그대로 풀어요.</p><div style="padding:4px 12px 0">${D.sheets.map((sh, k) => {
     const g = sh.g && (k === 0 || D.sheets[k - 1].g !== sh.g) ? `<p class="sh-g">${esc(sh.g)}</p>` : '';
     const l = sheetItems(sh), d = l.filter(i => { const r = rec(i.id); return r && r.n; }).length;
     return `${g}<button class="row" data-a="open" data-v="${esc(sh.id)}" style="padding-left:12px"><span class="t"><b>${esc(sh.title)}</b><span>${esc(sh.sub || '')}</span></span><span class="up" aria-label="${l.length}문제 중 ${d}문제 풂"><i style="--p:${l.length ? Math.round(d / l.length * 100) : 0}%"></i><b>${d}/${l.length}</b></span>${I.chev}</button>`;
   }).join('')}</div>`);
-  H = { back: goHome, open: v => session(sheetItems(D.sheets.find(s => s.id === v)), { back: sheets, ws: true }) };
+  H = { back: goHome, open: v => sheetMenu(D.sheets.find(s => s.id === v)) };
+}
+function sheetMenu(sh) {
+  const l = sheetItems(sh), cx = cxItems(sh);
+  const done = a => a.filter(i => { const r = rec(i.id); return r && r.n; }).length;
+  const left = k => { const r = resume.get(k); return r && r.i > 0 && r.i < r.ids.length ? ` · <em class="rs">${r.i}번째까지 함</em>` : ''; };
+  const opt = (a, t, d, n, k) => `<button class="row" data-a="${a}" style="padding-left:12px"><span class="t"><b>${t}</b><span>${d}${left(`${a === 'orig' ? 'ws' : 'cx'}:${sh.id}`)}</span></span><span class="up" aria-label="${n}개 중 ${k}개 함"><i style="--p:${n ? Math.round(k / n * 100) : 0}%"></i><b>${k}/${n}</b></span>${I.chev}</button>`;
+  render(`${hd('')}<p class="big">${esc(sh.title)}</p><p class="subt">${esc(sh.sub || '')}</p><div style="padding:20px 12px 0">
+    ${opt('orig', '원본 그대로 풀기', '실린 순서대로 한 문제씩', l.length, done(l))}
+    ${cx.length ? opt('cx', '선지 하나씩 O·X', '선지마다 맞는 말인지 판단해요. 시험에서 선지만 바꿔 나올 때 대비', cx.length, done(cx)) : ''}</div>`);
+  H = { back: sheets, orig: () => session(l, { back: () => sheetMenu(sh), ws: true, key: `ws:${sh.id}` }), cx: () => session(cx, { back: () => sheetMenu(sh), ws: true, key: `cx:${sh.id}` }) };
 }
 
 /* ---------- 오답 노트 ---------- */
