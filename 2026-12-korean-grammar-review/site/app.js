@@ -394,8 +394,20 @@ function picker({ title, sub, pool, seg, start, back }) {
 const segHtml = (opts, cur) => `<div class="seg" role="tablist">${opts.map(([v, t]) => `<button role="tab" class="${v === cur ? 'on' : ''}" data-a="seg" data-v="${v}" aria-selected="${v === cur}">${t}</button>`).join('')}</div>`;
 
 /* ---------- 개념 정리 ---------- */
+/* 단원별 개념 확인(OX·용어 카드) 진행: 푼 것 / 전체 */
+const ckStat = u => {
+  const l = items.filter(i => i.unit === u && (i.kind === 'ox' || i.kind === 'card'));
+  return { n: l.length, d: l.filter(i => { const r = rec(i.id); return r && r.n; }).length };
+};
+const ckBadge = u => {
+  const { n, d } = ckStat(u);
+  if (!n) return '';
+  if (!d) return `<span class="up none" aria-label="개념 확인 안 함">안 함</span>`;
+  if (d >= n) return `<span class="up done" aria-label="개념 확인 다 함"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>다 함</span>`;
+  return `<span class="up" aria-label="개념 확인 ${n}개 중 ${d}개 함"><i style="--p:${Math.round(d / n * 100)}%"></i>${d}/${n}</span>`;
+};
 function notes() {
-  render(`${hd('개념 정리')}<div style="padding:4px 12px">${D.units.map(u => `<button class="row" data-a="unit" data-v="${esc(u.id)}" style="padding-left:12px"><span class="t"><b>${esc(u.title)}</b><span>${esc(u.src || '')}</span></span>${I.chev}</button>`).join('') || '<div class="empty"><b>아직 정리가 없어요</b></div>'}</div>`);
+  render(`${hd('개념 정리', '<span class="cnt">개념 확인</span>')}<div style="padding:4px 12px">${D.units.map(u => `<button class="row" data-a="unit" data-v="${esc(u.id)}" style="padding-left:12px"><span class="t"><b>${esc(u.title)}</b><span>${esc(u.src || '')}</span></span>${ckBadge(u.id)}${I.chev}</button>`).join('') || '<div class="empty"><b>아직 정리가 없어요</b></div>'}</div>`);
   H = { back: goHome, unit: noteUnit };
 }
 function noteUnit(id) {
