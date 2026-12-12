@@ -401,10 +401,7 @@ const ckStat = u => {
 };
 const ckBadge = u => {
   const { n, d } = ckStat(u);
-  if (!n) return '';
-  if (!d) return `<span class="up none" aria-label="개념 확인 안 함">안 함</span>`;
-  if (d >= n) return `<span class="up done" aria-label="개념 확인 다 함"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>다 함</span>`;
-  return `<span class="up" aria-label="개념 확인 ${n}개 중 ${d}개 함"><i style="--p:${Math.round(d / n * 100)}%"></i>${d}/${n}</span>`;
+  return n ? `<span class="up" aria-label="개념 확인 ${n}개 중 ${d}개 함"><i style="--p:${Math.round(d / n * 100)}%"></i><b>${d}/${n}</b></span>` : '';
 };
 function notes() {
   render(`${hd('개념 정리', '<span class="cnt">개념 확인</span>')}<div style="padding:4px 12px">${D.units.map(u => `<button class="row" data-a="unit" data-v="${esc(u.id)}" style="padding-left:12px"><span class="t"><b>${esc(u.title)}</b><span>${esc(u.src || '')}</span></span>${ckBadge(u.id)}${I.chev}</button>`).join('') || '<div class="empty"><b>아직 정리가 없어요</b></div>'}</div>`);
