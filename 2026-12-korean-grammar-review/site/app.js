@@ -267,7 +267,12 @@ document.addEventListener('click', e => {
   H[t.dataset.a](t.dataset.v, t);
 });
 const hd = (title, right = '') => `<header class="hd"><button class="ic" data-a="back" aria-label="뒤로">${I.back}</button><h1>${esc(title)}</h1>${right}</header>`;
-const hdProg = (i, n) => `<header class="hd"><button class="ic" data-a="back" aria-label="뒤로">${I.back}</button><div class="prog"><i style="width:${n ? Math.round(i / n * 100) : 0}%"></i></div><span class="cnt">${Math.min(i + 1, n)}/${n}</span></header>`;
+/* 진행 막대: 막대 길이가 숫자 자리수에 따라 늘었다 줄었다 하지 않게 숫자 칸 너비를 묶음 크기로 고정하고,
+   채워진 정도는 '푼 개수 / 전체'로 맞춘다. 화면을 다시 그려도 이전 길이에서 이어서 늘어난다. */
+let progLast = 0;
+const hdProg = (done, cur, n) => { const p = n ? done / n * 100 : 0, from = progLast; progLast = p; const w = String(n).length * 2 + 1;
+  return `<header class="hd"><button class="ic" data-a="back" aria-label="뒤로">${I.back}</button><div class="prog" role="progressbar" aria-valuemin="0" aria-valuemax="${n}" aria-valuenow="${done}"><i style="width:${from}%" data-p="${p}"></i></div><span class="cnt" style="min-width:calc(${w}ch + 20px);text-align:right">${Math.min(cur + 1, n)}/${n}</span></header>`; };
+const progGo = () => { const el = app.querySelector('.prog i[data-p]'); if (el) requestAnimationFrame(() => requestAnimationFrame(() => { el.style.width = el.dataset.p + '%'; })); };
 const goHome = () => { if (location.hash.length > 1) location.hash = ''; else route(); };
 const top = () => window.scrollTo(0, 0);
 
@@ -502,6 +507,7 @@ function session(list, opts = {}) {
     return;
   }
   let i = opts.i0 || 0, st = {};
+  progLast = list.length ? (opts.i0 || 0) / list.length * 100 : 0;
   const results = (opts.res0 || []).slice();
   const save = () => { if (key) resume.set(key, { ids: list.map(x => x.id), i: i + 1, res: results.map(r => [r.it.id, r.ok]), t: Date.now() }); };
   const next = () => { i++; st = {}; if (i >= list.length) { if (key) resume.del(key); result(list, results, { back, retry: w => session(w, { back, ws }) }); } else draw(); top(); };
@@ -561,7 +567,8 @@ function session(list, opts = {}) {
         : `${tag}<p class="exp" style="margin-top:4px">${esc(it.sheet.title)}</p><div class="sheet" style="padding:16px 0 0"><p>${it.sheet.parsed[it.line].parts.map(p => typeof p === 'string' ? esc(p) : p.id === it.id ? `<span class="bl ${st.show ? 'cur' : ''}">${esc(p.ans)}</span>` : `<b>${esc(p.ans)}</b>`).join('')}</p></div>`;
       cta = st.show ? '<button class="btn sec" data-a="self" data-v="0">몰랐어요</button><button class="btn" data-a="self" data-v="1">알았어요</button>' : `<button class="btn" data-a="show">${card ? '뜻 보기' : '정답 보기'}</button>`;
     }
-    render(`${hdProg(i, list.length)}<div class="pad">${body}</div>`, cta);
+    render(`${hdProg(i + (st.done ? 1 : 0), i, list.length)}<div class="pad">${body}</div>`, cta);
+    progGo();
     const inp = document.getElementById('sa');
     if (inp && !st.done) inp.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) H.sa(); });
   }
