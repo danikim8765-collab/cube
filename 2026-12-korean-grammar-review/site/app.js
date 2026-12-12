@@ -620,4 +620,6 @@ const boot = d => { if (d && d.r && !Object.keys(store.r).length) { store = d; s
 if (window.claude?.hot?.snapshot) window.claude.hot.snapshot(() => store);
 if (window.claude?.hot?.ready) window.claude.hot.ready(boot); else boot(window.claude?.hot?.data ?? {});
 if (inClaude()) sync.start(); else gist.start();
+// 앱 설치·오프라인용 (GitHub 페이지에서만)
+if (!inClaude() && location.protocol === 'https:' && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 }
