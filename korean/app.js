@@ -304,7 +304,7 @@ function home() {
       ${row('check', 'check', '개념 확인', `OX ${D.ox.length}개 · 용어 카드 ${D.cards.length}개`)}
       ${row('blanks', 'blank', '생쪽 빈칸', `${D.blanks.length}장 · 빈칸 ${byKind('blank').length}개`)}
       ${row('quiz', 'list', '문제 풀기', `객관식 ${mc}개 · 단답·서술형 ${sa}개`)}
-      ${D.sheets.length ? row('sheets', 'doc', '생쪽 원본', `${D.sheets.length}장 · 생쪽에 실린 그대로`) : ''}
+      ${D.sheets.length ? row('sheets', 'doc', '생쪽 원본', `${D.sheets.length}장 · 생쪽과 화법 교재 그대로`) : ''}
     </section>
     <section class="card ck" style="padding:16px 12px 8px;margin-bottom:12px">
       <p class="ct" style="padding-left:8px">점검하기</p>
@@ -580,9 +580,10 @@ function sheet(sh) {
 /* ---------- 생쪽 원본 ---------- */
 const sheetItems = sh => sh.items.map(id => items.find(i => i.id === id)).filter(Boolean);
 function sheets() {
-  render(`${hd('생쪽 원본', '<span class="cnt">푼 문제</span>')}<p class="subt" style="padding-top:4px">생각쪽지와 기출 프린트에 실린 순서 그대로 풀어요.</p><div style="padding:12px 12px 0">${D.sheets.map(sh => {
+  render(`${hd('생쪽 원본', '<span class="cnt">푼 문제</span>')}<p class="subt" style="padding-top:4px">생각쪽지와 화법 교재에 실린 순서 그대로 풀어요.</p><div style="padding:4px 12px 0">${D.sheets.map((sh, k) => {
+    const g = sh.g && (k === 0 || D.sheets[k - 1].g !== sh.g) ? `<p class="sh-g">${esc(sh.g)}</p>` : '';
     const l = sheetItems(sh), d = l.filter(i => { const r = rec(i.id); return r && r.n; }).length;
-    return `<button class="row" data-a="open" data-v="${esc(sh.id)}" style="padding-left:12px"><span class="t"><b>${esc(sh.title)}</b><span>${esc(sh.sub || '')}</span></span><span class="up" aria-label="${l.length}문제 중 ${d}문제 풂"><i style="--p:${l.length ? Math.round(d / l.length * 100) : 0}%"></i><b>${d}/${l.length}</b></span>${I.chev}</button>`;
+    return `${g}<button class="row" data-a="open" data-v="${esc(sh.id)}" style="padding-left:12px"><span class="t"><b>${esc(sh.title)}</b><span>${esc(sh.sub || '')}</span></span><span class="up" aria-label="${l.length}문제 중 ${d}문제 풂"><i style="--p:${l.length ? Math.round(d / l.length * 100) : 0}%"></i><b>${d}/${l.length}</b></span>${I.chev}</button>`;
   }).join('')}</div>`);
   H = { back: goHome, open: v => session(sheetItems(D.sheets.find(s => s.id === v)), { back: sheets, ws: true }) };
 }
