@@ -60,6 +60,7 @@ u{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:
 .home-top .k{font-size:15px;color:var(--sub);font-weight:500}
 .home-top h1{font-size:30px;line-height:1.3;font-weight:700;letter-spacing:-.5px;margin-top:4px}
 .home-top h1 em{font-style:normal;color:var(--blue)}
+.home-top h1 .l2{display:block}
 .card{background:var(--bg);border-radius:22px;margin:12px 12px 0;padding:22px 20px}
 .stat-n{font-size:34px;font-weight:700;letter-spacing:-.5px;font-variant-numeric:tabular-nums}
 .stat-n small{font-size:17px;color:var(--mute);font-weight:500;margin-left:4px}
@@ -259,6 +260,84 @@ u{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:
 input.sync-code{height:46px}
 .btn:disabled{opacity:.6}
 .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:10;background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;font-size:15px;max-width:90vw;animation:up .2s ease-out}
+
+/* 패드·넓은 화면 ------------------------------------------------------------
+   세로 패드(768px~): 한 단을 넓히고 글자와 누르는 곳을 키운다. 홈은 두 단.
+   가로 패드(1000px~): 지문·보기·표가 있는 문제는 왼쪽에 자료, 오른쪽에 문제와 선지.
+   가로로 눕힌 휴대폰은 높이가 낮아서 휴대폰 화면 그대로 둔다. */
+@media (min-width:768px) and (min-height:560px){
+  html,body{background:var(--bg)}
+  body:has(#app.grey){background:var(--page)}
+  #app{max-width:720px;padding-bottom:140px}
+  .cta>div{max-width:720px;padding:16px 32px calc(20px + env(safe-area-inset-bottom))}
+  .btn{height:58px;font-size:18px}
+  .hd{height:64px;padding:0 16px}
+  .pad{padding:0 32px}
+  .tag{font-size:16px;margin-top:28px}
+  .tag small{font-size:14px}
+  .q{font-size:26px;letter-spacing:-.4px}
+  .box{font-size:17px;padding:18px 22px}
+  .chs{gap:10px;margin-top:28px}
+  .ch{font-size:17px;padding:16px 20px;min-height:58px;gap:12px}
+  .tbl table{font-size:16px}
+  .tbl th{font-size:14px}
+  .bp{font-size:16px}
+  .exp{font-size:17px}
+  .ex,.memo li{font-size:16px}
+  .psg-b{font-size:16.5px}
+  .inp{font-size:22px;height:60px}
+  .ta{font-size:17px;min-height:160px}
+  .ox{gap:14px;margin-top:40px}
+  .ox button{height:132px;font-size:46px;border-radius:24px}
+  .flash{margin:32px 32px 0;width:calc(100% - 64px);min-height:400px}
+  .flash .term{font-size:38px}
+  .flash .def{font-size:19px}
+  .big{font-size:30px;padding:32px 32px 0}
+  .subt{font-size:16px;padding-inline:32px}
+  .chips{padding:28px 32px 0}
+  .chip{font-size:16px;min-height:48px}
+  .seg{margin:20px 32px 0}
+  .lbl{padding-inline:32px}
+  .sheet{padding:8px 32px 0}
+  .sheet p{font-size:18px}
+  .tools{padding-inline:32px}
+  .note.pad{padding-bottom:24px}
+  .note h2{font-size:22px}
+  .note p,.note li{font-size:17px}
+  .li-q{padding:18px 32px}
+  .li-q p{font-size:17px}
+  .score{padding-inline:32px}
+  .mq{padding:36px 32px 12px}
+  .mq .q{font-size:21px}
+  .dlg{align-items:center;padding:24px}
+  .dlg>div{max-width:480px;border-radius:24px;padding:28px 24px 24px}
+  .row{min-height:68px}
+  .row .t b{font-size:17px}
+
+  /* 홈: 위에 디데이, 아래 왼쪽은 기록과 점검, 오른쪽은 공부 메뉴 */
+  #app:has(.hm){max-width:1000px}
+  .hm{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"top top" "smp smp" "st sd" "ck sd";grid-template-rows:auto auto auto 1fr;column-gap:16px;padding:8px 24px 16px;align-items:start}
+  .hm .home-top{grid-area:top;padding:40px 8px 12px}
+  .hm .home-top h1{font-size:40px}
+  .hm .home-top h1 .l2{display:inline}
+  .hm .sample{grid-area:smp;margin:12px 0 0}
+  .hm .card{margin:16px 0 0}
+  .hm .st{grid-area:st}.hm .sd{grid-area:sd}.hm .ck{grid-area:ck;margin-bottom:0!important}
+}
+@media (min-width:1000px) and (min-height:560px){
+  #app:has(.qa.hasx){max-width:1240px}
+  #app:has(.qa.hasx) .pad,#app:has(.qa.hasx) .mq{padding-inline:40px}
+  .qa.hasx{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-rows:auto 1fr;grid-template-areas:"x h" "x c";column-gap:48px}
+  .qa.hasx .qh{grid-area:h}
+  .qa.hasx .qc{grid-area:c}
+  /* 자료 칸은 화면에 붙어 있고, 길면 그 칸만 따로 스크롤한다 */
+  .qa.hasx .qx{grid-area:x;position:sticky;top:64px;align-self:start;max-height:calc(100dvh - 64px);overflow-y:auto;overscroll-behavior:contain;padding:0 6px 40px;margin:0 -6px;scrollbar-width:thin}
+  .qa.hasx .qx>:first-child{margin-top:28px}
+  .mq .qa.hasx .qx>:first-child{margin-top:12px}
+  .mq .qa.hasx .qx{top:72px;max-height:calc(100dvh - 80px)}
+  /* 아래 버튼은 오른쪽(문제) 칸 너비에 맞춘다 */
+  #app:has(.qa.hasx)~.cta>div{max-width:none;margin:0 calc((100% - min(100%,1240px)) / 2 + 40px) 0 calc((100% - min(100%,1240px)) / 2 + 40px + (min(100%,1240px) - 128px) * 1.1 / 2.1 + 48px);padding-inline:0}
+}
 </style>
 </head>
 <body>
