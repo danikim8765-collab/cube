@@ -341,6 +341,41 @@ sheets.append({'id': 'ws-quiz', 'title': '쪽지 시험', 'sub': '담화 · 문�
 sheets.append({'id': 'ws-10mo', 'title': '10월 모의고사', 'sub': '1~3번 화법 · 7~10번 문법', 'items': [
     'q-hw-s1', 'q-hw-s2', 'q-hw-s3', 'q-u9-x7', 'q-u10-x8', 'q-u7-x9', 'q-u7-x10']})
 
+# 화법 교재: 문항은 build_hwabeop.py가 교재 원문 그대로 만들어 두었다(q-hw-<교재 번호>).
+# 여기서는 시험지별로 묶고, 문항마다 교재 번호와 원래 시험 번호만 붙인다.
+# 세트 첫 문항 = 그 시험의 35번(발표·강연) 또는 38번(대화·토론·초고 세트).
+HW_SETS = [  # (세트 첫 교재 번호, 원래 시험 번호, 시험)
+    (111, 35, '2024학년도 수능'), (114, 38, '2024학년도 수능'),
+    (122, 35, '2024학년도 9월 모평'), (125, 38, '2024학년도 9월 모평'),
+    (133, 35, '2024학년도 6월 모평'), (136, 38, '2024학년도 6월 모평'),
+    (166, 35, '2023학년도 수능'), (169, 38, '2023학년도 수능'),
+    (177, 35, '2023학년도 9월 모평'), (180, 38, '2023학년도 9월 모평'),
+    (188, 35, '2023학년도 6월 모평'), (191, 38, '2023학년도 6월 모평'),
+]
+HW_SHEETS = [  # (id, 제목, 설명, 교재 번호들) 시험 범위 메모: text/4-기말범위-화법지문/_시험범위.md
+    ('hw-24su', '2024학년도 수능', '말뚝망둑어 · 전통 한지 (범위 114~115)', [111, 112, 113, 114, 115]),
+    ('hw-24s9', '2024학년도 9월 모평', '곰팡이 균사 발표 · 박물관 대담', [122, 123, 124, 125, 126]),
+    ('hw-24s6', '2024학년도 6월 모평', '주시경·최현배 강연 · 초보 운전 토론', [133, 134, 135, 136, 137]),
+    ('hw-23su', '2023학년도 수능', '도로 안전 설계 발표 · 식물 지도 대화', [166, 167, 168, 171, 173]),
+    ('hw-23s9', '2023학년도 9월 모평', '종자 금고 발표 · 팬 상품 대화', [177, 178, 179, 182]),
+    ('hw-23s6', '2023학년도 6월 모평', '텃밭 사례 발표 · 디스토피아 대화', [188, 189, 190, 191, 192]),
+]
+for s_ in sheets:
+    s_['g'] = '생각쪽지'
+for sid, title, sub, nums in HW_SHEETS:
+    for n in nums:
+        start, no, ex = max(x for x in HW_SETS if x[0] <= n)
+        override[f'q-hw-{n}'] = {'ws': f'화법 교재 {n}번', 'src': f'{ex} {no + n - start}번'}
+    sheets.append({'id': sid, 'g': '화법 교재', 'title': title, 'sub': sub, 'items': [f'q-hw-{n}' for n in nums]})
+for k in (1, 2, 3):
+    override[f'q-hw-s{k}'] = {'ws': f'10월 모의고사 {k}번', 'src': ''}
+for k, i in zip((7, 8, 9, 10), ('q-u9-x7', 'q-u10-x8', 'q-u7-x9', 'q-u7-x10')):
+    override[i] = {'ws': f'10월 모의고사 {k}번', 'src': ''}
+ws10 = next(x for x in sheets if x['id'] == 'ws-10mo')
+sheets.remove(ws10)
+ws10['g'] = '모의고사'
+sheets.append(ws10)
+
 js = ['/* scripts/build_saengjjok.py가 만든 파일. 직접 고치지 말고 전사본이나 스크립트를 고친다. */',
       'Object.assign(window.DATA.passages, ' + json.dumps(passages, ensure_ascii=False, indent=1) + ');',
       'window.DATA.wsOverride = ' + json.dumps(override, ensure_ascii=False, indent=1) + ';',
