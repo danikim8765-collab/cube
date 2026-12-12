@@ -64,20 +64,13 @@ P = {}
 
 # 화법과 작문이 함께 나온 세트에서는 화법 부분(대화·대담·토론)만 지문으로 싣는다(사용자 확인).
 # 작문 부분(초고·건의문·소감문·후기)은 전사본에만 두고, 그 부분을 묻는 문항도 넣지 않는다.
-def writing_note(part):
-    jong = (ord(part[-1]) - 0xAC00) % 28 if '가' <= part[-1] <= '힣' else 0
-    return f"작문 부분인 {part}{'은' if jong else '는'} 시험 범위가 아니라서 뺐어요."
-
-
-def psg(pid, title, src, lead, segs, note=None):
+def psg(pid, title, src, lead, segs, dropped=None):  # dropped: 뺀 작문 부분(기록용)
     parts = []
     for label, raw in segs:
         if label:
             parts.append({'h': label})
         parts.extend(parts_of(raw))
     P[pid] = {'title': title, 'src': src, 'lead': lead, 'parts': parts}
-    if note:
-        P[pid]['note'] = writing_note(note)
 
 
 def set_lead(f, pat):
