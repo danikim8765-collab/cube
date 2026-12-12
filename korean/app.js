@@ -483,8 +483,11 @@ function session(list, opts = {}) {
   if (key && !opts.go) {
     const left = list.filter(it => { const r = rec(it.id); return !(r && r.n); });
     if (left.length && left.length < list.length) {
-      ask(`${list.length}개 중 ${list.length - left.length}개 했어요. 이어서 하면 안 한 ${left.length}개만 풀어요.`,
-        () => session(left, Object.assign({}, opts, { go: true })), () => session(list, Object.assign({}, opts, { go: true })));
+      /* 이어서 하면 한 것까지 그대로 이어받는다: 진행 막대는 한 개수부터, 결과는 묶음 전체로 */
+      const done = list.filter(it => !left.includes(it));
+      ask(`${list.length}개 중 ${done.length}개 했어요. 이어서 하면 남은 ${left.length}개부터 풀어요.`,
+        () => session([...done, ...left], Object.assign({}, opts, { go: true, i0: done.length, res0: done.map(it => ({ it, ok: !!rec(it.id).ok })) })),
+        () => session(list, Object.assign({}, opts, { go: true })));
       return;
     }
   }
