@@ -192,6 +192,13 @@ ANS = [
     ('IMG_2963', 3, 'hw-info', 2, 'ⓑ의 \'점심은\'은 보조사가 붙은 구정보지만, 주어가 아니라 목적어이다(주어 \'나는\'은 생략). 문법(문장 성분)과 화법(정보성)을 함께 묻는 유형.'),
 ]
 
+# 시험 범위는 화법 단독 세트만이다(사용자 확인). 화법과 작문이 함께 나온 통합 세트는 전사본과 정답은
+# 남겨 두되 사이트에는 넣지 않는다.
+HWAJAK = {'hw-hanji', 'hw-museum', 'hw-driver', 'hw-plant', 'hw-fan', 'hw-dystopia'}
+for pid in HWAJAK:
+    P.pop(pid)
+ANS = [x for x in ANS if x[2] not in HWAJAK]
+
 Q = []
 for f, num, pid, a, exp in ANS:
     src, q, box, tbl, ch = question(f, num)
