@@ -77,6 +77,12 @@ u{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:
 .row .t b{display:block;font-size:16px;font-weight:600}
 .row .t span{display:block;font-size:14px;color:var(--mute);margin-top:1px}
 .row .badge{font-size:13px;font-weight:600;color:var(--red);background:var(--redS);padding:3px 9px;border-radius:20px}
+.up{flex:none;display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--sub);font-variant-numeric:tabular-nums;white-space:nowrap}
+.up i{display:block;width:32px;height:4px;border-radius:2px;background:var(--line);position:relative;overflow:hidden}
+.up i::before{content:"";position:absolute;left:0;top:0;bottom:0;width:var(--p);background:var(--blue);border-radius:2px}
+.up.none{color:var(--mute);font-weight:500}
+.up.done{color:var(--blue);gap:3px}
+.up.done svg{width:16px;height:16px}
 .row .chev{color:var(--mute);width:20px;height:20px;flex:none}
 
 /* pickers */
