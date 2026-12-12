@@ -20,6 +20,7 @@ const I = {
   blank: sv('<path d="M4 7h5M15 7h5M4 12h3M17 12h3M4 17h9"/><rect x="9.5" y="5" width="5" height="4" rx="1"/><rect x="7.5" y="10" width="9" height="4" rx="1"/>'),
   list: sv('<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="5" cy="6" r="1.2"/><circle cx="5" cy="12" r="1.2"/><circle cx="5" cy="18" r="1.2"/>'),
   redo: sv('<path d="M4 12a8 8 0 1 0 2.4-5.7L4 8.6"/><path d="M4 4v4.6h4.6"/>'),
+  doc: sv('<path d="M6 3.5h8l4 4V20a.5.5 0 0 1-.5.5h-11A.5.5 0 0 1 6 20z"/><path d="M14 3.5V8h4M9 12h6M9 16h4"/>'),
   timer: sv('<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9.5 2.5h5"/>'),
 };
 
@@ -204,6 +205,14 @@ const syncText = () => {
 /* ---------- 문제 목록 ---------- */
 const uTitle = id => (D.units.find(u => u.id === id) || {}).title || '';
 const KIND = { ox: 'OX', card: '용어 카드', mc: '객관식', short: '단답형', essay: '서술형', blank: '생쪽 빈칸' };
+/* 생쪽 원본: 생각쪽지에 실린 그대로의 발문·보기·선지로 바꿔 끼운다 (data/ws.js) */
+Object.entries(D.wsOverride || {}).forEach(([id, o]) => {
+  const q = D.quiz.find(x => x.id === id);
+  if (!q) return;
+  if (o.blocks) { delete q.box; delete q.bl; delete q.tbl; }
+  Object.assign(q, o);
+});
+D.sheets = D.sheets || [];
 const items = [];
 D.ox.forEach(x => items.push(Object.assign({}, x, { kind: 'ox' })));
 D.cards.forEach(x => items.push(Object.assign({}, x, { kind: 'card' })));
@@ -223,13 +232,20 @@ const wrongList = () => items.filter(i => { const r = rec(i.id); return r && (r.
 
 const textOf = it => it.kind === 'card' ? it.term : it.kind === 'blank' ? lineText(it.sheet.parsed[it.line], it.id) : it.q;
 const ansOf = it => ({ ox: () => (it.a ? 'O' : 'X'), card: () => it.def, mc: () => `${NUM[it.a - 1]} ${it.choices[it.a - 1]}`, short: () => it.a.join(', '), essay: () => it.a, blank: () => it.ans })[it.kind]();
-const tblHtml = t => `<div class="tbl"><table><thead><tr>${t[0].map(c => `<th>${md(c)}</th>`).join('')}</tr></thead><tbody>${t.slice(1).map(r => `<tr>${r.map(c => `<td>${md(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+const tblHtml = t => `<div class="tbl${t[0].length >= 5 ? ' wide' : ''}"><table><thead><tr>${t[0].map(c => `<th>${md(c)}</th>`).join('')}</tr></thead><tbody>${t.slice(1).map(r => `<tr>${r.map(c => `<td>${md(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 /* 화법 지문: 한 번 펼친 지문은 같은 지문 문제로 넘어가도 펼친 채로 둔다 */
-const psgOpen = new Set();
+const psgOpen = new Set(), psgShut = new Set();
+/* 패드 가로처럼 넓은 화면: 지문·보기를 왼쪽에, 문제와 선지를 오른쪽에 둔다 */
+const wideQ = matchMedia('(min-width: 1000px) and (min-height: 560px)');
 const spk = h => h.replace(/^([^\s:　][^:]{0,11}):\s/, '<b class="spk">$1</b> ');
 const psgPart = x => typeof x === 'string' ? `<p>${spk(md(x))}</p>` : x.h ? `<p class="psg-h">${md(x.h)}</p>` : x.g ? `<div class="brk"><span class="brk-k">[${esc(x.g)}]</span>${x.parts.map(psgPart).join('')}</div>` : '';
-const psgHtml = (id, open) => { const p = D.passages[id]; if (!p) return ''; return `<details class="psg" data-psg="${esc(id)}" ${open || psgOpen.has(id) ? 'open' : ''}><summary><span class="psg-k">지문</span><span class="psg-t"><b>${md(p.title)}</b><small>${esc(p.src)}</small></span>${I.chev}</summary><div class="psg-b">${p.lead ? `<p class="psg-lead">${md(p.lead)}</p>` : ''}${p.parts.map(psgPart).join('')}</div></details>`; };
-const extra = it => `${it.psg ? psgHtml(it.psg) : ''}${it.box ? `<div class="box"${it.bl ? ` data-l="${esc(it.bl)}"` : ''}>${md(it.box)}</div>` : ''}${it.tbl ? tblHtml(it.tbl) : ''}`;
+const psgHtml = (id, open) => { const p = D.passages[id]; if (!p) return ''; return `<details class="psg" data-psg="${esc(id)}" ${open || psgOpen.has(id) || (wideQ.matches && !psgShut.has(id)) ? 'open' : ''}><summary><span class="psg-k">지문</span><span class="psg-t"><b>${md(p.title)}</b><small>${esc(p.src)}</small></span>${I.chev}</summary><div class="psg-b">${p.lead ? `<p class="psg-lead">${md(p.lead)}</p>` : ''}${p.parts.map(psgPart).join('')}</div></details>`; };
+const boxSeg = x => typeof x === 'string' ? `<p>${md(x)}</p>` : x.tbl ? tblHtml(x.tbl) : '';
+const blockHtml = b => b.box ? `<div class="box${b.l === '' ? ' nol' : ''}"${b.l ? ` data-l="${esc(b.l)}"` : ''}>${b.box.map(boxSeg).join('')}</div>`
+  : b.tbl ? tblHtml(b.tbl) : b.p ? `<p class="bp">${md(b.p)}</p>` : '';
+const extra = it => it.blocks ? `${it.psg ? psgHtml(it.psg) : ''}${it.blocks.map(blockHtml).join('')}` : `${it.psg ? psgHtml(it.psg) : ''}${it.box ? `<div class="box"${it.bl ? ` data-l="${esc(it.bl)}"` : ''}>${md(it.box)}</div>` : ''}${it.tbl ? tblHtml(it.tbl) : ''}`;
+const memoHtml = it => it.memo && it.memo.length ? `<details class="memo"><summary>생쪽에 적은 필기 보기</summary><ul>${it.memo.map(m => `<li>${md(m)}</li>`).join('')}</ul></details>` : '';
+const qa = (head, x, body) => `<div class="qa${x ? ' hasx' : ''}"><div class="qh">${head}</div>${x ? `<div class="qx">${x}</div>` : ''}<div class="qc">${body}</div></div>`;
 function lineText(ln, hideId) { return ln.parts.map(p => typeof p === 'string' ? p : p.id === hideId ? '(　　)' : p.ans).join(''); }
 
 /* ---------- 화면 틀 ---------- */
@@ -242,7 +258,7 @@ function render(html, cta = '', grey = false) {
 }
 document.addEventListener('toggle', e => {
   const d = e.target;
-  if (d.classList && d.classList.contains('psg')) d.open ? psgOpen.add(d.dataset.psg) : psgOpen.delete(d.dataset.psg);
+  if (d.classList && d.classList.contains('psg')) { const id = d.dataset.psg; if (d.open) { psgOpen.add(id); psgShut.delete(id); } else { psgOpen.delete(id); psgShut.add(id); } }
 }, true);
 document.addEventListener('click', e => {
   const t = e.target.closest('[data-a]');
@@ -266,34 +282,35 @@ function home() {
   if (y) {
     const ex = new Date(y, m - 1, d), t = new Date(); t.setHours(0, 0, 0, 0);
     const dd = Math.round((ex - t) / 864e5);
-    title = dd > 0 ? `기말까지 <em>${dd}일</em><br>남았어요` : dd === 0 ? `오늘이<br><em>시험날</em>이에요` : '시험이 끝났어요';
+    title = dd > 0 ? `기말까지 <em>${dd}일</em> <span class="l2">남았어요</span>` : dd === 0 ? `오늘이 <span class="l2"><em>시험날</em>이에요</span>` : '시험이 끝났어요';
     when = `${esc(D.exam.title || '시험')} · ${m}월 ${d}일 (${'일월화수목금토'[ex.getDay()]})`;
   }
   const pc = n => total ? (n / total * 100).toFixed(1) : 0;
   const mc = byKind('mc').length, sa = byKind('short').length + byKind('essay').length;
   const row = (r, icon, t, s, badge = '', red = false) => `<button class="row" data-a="go" data-v="${r}" style="--c:var(${red ? '--red' : '--blue'});--s:var(${red ? '--redS' : '--blueS'})"><span class="ico">${I[icon]}</span><span class="t"><b>${t}</b><span>${s}</span></span>${badge}${I.chev}</button>`;
   render(`
-    <div class="home-top"><p class="k">${when}</p><h1>${title}</h1></div>
+    <div class="hm"><div class="home-top"><p class="k">${when}</p><h1>${title}</h1></div>
     ${D.sample ? '<p class="sample">지금 보이는 문제는 화면 확인용 예시예요. 생각쪽지가 들어오면 실제 내용으로 바뀌어요.</p>' : ''}
-    <section class="card">
+    <section class="card st">
       <p class="k" style="font-size:15px;color:var(--sub);font-weight:500">지금까지 푼 문제</p>
       <p class="stat-n">${ok + bad}<small>/ ${total}개</small></p>
       <div class="bar"><i style="width:${pc(ok)}%;background:var(--blue)"></i><i style="width:${pc(bad)}%;background:var(--red)"></i></div>
       <div class="legend"><span style="--c:var(--blue)">맞힘 ${ok}</span><span style="--c:var(--red)">틀림 ${bad}</span><span style="--c:var(--line)">안 푼 것 ${left}</span></div>
       <button class="sync" data-a="move"><span class="${(gist.state === 'auth' || gist.state === 'err' || sync.state === 'err') ? 'bad' : ''}">${syncText()}</span><b>${inClaude() ? '기록 옮기기' : gist.cfg ? '동기화 설정' : '자동 동기화 켜기'}</b></button>
     </section>
-    <section class="card" style="padding:16px 12px 8px">
+    <section class="card sd" style="padding:16px 12px 8px">
       <p class="ct" style="padding-left:8px">공부하기</p>
       ${row('notes', 'book', '개념 정리', `${D.units.length}개 단원`)}
       ${row('check', 'check', '개념 확인', `OX ${D.ox.length}개 · 용어 카드 ${D.cards.length}개`)}
       ${row('blanks', 'blank', '생쪽 빈칸', `${D.blanks.length}장 · 빈칸 ${byKind('blank').length}개`)}
       ${row('quiz', 'list', '문제 풀기', `객관식 ${mc}개 · 단답·서술형 ${sa}개`)}
+      ${D.sheets.length ? row('sheets', 'doc', '생쪽 원본', `${D.sheets.length}장 · 생쪽에 실린 그대로`) : ''}
     </section>
-    <section class="card" style="padding:16px 12px 8px;margin-bottom:12px">
+    <section class="card ck" style="padding:16px 12px 8px;margin-bottom:12px">
       <p class="ct" style="padding-left:8px">점검하기</p>
       ${row('wrong', 'redo', '오답 노트', '틀린 문제와 헷갈림 표시한 문제', wn ? `<span class="badge">${wn}</span>` : '', true)}
       ${row('mock', 'timer', '모의고사', '시험처럼 한 번에 풀고 점수 보기')}
-    </section>`, '', true);
+    </section></div>`, '', true);
   H.go = v => { location.hash = v; };
   H.move = async () => {
     const code = await exportCode();
@@ -441,23 +458,24 @@ function quiz() {
 }
 
 /* 한 문제씩 푸는 흐름 */
-function session(list, { back, onEnd } = {}) {
+function session(list, { back, onEnd, ws = false } = {}) {
   let i = 0, st = {};
   const results = [];
-  const next = () => { i++; st = {}; i >= list.length ? result(list, results, { back, retry: w => session(w, { back }) }) : draw(); top(); };
+  const next = () => { i++; st = {}; i >= list.length ? result(list, results, { back, retry: w => session(w, { back, ws }) }) : draw(); top(); };
   const finish = ok => { const it = list[i]; mark(it.id, ok); results.push({ it, ok }); st.done = true; st.ok = ok; };
   const fb = it => {
     const f = rec(it.id) && rec(it.id).f;
     return `<div class="fb"><p class="res ${st.ok ? '' : 'bad'}">${st.ok ? I.ok + '맞았어요' : I.no + '틀렸어요'}</p>
       ${it.kind === 'short' && !st.ok ? `<p class="exp">정답: <b>${esc(it.a.join(', '))}</b></p>` : ''}
       ${it.exp ? `<p class="exp">${md(it.exp)}</p>` : ''}${it.ex ? `<div class="ex">${md(it.ex)}</div>` : ''}
+      ${memoHtml(it)}
       ${it.kind === 'short' && !st.ok ? '<button class="linkb" data-a="override">내 답도 맞아요</button><br>' : ''}
       <button class="flag ${f ? 'on' : ''}" data-a="flag">${I.flag}${f ? '헷갈림 표시함' : '헷갈림 표시'}</button></div>`;
   };
   const nextBtn = () => `<button class="btn" data-a="next">${i + 1 >= list.length ? '결과 보기' : '다음'}</button>`;
   function draw() {
     const it = list[i];
-    const tag = `<p class="tag">${esc(uTitle(it.unit))} · ${KIND[it.kind]}</p>`;
+    const tag = ws && it.ws ? `<p class="tag">${esc(it.ws)}${it.src ? `<small>${esc(it.src)}</small>` : ''}</p>` : `<p class="tag">${esc(uTitle(it.unit))} · ${KIND[it.kind]}</p>`;
     let body = '', cta = '';
     if (it.kind === 'ox') {
       const c = v => !st.done ? '' : (v === it.a ? (st.pick === v ? 'on' : 'ans') : (st.pick === v ? 'bad' : ''));
@@ -465,17 +483,17 @@ function session(list, { back, onEnd } = {}) {
       cta = st.done ? nextBtn() : '';
     } else if (it.kind === 'mc') {
       const c = k => !st.done ? '' : k === it.a ? (st.pick === k ? 'on' : 'ans') : st.pick === k ? 'bad' : '';
-      body = `${tag}<h2 class="q">${md(it.q)}</h2>${extra(it)}
-        <div class="chs">${it.choices.map((ch, k) => `<button class="ch ${c(k + 1)}" data-a="mc" data-v="${k + 1}" ${st.done ? 'disabled' : ''}><span class="n">${NUM[k]}</span><span>${md(ch)}</span></button>`).join('')}</div>${st.done ? fb(it) : ''}`;
+      body = qa(`${tag}<h2 class="q">${md(it.q)}</h2>`, extra(it),
+        `<div class="chs">${it.choices.map((ch, k) => `<button class="ch ${c(k + 1)}" data-a="mc" data-v="${k + 1}" ${st.done ? 'disabled' : ''}><span class="n">${NUM[k]}</span><span>${md(ch)}</span></button>`).join('')}</div>${st.done ? fb(it) : ''}`);
       cta = st.done ? nextBtn() : '';
     } else if (it.kind === 'short') {
-      body = `${tag}<h2 class="q">${md(it.q)}</h2>${extra(it)}
-        <input class="inp" id="sa" autocomplete="off" placeholder="답을 입력하세요" value="${esc(st.typed || '')}" ${st.done ? 'disabled' : ''} aria-label="답">${st.done ? fb(it) : ''}`;
+      body = qa(`${tag}<h2 class="q">${md(it.q)}</h2>`, extra(it),
+        `<input class="inp" id="sa" autocomplete="off" placeholder="답을 입력하세요" value="${esc(st.typed || '')}" ${st.done ? 'disabled' : ''} aria-label="답">${st.done ? fb(it) : ''}`);
       cta = st.done ? nextBtn() : '<button class="btn" data-a="sa">확인</button>';
     } else if (it.kind === 'essay') {
-      body = `${tag}<h2 class="q">${md(it.q)}</h2>${extra(it)}
-        <textarea class="ta" id="es" placeholder="답을 써 보세요. 안 써도 모범 답안은 볼 수 있어요." ${st.show ? 'disabled' : ''} aria-label="서술형 답">${esc(st.typed || '')}</textarea>
-        ${st.show ? `<div class="fb"><div class="model"><p class="k">모범 답안</p>${md(it.a)}</div>${it.rubric ? `<p class="exp" style="margin-top:16px"><b>채점 기준</b>: 내 답에 다 들어 있나요?</p><ul class="rub">${it.rubric.map(r => `<li>${md(r)}</li>`).join('')}</ul>` : ''}</div>` : ''}`;
+      body = qa(`${tag}<h2 class="q">${md(it.q)}</h2>`, extra(it),
+        `<textarea class="ta" id="es" placeholder="답을 써 보세요. 안 써도 모범 답안은 볼 수 있어요." ${st.show ? 'disabled' : ''} aria-label="서술형 답">${esc(st.typed || '')}</textarea>
+        ${st.show ? `<div class="fb"><div class="model"><p class="k">모범 답안</p>${md(it.a)}</div>${it.rubric ? `<p class="exp" style="margin-top:16px"><b>채점 기준</b>: 내 답에 다 들어 있나요?</p><ul class="rub">${it.rubric.map(r => `<li>${md(r)}</li>`).join('')}</ul>` : ''}${memoHtml(it)}</div>` : ''}`);
       cta = st.show ? '<button class="btn sec" data-a="self" data-v="0">빠진 게 있어요</button><button class="btn" data-a="self" data-v="1">다 맞았어요</button>' : '<button class="btn" data-a="show">모범 답안 보기</button>';
     } else if (it.kind === 'card' || it.kind === 'blank') {
       const card = it.kind === 'card';
@@ -504,7 +522,7 @@ function session(list, { back, onEnd } = {}) {
     flag: () => { toggleFlag(list[i].id); draw(); },
   };
   if (!list.length) { render(`${hd('')}<div class="empty"><b>풀 문제가 없어요</b></div>`); return; }
-  draw();
+  draw(); top();
 }
 
 /* 결과 */
@@ -559,6 +577,16 @@ function sheet(sh) {
   draw(); top();
 }
 
+/* ---------- 생쪽 원본 ---------- */
+const sheetItems = sh => sh.items.map(id => items.find(i => i.id === id)).filter(Boolean);
+function sheets() {
+  render(`${hd('생쪽 원본', '<span class="cnt">푼 문제</span>')}<p class="subt" style="padding-top:4px">생각쪽지와 기출 프린트에 실린 순서 그대로 풀어요.</p><div style="padding:12px 12px 0">${D.sheets.map(sh => {
+    const l = sheetItems(sh), d = l.filter(i => { const r = rec(i.id); return r && r.n; }).length;
+    return `<button class="row" data-a="open" data-v="${esc(sh.id)}" style="padding-left:12px"><span class="t"><b>${esc(sh.title)}</b><span>${esc(sh.sub || '')}</span></span><span class="up" aria-label="${l.length}문제 중 ${d}문제 풂"><i style="--p:${l.length ? Math.round(d / l.length * 100) : 0}%"></i><b>${d}/${l.length}</b></span>${I.chev}</button>`;
+  }).join('')}</div>`);
+  H = { back: goHome, open: v => session(sheetItems(D.sheets.find(s => s.id === v)), { back: sheets, ws: true }) };
+}
+
 /* ---------- 오답 노트 ---------- */
 function wrong() {
   const w = wrongList();
@@ -585,9 +613,9 @@ function exam(list) {
   const clock = () => { const s = Math.floor((Date.now() - t0) / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
   const done = () => Object.keys(ans).filter(k => ans[k] !== '' && ans[k] != null).length;
   const cta = () => `<button class="btn" data-a="submit">제출하기 · ${done()}/${list.length}</button>`;
-  render(`${hd('모의고사', `<span class="timer" id="tm">0:00</span>`)}${list.map((it, k) => `<section class="mq" id="mq${k}"><h2 class="q"><span class="no">${k + 1}.</span>${md(it.q)}</h2>${extra(it)}
-    ${it.kind === 'mc' ? `<div class="chs">${it.choices.map((ch, j) => `<button class="ch" data-a="pick" data-v="${k}:${j + 1}"><span class="n">${NUM[j]}</span><span>${md(ch)}</span></button>`).join('')}</div>`
-      : `<input class="inp" data-k="${k}" autocomplete="off" placeholder="답을 입력하세요" aria-label="${k + 1}번 답">`}</section>`).join('')}`, cta());
+  render(`${hd('모의고사', `<span class="timer" id="tm">0:00</span>`)}${list.map((it, k) => `<section class="mq" id="mq${k}">${qa(`<h2 class="q"><span class="no">${k + 1}.</span>${md(it.q)}</h2>`, extra(it),
+    it.kind === 'mc' ? `<div class="chs">${it.choices.map((ch, j) => `<button class="ch" data-a="pick" data-v="${k}:${j + 1}"><span class="n">${NUM[j]}</span><span>${md(ch)}</span></button>`).join('')}</div>`
+      : `<input class="inp" data-k="${k}" autocomplete="off" placeholder="답을 입력하세요" aria-label="${k + 1}번 답">`)}</section>`).join('')}`, cta());
   app.querySelectorAll('.inp').forEach(el => el.addEventListener('input', () => { ans[el.dataset.k] = el.value.trim(); ctaEl.innerHTML = `<div>${cta()}</div>`; }));
   clearInterval(timerId);
   timerId = setInterval(() => { const el = document.getElementById('tm'); if (el) el.textContent = clock(); else clearInterval(timerId); }, 1000);
@@ -622,7 +650,7 @@ function exam(list) {
 }
 
 /* ---------- 길 찾기 ---------- */
-const R = { notes, check, blanks, quiz, wrong, mock };
+const R = { notes, check, blanks, quiz, sheets, wrong, mock };
 function route() { clearInterval(timerId); document.querySelector('.dlg')?.remove(); (R[location.hash.slice(1)] || home)(); top(); }
 addEventListener('hashchange', route);
 const boot = d => { if (d && d.r && !Object.keys(store.r).length) { store = d; save(); } route(); };
