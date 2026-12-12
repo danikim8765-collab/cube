@@ -471,19 +471,31 @@ const unitsOf = list => [...new Set(list.map(it => it.unit))].join(',');
 function session(list, opts = {}) {
   const { back, ws = false, key } = opts;
   const sv = key && !opts.go ? resume.get(key) : null;
+  const close = () => document.querySelector('.dlg')?.remove();
+  const ask = (msg, cont, fresh) => {
+    close();
+    document.body.insertAdjacentHTML('beforeend', `<div class="dlg" role="dialog" aria-modal="true"><div><h3>지난번에 하던 게 있어요</h3><p>${msg}</p><div class="row2"><button class="btn sec" data-a="fresh">처음부터</button><button class="btn" data-a="cont">이어서 하기</button></div></div></div>`);
+    H = { cont: () => { close(); cont(); }, fresh: () => { close(); if (key) resume.del(key); fresh(); } };
+  };
+  /* 먼저 기록으로 판단한다: 이 묶음에서 한 번도 안 푼 것이 남아 있으면 그것만 이어서 푼다.
+     목록 화면의 진행 막대와 같은 기준이고, 기록은 기기끼리 동기화되므로 다른 기기에서 한 것도 이어진다.
+     다 한 번씩 푼 뒤 두 번째로 돌다가 멈춘 경우에만 저장된 위치로 이어 간다. */
+  if (key && !opts.go) {
+    const left = list.filter(it => { const r = rec(it.id); return !(r && r.n); });
+    if (left.length && left.length < list.length) {
+      ask(`${list.length}개 중 ${list.length - left.length}개 했어요. 이어서 하면 안 한 ${left.length}개만 풀어요.`,
+        () => session(left, Object.assign({}, opts, { go: true })), () => session(list, Object.assign({}, opts, { go: true })));
+      return;
+    }
+  }
   if (sv && sv.i > 0 && sv.i < sv.ids.length) {
     const byId = new Map(list.map(it => [it.id, it]));
     const kept = sv.ids.filter(id => byId.has(id)), seen = new Set(kept);
     const l2 = [...kept.map(id => byId.get(id)), ...list.filter(it => !seen.has(it.id))];
     const i2 = sv.ids.slice(0, sv.i).filter(id => byId.has(id)).length;
     const res = sv.res.filter(([id]) => byId.has(id)).map(([id, ok]) => ({ it: byId.get(id), ok }));
-    const close = () => document.querySelector('.dlg')?.remove();
-    document.querySelector('.dlg')?.remove();
-    document.body.insertAdjacentHTML('beforeend', `<div class="dlg" role="dialog" aria-modal="true"><div><h3>지난번에 하던 게 있어요</h3><p>${l2.length}개 중 ${i2}개까지 했어요.${res.length ? ` 그중 ${res.filter(r => r.ok).length}개 맞혔어요.` : ''}</p><div class="row2"><button class="btn sec" data-a="fresh">처음부터</button><button class="btn" data-a="cont">이어서 하기</button></div></div></div>`);
-    H = {
-      cont: () => { close(); session(l2, Object.assign({}, opts, { go: true, i0: i2, res0: res })); },
-      fresh: () => { close(); resume.del(key); session(list, Object.assign({}, opts, { go: true })); },
-    };
+    ask(`${l2.length}개 중 ${i2}개까지 했어요.${res.length ? ` 그중 ${res.filter(r => r.ok).length}개 맞혔어요.` : ''}`,
+      () => session(l2, Object.assign({}, opts, { go: true, i0: i2, res0: res })), () => session(list, Object.assign({}, opts, { go: true })));
     return;
   }
   let i = opts.i0 || 0, st = {};
