@@ -310,7 +310,8 @@ function home() {
       <p class="ct" style="padding-left:8px">점검하기</p>
       ${row('wrong', 'redo', '오답 노트', '틀린 문제와 헷갈림 표시한 문제', wn ? `<span class="badge">${wn}</span>` : '', true)}
       ${row('mock', 'timer', '모의고사', '시험처럼 한 번에 풀고 점수 보기')}
-    </section></div>`, '', true);
+    </section></div>
+    ${window.APP_VERSION ? `<p class="ver">${esc(APP_VERSION.v)} · ${esc(APP_VERSION.at)} 업데이트</p>` : ''}`, '', true);
   H.go = v => { location.hash = v; };
   H.move = async () => {
     const code = await exportCode();
