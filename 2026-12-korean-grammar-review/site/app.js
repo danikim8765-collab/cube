@@ -239,7 +239,7 @@ const psgOpen = new Set(), psgShut = new Set();
 const wideQ = matchMedia('(min-width: 1000px) and (min-height: 560px)');
 const spk = h => h.replace(/^([^\s:　][^:]{0,11}):\s/, '<b class="spk">$1</b> ');
 const psgPart = x => typeof x === 'string' ? `<p>${spk(md(x))}</p>` : x.h ? `<p class="psg-h">${md(x.h)}</p>` : x.g ? `<div class="brk"><span class="brk-k">[${esc(x.g)}]</span>${x.parts.map(psgPart).join('')}</div>` : '';
-const psgHtml = (id, open) => { const p = D.passages[id]; if (!p) return ''; return `<details class="psg" data-psg="${esc(id)}" ${open || psgOpen.has(id) || (wideQ.matches && !psgShut.has(id)) ? 'open' : ''}><summary><span class="psg-k">지문</span><span class="psg-t"><b>${md(p.title)}</b><small>${esc(p.src)}</small></span>${I.chev}</summary><div class="psg-b">${p.lead ? `<p class="psg-lead">${md(p.lead)}</p>` : ''}${p.parts.map(psgPart).join('')}</div></details>`; };
+const psgHtml = (id, open) => { const p = D.passages[id]; if (!p) return ''; return `<details class="psg" data-psg="${esc(id)}" ${open || psgOpen.has(id) || (wideQ.matches && !psgShut.has(id)) ? 'open' : ''}><summary><span class="psg-k">지문</span><span class="psg-t"><b>${md(p.title)}</b><small>${esc(p.src)}</small></span>${I.chev}</summary><div class="psg-b">${p.lead ? `<p class="psg-lead">${md(p.lead)}</p>` : ''}${p.parts.map(psgPart).join('')}${p.note ? `<p class="psg-note">${md(p.note)}</p>` : ''}</div></details>`; };
 const boxSeg = x => typeof x === 'string' ? `<p>${md(x)}</p>` : x.tbl ? tblHtml(x.tbl) : '';
 const blockHtml = b => b.box ? `<div class="box${b.l === '' ? ' nol' : ''}"${b.l ? ` data-l="${esc(b.l)}"` : ''}>${b.box.map(boxSeg).join('')}</div>`
   : b.tbl ? tblHtml(b.tbl) : b.p ? `<p class="bp">${md(b.p)}</p>` : '';

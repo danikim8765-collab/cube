@@ -62,13 +62,22 @@ def parts_of(raw):
 P = {}
 
 
-def psg(pid, title, src, lead, segs):
+# 화법과 작문이 함께 나온 세트에서는 화법 부분(대화·대담·토론)만 지문으로 싣는다(사용자 확인).
+# 작문 부분(초고·건의문·소감문·후기)은 전사본에만 두고, 그 부분을 묻는 문항도 넣지 않는다.
+def writing_note(part):
+    jong = (ord(part[-1]) - 0xAC00) % 28 if '가' <= part[-1] <= '힣' else 0
+    return f"작문 부분인 {part}{'은' if jong else '는'} 시험 범위가 아니라서 뺐어요."
+
+
+def psg(pid, title, src, lead, segs, note=None):
     parts = []
     for label, raw in segs:
         if label:
             parts.append({'h': label})
         parts.extend(parts_of(raw))
     P[pid] = {'title': title, 'src': src, 'lead': lead, 'parts': parts}
+    if note:
+        P[pid]['note'] = writing_note(note)
 
 
 def set_lead(f, pat):
@@ -78,29 +87,28 @@ def set_lead(f, pat):
 
 psg('hw-fish', '말뚝망둑어와 꾸구리의 눈', '2024학년도 수능 · 교재 111~113', set_lead('IMG_2938', r'^\*\*111~113'),
     [(None, block_after('IMG_2938', r'^\*\*111~113'))])
-psg('hw-hanji', '전통 한지 (대화 · 초고)', '2024학년도 수능 · 교재 114~118', set_lead('IMG_2940', r'^\*\*114~118'),
-    [('(가)', block_after('IMG_2940', r'^\*\*\(가\)')), ('(나)', block_after('IMG_2940', r'^\*\*\(나\)'))])
+psg('hw-hanji', '전통 한지 (대화)', '2024학년도 수능 · 교재 114~118', set_lead('IMG_2940', r'^\*\*114~118'),
+    [('(가)', block_after('IMG_2940', r'^\*\*\(가\)'))], '(나) 초고')
 psg('hw-fungi', '곰팡이의 균사와 식물 뿌리', '2024학년도 9월 모의평가 · 교재 122~124', set_lead('IMG_2942', r'^\*\*122~124'),
     [(None, block_after('IMG_2942', r'^\*\*122~124'))])
-psg('hw-museum', '박물관에 바란다 (대담 · 대화 · 건의문)', '2024학년도 9월 모의평가 · 교재 125~129', set_lead('IMG_2944', r'^\*\*125~129'),
-    [('(가)', block_after('IMG_2944', r'^\*\*\(가\)')), ('(나)', block_after('IMG_2945', r'^\*\*\(나\)')),
-     ('(다)', block_after('IMG_2945', r'^\*\*\(다\)'))])
+psg('hw-museum', '박물관에 바란다 (대담 · 대화)', '2024학년도 9월 모의평가 · 교재 125~129', set_lead('IMG_2944', r'^\*\*125~129'),
+    [('(가)', block_after('IMG_2944', r'^\*\*\(가\)')), ('(나)', block_after('IMG_2945', r'^\*\*\(나\)'))], '(다) 건의문')
 psg('hw-hangul', '주시경과 최현배 (강연)', '2024학년도 6월 모의평가 · 교재 133~135', set_lead('IMG_2946', r'^\*\*133~135'),
     [(None, block_after('IMG_2946', r'^\*\*133~135'))])
-psg('hw-driver', '초보 운전 표지 의무화 (토론 · 소감문)', '2024학년도 6월 모의평가 · 교재 136~140', set_lead('IMG_2948', r'^\*\*136~140'),
-    [('(가)', block_after('IMG_2948', r'^\*\*\(가\)')), ('(나)', block_after('IMG_2948', r'^\*\*\(나\)'))])
+psg('hw-driver', '초보 운전 표지 의무화 (토론)', '2024학년도 6월 모의평가 · 교재 136~140', set_lead('IMG_2948', r'^\*\*136~140'),
+    [('(가)', block_after('IMG_2948', r'^\*\*\(가\)'))], '(나) 소감문 초고')
 psg('hw-road', '도로의 안전 설계', '2023학년도 수능 · 교재 166~168', set_lead('IMG_2950', r'^\*\*166~168'),
     [(None, block_after('IMG_2950', r'^\*\*166~168'))])
-psg('hw-plant', '식물 지도 만들기 (후기 · 대화)', '2023학년도 수능 · 교재 169~173', set_lead('IMG_2952', r'^\*\*169~173'),
-    [('(가)', block_after('IMG_2952', r'^\*\*\(가\)')), ('(나)', block_after('IMG_2952', r'^\*\*\(나\)'))])
+psg('hw-plant', '식물 지도 만들기 (대화)', '2023학년도 수능 · 교재 169~173', set_lead('IMG_2952', r'^\*\*169~173'),
+    [('(나)', block_after('IMG_2952', r'^\*\*\(나\)'))], '(가) 후기')
 psg('hw-seed', '종자 금고', '2023학년도 9월 모의평가 · 교재 177~179', set_lead('IMG_2955', r'^\*\*177~179'),
     [(None, block_after('IMG_2955', r'^\*\*177~179'))])
 
 # 팬 상품: (나)가 두 사진에 걸쳐 있다. 앞 사진의 잘린 마지막 줄은 버리고 뒤 사진의 온전한 발화를 쓴다.
 na1 = block_after('IMG_2956', r'^\*\*\(나\)')
 na1 = [l for l in na1 if '[다음 사진으로 이어짐]' not in l]
-psg('hw-fan', '청소년의 팬 상품 소비 (초고 · 대화)', '2023학년도 9월 모의평가 · 교재 180~184', set_lead('IMG_2956', r'^\*\*180~184'),
-    [('(가)', block_after('IMG_2956', r'^\*\*\(가\)')), ('(나)', na1 + block_after('IMG_2957', r'^\*\*\(나\)'))])
+psg('hw-fan', '청소년의 팬 상품 소비 (대화)', '2023학년도 9월 모의평가 · 교재 180~184', set_lead('IMG_2956', r'^\*\*180~184'),
+    [('(나)', na1 + block_after('IMG_2957', r'^\*\*\(나\)'))], '(가) 초고')
 psg('hw-garden', '텃밭 작물 배치 (사례 발표)', '2023학년도 6월 모의평가 · 교재 188~190', set_lead('IMG_2959', r'^\*\*188~190'),
     [(None, block_after('IMG_2959', r'^\*\*188~190'))])
 
@@ -111,8 +119,8 @@ cut = '그리고 이러한 디스토피아 작품의 인기 현상은 사회를 
 assert nb[-1].endswith(cut + '[다음 쪽으로 이어짐]') and tail[0].startswith('…' + cut)
 nb[-1] = nb[-1].replace('[다음 쪽으로 이어짐]', '') + tail[0][len('…' + cut):]
 nb += tail[1:]
-psg('hw-dystopia', '디스토피아 작품의 인기 현상 (대화 · 초고)', '2023학년도 6월 모의평가 · 교재 191~195', set_lead('IMG_2961', r'^\*\*191~195'),
-    [('(가)', block_after('IMG_2961', r'^\*\*\(가\)')), ('(나)', nb)])
+psg('hw-dystopia', '디스토피아 작품의 인기 현상 (대화)', '2023학년도 6월 모의평가 · 교재 191~195', set_lead('IMG_2961', r'^\*\*191~195'),
+    [('(가)', block_after('IMG_2961', r'^\*\*\(가\)'))], '(나) 초고')
 psg('hw-info', '담화의 정보성: 구정보와 신정보', '10월 모의고사 1~3번', set_lead('IMG_2963', r'^\*\*\[1~3\]'),
     [(None, block_after('IMG_2963', r'^\*\*\[1~3\]'))])
 
@@ -191,13 +199,6 @@ ANS = [
     ('IMG_2963', 2, 'hw-info', 4, '구정보와 신정보의 특징을 나열하거나 각각을 생략했을 때의 장점을 분석하지 않았다. 생략은 구정보에 대해서만 예를 들었다.'),
     ('IMG_2963', 3, 'hw-info', 2, 'ⓑ의 \'점심은\'은 보조사가 붙은 구정보지만, 주어가 아니라 목적어이다(주어 \'나는\'은 생략). 문법(문장 성분)과 화법(정보성)을 함께 묻는 유형.'),
 ]
-
-# 시험 범위는 화법 단독 세트만이다(사용자 확인). 화법과 작문이 함께 나온 통합 세트는 전사본과 정답은
-# 남겨 두되 사이트에는 넣지 않는다.
-HWAJAK = {'hw-hanji', 'hw-museum', 'hw-driver', 'hw-plant', 'hw-fan', 'hw-dystopia'}
-for pid in HWAJAK:
-    P.pop(pid)
-ANS = [x for x in ANS if x[2] not in HWAJAK]
 
 Q = []
 for f, num, pid, a, exp in ANS:
