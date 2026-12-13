@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>역학과 에너지 개념 학습지</title>
 <link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="vendor/katex/katex.min.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap">
 <style>
@@ -97,6 +98,7 @@ table.k td.in{height:6mm}
 .ans h4:first-child{margin-top:0}
 .ans p{break-inside:avoid;margin:2px 0}
 .ans p b{margin-right:3px}
+.katex{font-size:1.04em;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -126,13 +128,13 @@ table.k td.in{height:6mm}
   </div>
   <table class="mapt">
     <tr><th>단원</th><th>이것만은 꼭</th><th>강조 문제</th><th class="chk">다 했나</th></tr>
-    <tr><td>1 열역학 제1법칙</td><td>Q = ΔU + W, 부호 정하기, P–V 넓이 = 일</td><td>2단원 3·7·10·13</td><td class="chk">□</td></tr>
-    <tr><td>2 순환 과정과 열기관</td><td>한 바퀴 ΔU = 0, 효율 = W / 흡수한 열</td><td>2단원 23·27·28·30</td><td class="chk">□</td></tr>
-    <tr><td>3 제2법칙과 엔트로피</td><td>저절로는 한 방향, T–S 넓이 = 열</td><td>2단원 38·42·44</td><td class="chk">□</td></tr>
-    <tr><td>4 단진동</td><td>평형점은 빠르고 끝점은 힘이 세다, T = 2π√(m/k)</td><td>3단원 6·7·11·19</td><td class="chk">□</td></tr>
-    <tr><td>5 파동의 표현</td><td>가로축이 x면 λ, t면 T. v = λ/T</td><td>3단원 24·27·30·35</td><td class="chk">□</td></tr>
+    <tr><td>1 열역학 제1법칙</td><td>$Q = \Delta U + W$, 부호 정하기, $P$–$V$ 넓이 = 일</td><td>2단원 3·7·10·13</td><td class="chk">□</td></tr>
+    <tr><td>2 순환 과정과 열기관</td><td>한 바퀴 $\Delta U = 0$, 효율 $= \dfrac{W}{\text{흡수한 열}}$</td><td>2단원 23·27·28·30</td><td class="chk">□</td></tr>
+    <tr><td>3 제2법칙과 엔트로피</td><td>저절로는 한 방향, $T$–$S$ 넓이 = 열</td><td>2단원 38·42·44</td><td class="chk">□</td></tr>
+    <tr><td>4 단진동</td><td>평형점은 빠르고 끝점은 힘이 세다, $T = 2\pi\sqrt{m/k}$</td><td>3단원 6·7·11·19</td><td class="chk">□</td></tr>
+    <tr><td>5 파동의 표현</td><td>가로축이 $x$면 $\lambda$, $t$면 $T$. $v = \frac{\lambda}{T}$</td><td>3단원 24·27·30·35</td><td class="chk">□</td></tr>
     <tr><td>6 도플러 효과</td><td>가까워지면 높게. 음원이 움직이면 파장이 바뀐다</td><td>3단원 38·43·49·52</td><td class="chk">□</td></tr>
-    <tr><td>7 소리의 간섭</td><td>경로차가 λ의 정수배면 보강, 반정수배면 상쇄</td><td>3단원 58·61·64</td><td class="chk">□</td></tr>
+    <tr><td>7 소리의 간섭</td><td>경로차가 $\lambda$의 정수배면 보강, 반정수배면 상쇄</td><td>3단원 58·61·64</td><td class="chk">□</td></tr>
     <tr><td>8 정상파</td><td>끝을 먼저 정한다 (고정·닫힌 끝 = 마디, 열린 끝 = 배)</td><td>3단원 68·70·82·84</td><td class="chk">□</td></tr>
   </table>
 </section>
@@ -140,23 +142,23 @@ table.k td.in{height:6mm}
 <!-- ================= 1. 열역학 제1법칙 ================= -->
 <section class="unit">
   <div class="uh"><span class="no">1</span><h2>열역학 제1법칙</h2><span class="src">2단원 3·7·10·13번</span></div>
-  <div class="core"><span class="t">핵심 한 줄</span><b>Q = ΔU + W</b> : 기체가 받은 열(Q)은 온도 올리기(ΔU)와 밖으로 일하기(W)에 나눠 쓴다.</div>
+  <div class="core"><span class="t">핵심 한 줄</span><b>$Q = \Delta U + W$</b> : 기체가 받은 열($Q$)은 온도 올리기($\Delta U$)와 밖으로 일하기($W$)에 나눠 쓴다.</div>
 
   <h3 class="s"><span class="tg">개념 ①</span>통장으로 생각하기</h3>
   <div class="row">
     <div>
-      <p>기체를 통장이라고 생각해요. <b>열 Q는 입금</b>, 기체가 밖으로 <b>한 일 W는 지출</b>, <b>ΔU는 잔고 변화</b>예요. 입금 = 잔고 변화 + 지출이니까 Q = ΔU + W.</p>
+      <p>기체를 통장이라고 생각해요. <b>열 $Q$는 입금</b>, 기체가 밖으로 <b>한 일 $W$는 지출</b>, <b>$\Delta U$는 잔고 변화</b>예요. 입금 = 잔고 변화 + 지출이니까 $Q = \Delta U + W$.</p>
       <ul class="d">
-        <li><b>ΔU</b>는 <b>온도만</b> 보고 정해요. 온도가 오르면 +, 내리면 −, 같으면 0. (이상 기체의 내부 에너지는 온도만의 함수)</li>
-        <li><b>W</b>는 <b>부피만</b> 보고 정해요. 부피가 늘면(팽창) +, 줄면(압축) −, 그대로면 0.</li>
-        <li><b>Q</b>는 마지막에 Q = ΔU + W로 계산해요. +면 흡수, −면 방출.</li>
+        <li><b>$\Delta U$</b>는 <b>온도만</b> 보고 정해요. 온도가 오르면 +, 내리면 −, 같으면 0. (이상 기체의 내부 에너지는 온도만의 함수)</li>
+        <li><b>$W$</b>는 <b>부피만</b> 보고 정해요. 부피가 늘면(팽창) +, 줄면(압축) −, 그대로면 0.</li>
+        <li><b>$Q$</b>는 마지막에 $Q = \Delta U + W$로 계산해요. +면 흡수, −면 방출.</li>
       </ul>
     </div>
     <table class="k" style="flex:none;width:62mm">
       <tr><th></th><th>+</th><th>−</th></tr>
-      <tr><th>Q</th><td>흡수</td><td>방출</td></tr>
-      <tr><th>W</th><td>팽창</td><td>압축</td></tr>
-      <tr><th>ΔU</th><td>온도↑</td><td>온도↓</td></tr>
+      <tr><th>$Q$</th><td>흡수</td><td>방출</td></tr>
+      <tr><th>$W$</th><td>팽창</td><td>압축</td></tr>
+      <tr><th>$\Delta U$</th><td>온도↑</td><td>온도↓</td></tr>
     </table>
   </div>
 
@@ -165,9 +167,9 @@ table.k td.in{height:6mm}
     <div class="fig" data-fig="pv4"></div>
     <div>
       <ul class="d">
-        <li><b>온도</b>: PV = nRT라서 <b>PV가 클수록</b>(오른쪽 위로 갈수록) 온도가 높아요.</li>
+        <li><b>온도</b>: $PV = nRT$라서 <b>$PV$가 클수록</b>(오른쪽 위로 갈수록) 온도가 높아요.</li>
         <li><b>일</b>: 그래프 <b>아래 넓이</b> = 기체가 한 일. 같은 부피만큼 팽창해도 압력이 높은 길일수록 일이 커요.</li>
-        <li><b>단원자 이상 기체</b>: U = (3/2)nRT = <b>(3/2)PV</b>. 그래서 ΔU = (3/2)Δ(PV).</li>
+        <li><b>단원자 이상 기체</b>: $U = \frac{3}{2}nRT = \frac{3}{2}PV$. 그래서 $\Delta U = \frac{3}{2}\Delta(PV)$.</li>
         <li>A에서 출발하는 네 가지 길: 등적(위로), 등압(옆으로), 등온(완만한 곡선), 단열(더 가파른 곡선).</li>
       </ul>
     </div>
@@ -176,26 +178,26 @@ table.k td.in{height:6mm}
   <h3 class="s"><span class="tg">개념 ③</span>과정 4가지: 무엇이 0이 되나</h3>
   <table class="k">
     <tr><th>과정</th><th>조건</th><th>0이 되는 것</th><th>그래서</th><th>단원자 기체 계산</th></tr>
-    <tr><td>등적</td><td>부피 일정</td><td>W = 0</td><td>Q = ΔU</td><td class="l">Q = (3/2)V·ΔP</td></tr>
-    <tr><td>등압</td><td>압력 일정</td><td>없음</td><td>Q = ΔU + W</td><td class="l">W = PΔV, ΔU = (3/2)PΔV, Q = (5/2)PΔV</td></tr>
-    <tr><td>등온</td><td>온도 일정</td><td>ΔU = 0</td><td>Q = W</td><td class="l">팽창하면 일한 만큼 열 흡수</td></tr>
-    <tr><td>단열</td><td>열 출입 없음</td><td>Q = 0</td><td>ΔU = −W</td><td class="l">팽창하면 온도↓, 압축하면 온도↑</td></tr>
+    <tr><td>등적</td><td>부피 일정</td><td>$W = 0$</td><td>$Q = \Delta U$</td><td class="l">$Q = \frac{3}{2}V\Delta P$</td></tr>
+    <tr><td>등압</td><td>압력 일정</td><td>없음</td><td>$Q = \Delta U + W$</td><td class="l">$W = P\Delta V$, $\Delta U = \frac{3}{2}P\Delta V$, $Q = \frac{5}{2}P\Delta V$</td></tr>
+    <tr><td>등온</td><td>온도 일정</td><td>$\Delta U = 0$</td><td>$Q = W$</td><td class="l">팽창하면 일한 만큼 열 흡수</td></tr>
+    <tr><td>단열</td><td>열 출입 없음</td><td>$Q = 0$</td><td>$\Delta U = -W$</td><td class="l">팽창하면 온도↓, 압축하면 온도↑</td></tr>
   </table>
 
   <h3 class="s"><span class="tg b">따라 해 보기</span>등압 팽창 한 번 계산하기</h3>
   <div class="ex">
-    <p class="q">단원자 이상 기체가 압력 P₀로 일정하게 유지되며 부피가 V₀에서 3V₀가 되었다. W, ΔU, Q는?</p>
+    <p class="q">단원자 이상 기체가 압력 $P_0$로 일정하게 유지되며 부피가 $V_0$에서 $3V_0$가 되었다. $W$, $\Delta U$, $Q$는?</p>
     <ol>
-      <li>부피가 늘었다 → 팽창 → W는 +. W = PΔV = P₀ × 2V₀ = <b>2P₀V₀</b></li>
-      <li>PV가 P₀V₀ → 3P₀V₀으로 커졌다 → 온도↑ → ΔU = (3/2)Δ(PV) = (3/2) × 2P₀V₀ = <b>3P₀V₀</b></li>
-      <li>Q = ΔU + W = 3P₀V₀ + 2P₀V₀ = <b>5P₀V₀</b> (흡수). 확인: (5/2)PΔV = (5/2) × P₀ × 2V₀ = 5P₀V₀ ✓</li>
+      <li>부피가 늘었다 → 팽창 → $W$는 +. $W = P\Delta V = P_0 \times 2V_0 = 2P_0V_0$</li>
+      <li>$PV$가 $P_0V_0 \to 3P_0V_0$으로 커졌다 → 온도↑ → $\Delta U = \frac{3}{2}\Delta(PV) = \frac{3}{2} \times 2P_0V_0 = 3P_0V_0$</li>
+      <li>$Q = \Delta U + W = 3P_0V_0 + 2P_0V_0 = 5P_0V_0$ (흡수). 확인: $\frac{5}{2}P\Delta V = \frac{5}{2} \times P_0 \times 2V_0 = 5P_0V_0$ ✓</li>
     </ol>
   </div>
 
   <h3 class="s"><span class="tg">직접 해 보기</span></h3>
   <div class="pr"><span class="n">1-1</span>부호표를 채우세요. (+, −, 0)<span class="lv">★</span>
     <table class="k" style="margin-top:4px">
-      <tr><th>과정</th><th>온도 변화</th><th>W</th><th>ΔU</th><th>Q</th></tr>
+      <tr><th>과정</th><th>온도 변화</th><th>$W$</th><th>$\Delta U$</th><th>$Q$</th></tr>
       <tr><td>등적 가열</td><td class="in"></td><td></td><td></td><td></td></tr>
       <tr><td>등압 팽창</td><td class="in"></td><td></td><td></td><td></td></tr>
       <tr><td>등온 팽창</td><td class="in"></td><td></td><td></td><td></td></tr>
@@ -203,18 +205,18 @@ table.k td.in{height:6mm}
       <tr><td>등압 압축</td><td class="in"></td><td></td><td></td><td></td></tr>
     </table>
   </div>
-  <div class="pr"><span class="n">1-2</span>기체가 등온 팽창하면서 밖으로 300 J의 일을 했다. ΔU = <span class="bk"></span>, Q = <span class="bk"></span> (흡수 / 방출)<span class="lv">★</span></div>
-  <div class="pr"><span class="n">1-3</span>기체가 단열 압축되면서 200 J의 일을 받았다. ΔU = <span class="bk"></span>, 온도는 (오른다 / 내린다)<span class="lv">★</span></div>
-  <div class="pr"><span class="n">1-4</span>단원자 이상 기체가 부피 2V₀로 일정한 채 압력이 P₀에서 3P₀가 되었다. W, ΔU, Q를 P₀V₀로 나타내세요.<span class="lv">★★</span></div>
+  <div class="pr"><span class="n">1-2</span>기체가 등온 팽창하면서 밖으로 300 J의 일을 했다. $\Delta U =$ <span class="bk"></span>, $Q =$ <span class="bk"></span> (흡수 / 방출)<span class="lv">★</span></div>
+  <div class="pr"><span class="n">1-3</span>기체가 단열 압축되면서 200 J의 일을 받았다. $\Delta U =$ <span class="bk"></span>, 온도는 (오른다 / 내린다)<span class="lv">★</span></div>
+  <div class="pr"><span class="n">1-4</span>단원자 이상 기체가 부피 $2V_0$로 일정한 채 압력이 $P_0$에서 $3P_0$가 되었다. $W$, $\Delta U$, $Q$를 $P_0V_0$로 나타내세요.<span class="lv">★★</span></div>
   <div class="calc" style="--h:11mm"></div>
-  <div class="pr"><span class="n">1-5</span>단원자 이상 기체가 압력 2P₀로 일정한 채 부피가 V₀에서 3V₀가 되었다. W, ΔU, Q는?<span class="lv">★★</span></div>
+  <div class="pr"><span class="n">1-5</span>단원자 이상 기체가 압력 $2P_0$로 일정한 채 부피가 $V_0$에서 $3V_0$가 되었다. $W$, $\Delta U$, $Q$는?<span class="lv">★★</span></div>
   <div class="calc" style="--h:11mm"></div>
   <div class="pr"><span class="n">1-6</span>기체의 절대 온도가 4배가 되면 분자의 평균 운동 에너지는 <span class="bk s"></span>배, 평균 속력은 <span class="bk s"></span>배이다.<span class="lv">★★</span></div>
-  <div class="pr"><span class="n">1-7</span><b>피스톤 힘의 평형</b> (13번 유형) 단면적 S, 질량 m인 피스톤이 연직 실린더 위에 정지해 있고, 바깥은 대기압 P₀이다. 피스톤에 작용하는 힘을 그림으로 그리고 기체의 압력 P를 구하세요. 피스톤을 실이 위로 T의 힘으로 당기고 있다면 P는?<span class="lv">★★</span></div>
+  <div class="pr"><span class="n">1-7</span><b>피스톤 힘의 평형</b> (13번 유형) 단면적 $S$, 질량 $m$인 피스톤이 연직 실린더 위에 정지해 있고, 바깥은 대기압 $P_0$이다. 피스톤에 작용하는 힘을 그림으로 그리고 기체의 압력 $P$를 구하세요. 피스톤을 실이 위로 $T$의 힘으로 당기고 있다면 $P$는?<span class="lv">★★</span></div>
   <div class="row" style="margin-left:2.4em"><div class="fig" data-fig="piston"></div><div class="calc" style="--h:24mm;margin-left:0"></div></div>
   <div class="pr"><span class="n">1-8</span><b>연결된 두 기체</b> (7번 유형) 막대로 연결된 두 피스톤(단면적 같음) 양쪽에 기체 A, B가 있다. A에 열을 천천히 가하고 B는 온도를 일정하게 유지한다.<span class="lv">★★★</span>
-    <div class="sub">① 피스톤이 정지해 있을 때마다 P<sub>A</sub>와 P<sub>B</sub>의 관계: <span class="bk w"></span></div>
-    <div class="sub">② B의 부피는 (커진다 / 작아진다), B의 ΔU = <span class="bk s"></span>, B는 열을 (흡수 / 방출)한다.</div>
+    <div class="sub">① 피스톤이 정지해 있을 때마다 $P_A$와 $P_B$의 관계: <span class="bk w"></span></div>
+    <div class="sub">② B의 부피는 (커진다 / 작아진다), B의 $\Delta U =$ <span class="bk s"></span>, B는 열을 (흡수 / 방출)한다.</div>
     <div class="sub">③ A가 한 일은 B가 <span class="bk w"></span>과 같다.</div>
   </div>
 
@@ -231,18 +233,18 @@ table.k td.in{height:6mm}
 <!-- ================= 2. 순환 과정과 열기관 ================= -->
 <section class="unit">
   <div class="uh"><span class="no">2</span><h2>순환 과정과 열기관</h2><span class="src">2단원 23·27·28·30번</span></div>
-  <div class="core"><span class="t">핵심 한 줄</span>한 바퀴 돌아 제자리면 <b>ΔU = 0</b>. 그래서 <b>흡수한 열 − 방출한 열 = 한 일 = 그래프로 둘러싸인 넓이</b>.</div>
+  <div class="core"><span class="t">핵심 한 줄</span>한 바퀴 돌아 제자리면 <b>$\Delta U = 0$</b>. 그래서 <b>흡수한 열 − 방출한 열 = 한 일 = 그래프로 둘러싸인 넓이</b>.</div>
 
   <h3 class="s"><span class="tg">개념 ①</span>열기관은 열을 일로 바꾸는 기계</h3>
   <div class="row">
     <div class="fig" data-fig="engine"></div>
     <div>
       <ul class="d">
-        <li>고열원에서 열 <b>Q₁</b>을 받아, 일 <b>W</b>를 하고, 남은 열 <b>Q₂</b>를 저열원에 버려요. <b>Q₁ = W + Q₂</b></li>
-        <li><b>열효율 e = W / Q₁ = 1 − Q₂ / Q₁</b>. 받은 열 중 일로 바뀐 비율이에요.</li>
-        <li>Q₂는 절대 0이 될 수 없어요 → 효율 100%인 열기관은 없다 (3단원 제2법칙).</li>
+        <li>고열원에서 열 $Q_1$을 받아, 일 $W$를 하고, 남은 열 $Q_2$를 저열원에 버려요. $Q_1 = W + Q_2$</li>
+        <li><b>열효율</b> $e = \frac{W}{Q_1} = 1 - \frac{Q_2}{Q_1}$. 받은 열 중 일로 바뀐 비율이에요.</li>
+        <li>$Q_2$는 절대 0이 될 수 없어요 → 효율 100%인 열기관은 없다 (3단원 제2법칙).</li>
       </ul>
-      <div class="warn"><b>가장 많이 틀리는 것</b> 분모 Q₁에는 <b>열을 흡수하는 과정만</b> 더해요. 방출한 열을 빼고 넣으면 틀려요.</div>
+      <div class="warn"><b>가장 많이 틀리는 것</b> 분모 $Q_1$에는 <b>열을 흡수하는 과정만</b> 더해요. 방출한 열을 빼고 넣으면 틀려요.</div>
     </div>
   </div>
 
@@ -251,10 +253,10 @@ table.k td.in{height:6mm}
     <div class="fig" data-fig="cycle"></div>
     <div>
       <ul class="d">
-        <li>한 바퀴 돌면 처음 상태로 돌아오니 온도도 처음과 같아요 → <b>ΔU<sub>한 바퀴</sub> = 0</b> → Q<sub>알짜</sub> = W<sub>알짜</sub></li>
-        <li><b>시계 방향</b>: 위쪽 길(압력 높음)에서 팽창하고 아래쪽 길에서 압축 → 한 일 &gt; 받은 일 → <b>열기관 (W &gt; 0)</b></li>
+        <li>한 바퀴 돌면 처음 상태로 돌아오니 온도도 처음과 같아요 → $\Delta U_{\text{한 바퀴}} = 0$ → $Q_{\text{알짜}} = W_{\text{알짜}}$</li>
+        <li><b>시계 방향</b>: 위쪽 길(압력 높음)에서 팽창하고 아래쪽 길에서 압축 → 한 일 &gt; 받은 일 → <b>열기관</b> ($W > 0$)</li>
         <li>둘러싸인 <b>넓이 = 한 바퀴 동안 한 알짜 일</b></li>
-        <li>과정 하나씩: 앞 단원의 표로 W, ΔU, Q를 구하고, <b>Q &gt; 0인 것만 더해서 Q₁</b>.</li>
+        <li>과정 하나씩: 앞 단원의 표로 $W$, $\Delta U$, $Q$를 구하고, <b>$Q > 0$인 것만 더해서 $Q_1$</b>.</li>
       </ul>
     </div>
   </div>
@@ -262,34 +264,34 @@ table.k td.in{height:6mm}
   <h3 class="s"><span class="tg">개념 ③</span>다른 그래프를 P–V로 바꿔 읽기</h3>
   <table class="k">
     <tr><th>그래프 모양</th><th>뜻</th><th>이유</th></tr>
-    <tr><td>V–T 그래프에서 <b>원점을 지나는 직선</b></td><td>등압</td><td class="l">V = (nR/P)T → 기울기가 일정 = P 일정. 기울기가 작을수록 압력이 크다</td></tr>
-    <tr><td>P–T 그래프에서 <b>원점을 지나는 직선</b></td><td>등적</td><td class="l">P = (nR/V)T → V 일정. 기울기가 작을수록 부피가 크다</td></tr>
-    <tr><td>어느 그래프든 <b>T가 일정한 선</b></td><td>등온</td><td class="l">ΔU = 0 → Q = W</td></tr>
+    <tr><td>V–T 그래프에서 <b>원점을 지나는 직선</b></td><td>등압</td><td class="l">$V = \frac{nR}{P}T$ → 기울기가 일정 = $P$ 일정. 기울기가 작을수록 압력이 크다</td></tr>
+    <tr><td>P–T 그래프에서 <b>원점을 지나는 직선</b></td><td>등적</td><td class="l">$P = \frac{nR}{V}T$ → $V$ 일정. 기울기가 작을수록 부피가 크다</td></tr>
+    <tr><td>어느 그래프든 <b>$T$가 일정한 선</b></td><td>등온</td><td class="l">$\Delta U = 0$ → $Q = W$</td></tr>
   </table>
 
   <h3 class="s"><span class="tg b">따라 해 보기</span>네모난 순환 과정의 효율</h3>
   <div class="ex">
-    <p class="q">단원자 이상 기체가 위 그림처럼 A(P₀, V₀) → B(2P₀, V₀) → C(2P₀, 2V₀) → D(P₀, 2V₀) → A로 순환한다. 열효율은?</p>
+    <p class="q">단원자 이상 기체가 위 그림처럼 A$(P_0, V_0)$ → B$(2P_0, V_0)$ → C$(2P_0, 2V_0)$ → D$(P_0, 2V_0)$ → A로 순환한다. 열효율은?</p>
     <ol>
-      <li>A→B 등적: W = 0, ΔU = (3/2)(2P₀V₀ − P₀V₀) = 1.5P₀V₀ → Q = <b>+1.5P₀V₀ (흡수)</b></li>
-      <li>B→C 등압 팽창: Q = (5/2) × 2P₀ × V₀ = <b>+5P₀V₀ (흡수)</b></li>
-      <li>C→D 등적: Q = ΔU = (3/2)(2P₀V₀ − 4P₀V₀) = <b>−3P₀V₀ (방출)</b></li>
-      <li>D→A 등압 압축: Q = (5/2) × P₀ × (−V₀) = <b>−2.5P₀V₀ (방출)</b></li>
-      <li>W = 넓이 = P₀ × V₀ = P₀V₀. 확인: 흡수 6.5 − 방출 5.5 = 1 ✓ → e = W/Q₁ = 1/6.5 = <b>2/13</b></li>
+      <li>A→B 등적: $W = 0$, $\Delta U = \frac{3}{2}(2P_0V_0 - P_0V_0) = 1.5P_0V_0$ → <b>$Q = +1.5P_0V_0$ (흡수)</b></li>
+      <li>B→C 등압 팽창: $Q = \frac{5}{2} \times 2P_0 \times V_0 =$ <b>$+5P_0V_0$ (흡수)</b></li>
+      <li>C→D 등적: $Q = \Delta U = \frac{3}{2}(2P_0V_0 - 4P_0V_0) =$ <b>$-3P_0V_0$ (방출)</b></li>
+      <li>D→A 등압 압축: $Q = \frac{5}{2} \times P_0 \times (-V_0) =$ <b>$-2.5P_0V_0$ (방출)</b></li>
+      <li>$W$ = 넓이 $= P_0 \times V_0 = P_0V_0$. 확인: 흡수 6.5 − 방출 5.5 = 1 ✓ → $e = \frac{W}{Q_1} = \frac{1}{6.5} = \frac{2}{13}$</li>
     </ol>
   </div>
 
   <h3 class="s"><span class="tg">직접 해 보기</span></h3>
-  <div class="pr"><span class="n">2-1</span>열효율이 0.25인 열기관이 한 번 순환하는 동안 400 J의 열을 흡수한다. 한 일 W = <span class="bk"></span>, 버린 열 Q₂ = <span class="bk"></span><span class="lv">★</span></div>
-  <div class="pr"><span class="n">2-2</span>한 번 순환하는 동안 Q₁ = 500 J을 흡수하고 Q₂ = 350 J을 방출한다. W = <span class="bk"></span>, e = <span class="bk"></span><span class="lv">★</span></div>
+  <div class="pr"><span class="n">2-1</span>열효율이 0.25인 열기관이 한 번 순환하는 동안 400 J의 열을 흡수한다. 한 일 $W =$ <span class="bk"></span>, 버린 열 $Q_2 =$ <span class="bk"></span><span class="lv">★</span></div>
+  <div class="pr"><span class="n">2-2</span>한 번 순환하는 동안 $Q_1 = 500$ J을 흡수하고 $Q_2 = 350$ J을 방출한다. $W =$ <span class="bk"></span>, $e =$ <span class="bk"></span><span class="lv">★</span></div>
   <div class="pr"><span class="n">2-3</span>빈칸: V–T 그래프에서 원점을 지나는 직선은 <span class="bk"></span> 과정, P–T 그래프에서 원점을 지나는 직선은 <span class="bk"></span> 과정이다.<span class="lv">★</span></div>
-  <div class="pr"><span class="n">2-4</span>단원자 이상 기체가 A(P₀, V₀) → B(3P₀, V₀) → C(3P₀, 2V₀) → D(P₀, 2V₀) → A로 순환한다.<span class="lv">★★★</span>
-    <div class="sub">① 그래프를 그리고 한 바퀴 동안 한 일 W를 넓이로 구하세요.</div>
-    <div class="sub">② 과정마다 Q를 구하고 흡수(+)인 것만 더해 Q₁을 구하세요.</div>
-    <div class="sub">③ 열효율 e = ?</div>
+  <div class="pr"><span class="n">2-4</span>단원자 이상 기체가 A$(P_0, V_0)$ → B$(3P_0, V_0)$ → C$(3P_0, 2V_0)$ → D$(P_0, 2V_0)$ → A로 순환한다.<span class="lv">★★★</span>
+    <div class="sub">① 그래프를 그리고 한 바퀴 동안 한 일 $W$를 넓이로 구하세요.</div>
+    <div class="sub">② 과정마다 $Q$를 구하고 흡수(+)인 것만 더해 $Q_1$을 구하세요.</div>
+    <div class="sub">③ 열효율 $e = ?$</div>
   </div>
   <div class="row" style="margin-left:2.4em"><div class="fig" data-fig="grid"></div><div class="calc" style="--h:44mm;margin-left:0"></div></div>
-  <div class="pr"><span class="n">2-5</span>어떤 순환 과정에서 기체가 흡수한 열의 합이 Q₁, 방출한 열의 합이 Q₂이다. 한 바퀴 동안 ΔU = <span class="bk s"></span>, 한 일 = <span class="bk"></span><span class="lv">★★</span></div>
+  <div class="pr"><span class="n">2-5</span>어떤 순환 과정에서 기체가 흡수한 열의 합이 $Q_1$, 방출한 열의 합이 $Q_2$이다. 한 바퀴 동안 $\Delta U =$ <span class="bk s"></span>, 한 일 = <span class="bk"></span><span class="lv">★★</span></div>
 
   <h3 class="s"><span class="tg r">함정 체크</span></h3>
   <div class="ox">
@@ -313,14 +315,14 @@ table.k td.in{height:6mm}
     <li><b>엔트로피</b>: 고립된 계에서 자연 현상은 엔트로피가 <b>증가</b>하는 방향으로 일어난다. 이런 과정을 <b>비가역</b> 과정이라 한다.</li>
   </ul>
 
-  <h3 class="s"><span class="tg">개념 ②</span>자유 팽창: Q = 0인데 엔트로피는 늘어난다</h3>
+  <h3 class="s"><span class="tg">개념 ②</span>자유 팽창: $Q = 0$인데 엔트로피는 늘어난다</h3>
   <div class="row">
     <div class="fig" data-fig="free"></div>
     <div>
       <p>단열된 상자에서 칸막이를 빼면 기체가 진공 쪽으로 퍼져요.</p>
       <ul class="d">
-        <li>미는 상대(피스톤)가 없으니 <b>W = 0</b>, 단열이니 <b>Q = 0</b></li>
-        <li>→ ΔU = 0 → <b>온도 그대로</b>. 부피 2배 → 압력 절반 (PV = nRT)</li>
+        <li>미는 상대(피스톤)가 없으니 $W = 0$, 단열이니 $Q = 0$</li>
+        <li>→ $\Delta U = 0$ → <b>온도 그대로</b>. 부피 2배 → 압력 절반 ($PV = nRT$)</li>
         <li>기체가 저절로 다시 왼쪽에 모이지는 않는다 → <b>비가역, 엔트로피 증가</b></li>
       </ul>
     </div>
@@ -331,31 +333,31 @@ table.k td.in{height:6mm}
     <div class="fig" data-fig="ts"></div>
     <div>
       <ul class="d">
-        <li>천천히(가역적으로) 열 Q를 받으면 엔트로피 변화 <b>ΔS = Q / T</b> → <b>Q = T·ΔS</b> = T–S 그래프 아래 <b>넓이</b></li>
+        <li>천천히(가역적으로) 열 $Q$를 받으면 엔트로피 변화 $\Delta S = \frac{Q}{T}$ → $Q = T\Delta S$ = $T$–$S$ 그래프 아래 <b>넓이</b></li>
         <li><b>수평선</b>(T 일정) = 등온. <b>오른쪽</b>(S 증가)으로 가면 열 <b>흡수</b>, 왼쪽이면 <b>방출</b>.</li>
-        <li><b>수직선</b>(S 일정) = <b>단열</b> (가역 단열은 Q = 0 → ΔS = 0)</li>
-        <li>왼쪽 그림처럼 직사각형으로 돌면 <b>카르노 기관</b>: 둘러싸인 넓이 = W, e = 1 − T<sub>L</sub>/T<sub>H</sub></li>
+        <li><b>수직선</b>($S$ 일정) = <b>단열</b> (가역 단열은 $Q = 0$ → $\Delta S = 0$)</li>
+        <li>왼쪽 그림처럼 직사각형으로 돌면 <b>카르노 기관</b>: 둘러싸인 넓이 $= W$, $e = 1 - \frac{T_L}{T_H}$</li>
       </ul>
     </div>
   </div>
 
   <h3 class="s"><span class="tg b">따라 해 보기</span>T–S 직사각형</h3>
   <div class="ex">
-    <p class="q">기체가 T–S 그래프에서 (S₁, 400 K) → (S₂, 400 K) → (S₂, 300 K) → (S₁, 300 K) → 처음으로 순환한다. S₂ − S₁ = 2 J/K일 때 효율은?</p>
+    <p class="q">기체가 T–S 그래프에서 $(S_1,\ 400\,\text{K}) \to (S_2,\ 400\,\text{K}) \to (S_2,\ 300\,\text{K}) \to (S_1,\ 300\,\text{K})$ → 처음으로 순환한다. $S_2 - S_1 = 2$ J/K일 때 효율은?</p>
     <ol>
-      <li>위쪽 수평선(오른쪽으로): 흡수 Q₁ = 400 × 2 = <b>800 J</b></li>
-      <li>아래쪽 수평선(왼쪽으로): 방출 Q₂ = 300 × 2 = <b>600 J</b>. 양옆 수직선은 단열이라 Q = 0</li>
-      <li>W = 800 − 600 = <b>200 J</b> (= 직사각형 넓이), e = 200/800 = <b>0.25</b> = 1 − 300/400 ✓</li>
+      <li>위쪽 수평선(오른쪽으로): 흡수 $Q_1 = 400 \times 2 =$ <b>800 J</b></li>
+      <li>아래쪽 수평선(왼쪽으로): 방출 $Q_2 = 300 \times 2 =$ <b>600 J</b>. 양옆 수직선은 단열이라 $Q = 0$</li>
+      <li>$W = 800 - 600 =$ <b>200 J</b> (= 직사각형 넓이), $e = \frac{200}{800} = 0.25 = 1 - \frac{300}{400}$ ✓</li>
     </ol>
   </div>
 
   <h3 class="s"><span class="tg">직접 해 보기</span></h3>
   <div class="pr"><span class="n">3-1</span>자유 팽창 표를 채우세요. (부피가 2배가 되는 경우)<span class="lv">★</span>
-    <table class="k" style="margin-top:4px"><tr><th>W</th><th>Q</th><th>ΔU</th><th>온도</th><th>압력</th><th>엔트로피</th></tr><tr><td class="in"></td><td></td><td></td><td></td><td></td><td></td></tr></table>
+    <table class="k" style="margin-top:4px"><tr><th>$W$</th><th>$Q$</th><th>$\Delta U$</th><th>온도</th><th>압력</th><th>엔트로피</th></tr><tr><td class="in"></td><td></td><td></td><td></td><td></td><td></td></tr></table>
   </div>
-  <div class="pr"><span class="n">3-2</span>300 K로 일정한 기체가 600 J의 열을 천천히 흡수했다. 엔트로피 변화 ΔS = <span class="bk"></span><span class="lv">★</span></div>
-  <div class="pr"><span class="n">3-3</span>T–S 직사각형 순환에서 T<sub>H</sub> = 500 K, T<sub>L</sub> = 400 K, S₂ − S₁ = 3 J/K. Q₁ = <span class="bk"></span>, Q₂ = <span class="bk"></span>, W = <span class="bk"></span>, e = <span class="bk"></span><span class="lv">★★</span></div>
-  <div class="pr"><span class="n">3-4</span>T–S 그래프에서 기체가 S가 일정한 채 온도가 내려가는 과정은 어떤 과정인가? <span class="bk w"></span> 이때 Q = <span class="bk s"></span><span class="lv">★★</span></div>
+  <div class="pr"><span class="n">3-2</span>300 K로 일정한 기체가 600 J의 열을 천천히 흡수했다. 엔트로피 변화 $\Delta S =$ <span class="bk"></span><span class="lv">★</span></div>
+  <div class="pr"><span class="n">3-3</span>T–S 직사각형 순환에서 $T_H = 500$ K, $T_L = 400$ K, $S_2 - S_1 = 3$ J/K. $Q_1 =$ <span class="bk"></span>, $Q_2 =$ <span class="bk"></span>, $W =$ <span class="bk"></span>, $e =$ <span class="bk"></span><span class="lv">★★</span></div>
+  <div class="pr"><span class="n">3-4</span>T–S 그래프에서 기체가 $S$가 일정한 채 온도가 내려가는 과정은 어떤 과정인가? <span class="bk w"></span> 이때 $Q =$ <span class="bk s"></span><span class="lv">★★</span></div>
   <div class="pr"><span class="n">3-5</span>"열효율이 100%인 열기관은 에너지 보존 법칙에 어긋나서 만들 수 없다." 이 말에서 틀린 부분을 고쳐 쓰세요.<span class="lv">★★★</span></div>
   <div class="calc" style="--h:12mm"></div>
   <div class="pr"><span class="n">3-6</span>뜨거운 물과 찬물을 섞어 미지근해졌다. 이 과정은 (가역 / 비가역)이고, 전체 엔트로피는 (증가 / 감소 / 일정)한다.<span class="lv">★</span></div>
@@ -373,28 +375,28 @@ table.k td.in{height:6mm}
 <!-- ================= 4. 단진동 ================= -->
 <section class="unit">
   <div class="uh"><span class="no">4</span><h2>단진동</h2><span class="src">3단원 6·7·11·19번</span></div>
-  <div class="core"><span class="t">핵심 한 줄</span>복원력 F = −kx. <b>평형점(가운데)에서 속력 최대·힘 0</b>, <b>양 끝에서 속력 0·힘 최대</b>.</div>
+  <div class="core"><span class="t">핵심 한 줄</span>복원력 $F = -kx$. <b>평형점(가운데)에서 속력 최대·힘 0</b>, <b>양 끝에서 속력 0·힘 최대</b>.</div>
 
   <h3 class="s"><span class="tg">개념 ①</span>위치마다 무엇이 최대인가</h3>
   <div class="fig" data-fig="spring"></div>
   <table class="k">
-    <tr><th>위치</th><th>x = −A (왼쪽 끝)</th><th>x = 0 (평형점)</th><th>x = +A (오른쪽 끝)</th></tr>
-    <tr><th>속력</th><td>0</td><td><b>최대 v = Aω</b></td><td>0</td></tr>
+    <tr><th>위치</th><th>$x = -A$ (왼쪽 끝)</th><th>$x = 0$ (평형점)</th><th>$x = +A$ (오른쪽 끝)</th></tr>
+    <tr><th>속력</th><td>0</td><td><b>최대</b> $v = A\omega$</td><td>0</td></tr>
     <tr><th>가속도·알짜힘</th><td><b>최대</b>, 오른쪽(+) 방향</td><td>0</td><td><b>최대</b>, 왼쪽(−) 방향</td></tr>
     <tr><th>운동 에너지</th><td>0</td><td>최대 = 전체 E</td><td>0</td></tr>
-    <tr><th>탄성 퍼텐셜 에너지</th><td>최대 = (1/2)kA²</td><td>0</td><td>최대</td></tr>
+    <tr><th>탄성 퍼텐셜 에너지</th><td>최대 $= \frac{1}{2}kA^2$</td><td>0</td><td>최대</td></tr>
   </table>
-  <p>가속도는 항상 <b>평형점을 향하고</b> 변위에 비례해요: a = −ω²x. 에너지는 보존: (1/2)kA² = (1/2)kx² + (1/2)mv².</p>
+  <p>가속도는 항상 <b>평형점을 향하고</b> 변위에 비례해요: $a = -\omega^2 x$. 에너지는 보존: $\frac{1}{2}kA^2 = \frac{1}{2}kx^2 + \frac{1}{2}mv^2$.</p>
 
   <h3 class="s"><span class="tg">개념 ②</span>주기는 질량과 용수철로만 정해진다</h3>
   <div class="row">
     <div>
       <ul class="d">
-        <li><b>ω = √(k/m)</b>, <b>T = 2π√(m/k)</b>. 진폭 A와 <b>무관</b>해요.</li>
-        <li>최대 속력 <b>v<sub>max</sub> = Aω</b>, 최대 가속도 <b>a<sub>max</sub> = Aω²</b></li>
-        <li>단진자: <b>T = 2π√(L/g)</b>. 질량·진폭(작을 때)과 무관.</li>
+        <li>$\omega = \sqrt{\frac{k}{m}}$, $T = 2\pi\sqrt{\frac{m}{k}}$. 진폭 $A$와 <b>무관</b>해요.</li>
+        <li>최대 속력 $v_{\max} = A\omega$, 최대 가속도 $a_{\max} = A\omega^2$</li>
+        <li>단진자: $T = 2\pi\sqrt{\frac{L}{g}}$. 질량·진폭(작을 때)과 무관.</li>
         <li>연직 용수철: 평형 위치는 <b>mg/k</b>만큼 늘어난 곳. 그 점을 중심으로 진동하고 주기는 수평일 때와 같아요.</li>
-        <li><b>속도–변위 그래프</b>는 타원: 가로 절편 = A, 세로 절편 = v<sub>max</sub> → <b>ω = v<sub>max</sub> / A</b> (19번)</li>
+        <li><b>속도–변위 그래프</b>는 타원: 가로 절편 $= A$, 세로 절편 $= v_{\max}$ → $\omega = \frac{v_{\max}}{A}$ (19번)</li>
       </ul>
     </div>
     <div class="fig" data-fig="shm"></div>
@@ -404,21 +406,21 @@ table.k td.in{height:6mm}
   <div class="ex">
     <p class="q">질량 2 kg인 물체가 용수철 상수 50 N/m인 용수철에 매달려 진폭 0.1 m로 단진동한다.</p>
     <ol>
-      <li>ω = √(k/m) = √(50/2) = <b>5 rad/s</b> → T = 2π/ω = <b>2π/5 s</b> (약 1.26 s)</li>
-      <li>최대 속력 = Aω = 0.1 × 5 = <b>0.5 m/s</b> (평형점에서)</li>
-      <li>최대 가속도 = Aω² = 0.1 × 25 = <b>2.5 m/s²</b> (양 끝에서). 최대 힘 = kA = <b>5 N</b> (= m·a<sub>max</sub> ✓)</li>
+      <li>$\omega = \sqrt{\frac{k}{m}} = \sqrt{\frac{50}{2}} = 5$ rad/s → $T = \frac{2\pi}{\omega} = \frac{2\pi}{5}$ s (약 1.26 s)</li>
+      <li>최대 속력 $= A\omega = 0.1 \times 5 =$ <b>0.5 m/s</b> (평형점에서)</li>
+      <li>최대 가속도 $= A\omega^2 = 0.1 \times 25 =$ <b>2.5 m/s²</b> (양 끝에서). 최대 힘 $= kA =$ <b>5 N</b> ($= m\,a_{\max}$ ✓)</li>
     </ol>
   </div>
 
   <h3 class="s"><span class="tg">직접 해 보기</span></h3>
   <div class="pr"><span class="n">4-1</span>주기 T는 어떻게 되나? k만 4배 → <span class="bk s"></span>배, m만 4배 → <span class="bk s"></span>배, 진폭만 2배 → <span class="bk s"></span>배 (이때 최대 속력은 <span class="bk s"></span>배)<span class="lv">★</span></div>
   <div class="pr"><span class="n">4-2</span>단진동하는 물체의 가속도가 0인 곳은 <span class="bk w"></span>이고, 속력이 0인 곳은 <span class="bk w"></span>이다.<span class="lv">★</span></div>
-  <div class="pr"><span class="n">4-3</span>m = 0.5 kg, k = 50 N/m, A = 0.2 m. ω = <span class="bk"></span>, v<sub>max</sub> = <span class="bk"></span>, a<sub>max</sub> = <span class="bk"></span><span class="lv">★★</span></div>
+  <div class="pr"><span class="n">4-3</span>$m = 0.5$ kg, $k = 50$ N/m, $A = 0.2$ m. $\omega =$ <span class="bk"></span>, $v_{\max} =$ <span class="bk"></span>, $a_{\max} =$ <span class="bk"></span><span class="lv">★★</span></div>
   <div class="calc"></div>
-  <div class="pr"><span class="n">4-4</span>x = A/2인 곳에서 운동 에너지는 전체 에너지의 몇 배인가? 그때 속력은 v<sub>max</sub>의 몇 배인가? (힌트: (1/2)kA² = (1/2)kx² + E<sub>k</sub>)<span class="lv">★★</span></div>
+  <div class="pr"><span class="n">4-4</span>$x = \frac{A}{2}$인 곳에서 운동 에너지는 전체 에너지의 몇 배인가? 그때 속력은 $v_{\max}$의 몇 배인가? (힌트: $\frac{1}{2}kA^2 = \frac{1}{2}kx^2 + E_k$)<span class="lv">★★</span></div>
   <div class="calc"></div>
-  <div class="pr"><span class="n">4-5</span>질량 0.5 kg인 물체를 용수철 상수 50 N/m인 용수철에 연직으로 매달았다. 평형 위치에서 용수철이 늘어난 길이 = <span class="bk"></span> (g = 10 m/s²)<span class="lv">★★</span></div>
-  <div class="pr"><span class="n">4-6</span><b>속도–변위 타원</b> (19번 유형) 물체 A의 그래프는 가로 절편이 ±2x₀, 세로 절편이 ±v₀이다. A의 진폭 = <span class="bk"></span>, ω = <span class="bk"></span>, 주기 = <span class="bk"></span>. 같은 용수철에서 질량이 4배인 물체 B를 같은 진폭으로 진동시키면 B의 최대 속력 = <span class="bk"></span><span class="lv">★★★</span></div>
+  <div class="pr"><span class="n">4-5</span>질량 0.5 kg인 물체를 용수철 상수 50 N/m인 용수철에 연직으로 매달았다. 평형 위치에서 용수철이 늘어난 길이 = <span class="bk"></span> ($g = 10$ m/s²)<span class="lv">★★</span></div>
+  <div class="pr"><span class="n">4-6</span><b>속도–변위 타원</b> (19번 유형) 물체 A의 그래프는 가로 절편이 $\pm 2x_0$, 세로 절편이 $\pm v_0$이다. A의 진폭 $=$ <span class="bk"></span>, $\omega =$ <span class="bk"></span>, 주기 $=$ <span class="bk"></span>. 같은 용수철에서 질량이 4배인 물체 B를 같은 진폭으로 진동시키면 B의 최대 속력 = <span class="bk"></span><span class="lv">★★★</span></div>
   <div class="calc"></div>
 
   <h3 class="s"><span class="tg r">함정 체크</span></h3>
@@ -434,7 +436,7 @@ table.k td.in{height:6mm}
 <!-- ================= 5. 파동의 표현 ================= -->
 <section class="unit">
   <div class="uh"><span class="no">5</span><h2>파동의 표현</h2><span class="src">3단원 24·27·30·35번</span></div>
-  <div class="core"><span class="t">핵심 한 줄</span>그래프를 보면 <b>가로축부터</b>. x축이면 마루 사이 = <b>파장 λ</b>, t축이면 마루 사이 = <b>주기 T</b>. 그리고 <b>v = λ/T = fλ</b>.</div>
+  <div class="core"><span class="t">핵심 한 줄</span>그래프를 보면 <b>가로축부터</b>. $x$축이면 마루 사이 = <b>파장</b> $\lambda$, $t$축이면 마루 사이 = <b>주기</b> $T$. 그리고 $v = \frac{\lambda}{T} = f\lambda$.</div>
 
   <h3 class="s"><span class="tg">개념 ①</span>두 그래프는 다른 사진이다</h3>
   <div class="row">
@@ -442,8 +444,8 @@ table.k td.in{height:6mm}
     <div><div class="fig" data-fig="yt"></div><p class="cap">(나) 시간–변위: 한 점을 찍은 <b>동영상</b></p></div>
   </div>
   <ul class="d">
-    <li>(가)에서 마루와 마루 사이 = <b>λ = 4 m</b>, 높이 = <b>진폭 2 cm</b>. (나)에서 마루와 마루 사이 = <b>T = 2 s</b>.</li>
-    <li>매질의 각 점은 <b>제자리에서 위아래로</b>만 움직이고, 파동(모양)만 옆으로 간다. 한 주기 동안 파동은 한 파장만큼 간다 → v = λ/T = 4/2 = 2 m/s.</li>
+    <li>(가)에서 마루와 마루 사이 = <b>$\lambda = 4$ m</b>, 높이 = <b>진폭 2 cm</b>. (나)에서 마루와 마루 사이 = <b>$T = 2$ s</b>.</li>
+    <li>매질의 각 점은 <b>제자리에서 위아래로</b>만 움직이고, 파동(모양)만 옆으로 간다. 한 주기 동안 파동은 한 파장만큼 간다 → $v = \frac{\lambda}{T} = \frac{4}{2} = 2$ m/s.</li>
   </ul>
 
   <h3 class="s"><span class="tg">개념 ②</span>점이 위로 가나 아래로 가나: "살짝 밀어 보기"</h3>
@@ -451,9 +453,9 @@ table.k td.in{height:6mm}
     <div>
       <p>(가)의 파동이 <b>+x 방향</b>으로 간다면, 파형 전체를 오른쪽으로 <b>살짝 밀어</b> 그려 봐요. 각 점이 새 파형에서 어디에 있는지 보면 돼요.</p>
       <ul class="d">
-        <li>P (x = 2 m): 왼쪽의 마루가 다가온다 → <b>위로</b></li>
-        <li>Q (x = 1 m, 마루): 맨 꼭대기 → <b>순간 정지</b> (곧 내려감)</li>
-        <li>R (x = 4 m): 왼쪽의 골이 다가온다 → <b>아래로</b></li>
+        <li>P ($x = 2$ m): 왼쪽의 마루가 다가온다 → <b>위로</b></li>
+        <li>Q ($x = 1$ m, 마루): 맨 꼭대기 → <b>순간 정지</b> (곧 내려감)</li>
+        <li>R ($x = 4$ m): 왼쪽의 골이 다가온다 → <b>아래로</b></li>
       </ul>
       <p>거꾸로 <b>점의 운동 방향을 알려 주고 진행 방향을 묻는</b> 문제(24번)도 같은 방법으로 두 방향을 다 밀어 보고 맞는 쪽을 골라요.</p>
     </div>
@@ -463,17 +465,17 @@ table.k td.in{height:6mm}
   <h3 class="s"><span class="tg">개념 ③</span>매질이 바뀌면 진동수는 그대로</h3>
   <ul class="d">
     <li>진동수 f는 <b>파원</b>이 정한다 → 매질이 바뀌어도 <b>f는 그대로</b>. 속력 v는 <b>매질</b>이 정한다.</li>
-    <li>v = fλ에서 f가 같으니 <b>λ ∝ v</b>: 속력이 2배인 매질로 가면 파장도 2배 (35번).</li>
+    <li>$v = f\lambda$에서 $f$가 같으니 $\lambda \propto v$: 속력이 2배인 매질로 가면 파장도 2배 (35번).</li>
     <li>횡파: 진동 방향 ⊥ 진행 방향 (줄, 빛). 종파: 진동 방향 ∥ 진행 방향 (<b>소리</b>, 소한 곳과 밀한 곳).</li>
   </ul>
 
   <h3 class="s"><span class="tg">직접 해 보기</span></h3>
-  <div class="pr"><span class="n">5-1</span>어떤 파동의 위치–변위 그래프에서 이웃한 마루 사이 거리가 6 m이고, 한 점의 시간–변위 그래프에서 이웃한 마루 사이가 3 s이다. λ = <span class="bk"></span>, T = <span class="bk"></span>, f = <span class="bk"></span>, v = <span class="bk"></span><span class="lv">★</span></div>
-  <div class="pr"><span class="n">5-2</span>위 (가)의 파동이 <b>−x 방향</b>으로 진행한다면 P는 <span class="bk"></span>로, R는 <span class="bk"></span>로 움직인다.<span class="lv">★★</span></div>
+  <div class="pr"><span class="n">5-1</span>어떤 파동의 위치–변위 그래프에서 이웃한 마루 사이 거리가 6 m이고, 한 점의 시간–변위 그래프에서 이웃한 마루 사이가 3 s이다. $\lambda =$ <span class="bk"></span>, $T =$ <span class="bk"></span>, $f =$ <span class="bk"></span>, $v =$ <span class="bk"></span><span class="lv">★</span></div>
+  <div class="pr"><span class="n">5-2</span>위 (가)의 파동이 <b>$-x$ 방향</b>으로 진행한다면 P는 <span class="bk"></span>로, R는 <span class="bk"></span>로 움직인다.<span class="lv">★★</span></div>
   <div class="pr"><span class="n">5-3</span>위 (가)에서 P가 <b>아래로</b> 움직이고 있다면 파동의 진행 방향은? <span class="bk"></span><span class="lv">★★</span></div>
   <div class="pr"><span class="n">5-4</span>(가)에서 P와 R는 <span class="bk s"></span>파장만큼 떨어져 있어서, 언제나 (같은 / 반대) 방향으로 움직인다.<span class="lv">★★</span></div>
-  <div class="pr"><span class="n">5-5</span>진동수 5 Hz인 파동이 속력 10 m/s인 매질 I에서 속력 20 m/s인 매질 II로 들어간다. 매질 II에서 f = <span class="bk"></span>, λ = <span class="bk"></span><span class="lv">★★</span></div>
-  <div class="pr"><span class="n">5-6</span>(나)의 점이 (가)의 R와 같은 점이라면, (나)에서 t = 0 직후 이 점은 (위 / 아래)로 움직이므로 파동은 (+x / −x) 방향으로 진행한다.<span class="lv">★★★</span></div>
+  <div class="pr"><span class="n">5-5</span>진동수 5 Hz인 파동이 속력 10 m/s인 매질 I에서 속력 20 m/s인 매질 II로 들어간다. 매질 II에서 $f =$ <span class="bk"></span>, $\lambda =$ <span class="bk"></span><span class="lv">★★</span></div>
+  <div class="pr"><span class="n">5-6</span>(나)의 점이 (가)의 R와 같은 점이라면, (나)에서 $t = 0$ 직후 이 점은 (위 / 아래)로 움직이므로 파동은 ($+x$ / $-x$) 방향으로 진행한다.<span class="lv">★★★</span></div>
 
   <h3 class="s"><span class="tg r">함정 체크</span></h3>
   <div class="ox">
@@ -496,8 +498,8 @@ table.k td.in{height:6mm}
     <div>
       <ul class="d">
         <li>음원이 오른쪽으로 가면서 소리를 내면 앞쪽 파면은 <b>촘촘</b>, 뒤쪽은 <b>듬성</b>해져요.</li>
-        <li>앞쪽 파장 <b>λ<sub>앞</sub> = (v − v<sub>s</sub>)/f</b>, 뒤쪽 파장 <b>λ<sub>뒤</sub> = (v + v<sub>s</sub>)/f</b></li>
-        <li>소리 속력 v는 공기가 정하므로 그대로 → 관찰자가 듣는 f' = v/λ'</li>
+        <li>앞쪽 파장 <b>$\lambda_{\text{앞}} = \frac{v - v_s}{f}$</b>, 뒤쪽 파장 <b>$\lambda_{\text{뒤}} = \frac{v + v_s}{f}$</b></li>
+        <li>소리 속력 $v$는 공기가 정하므로 그대로 → 관찰자가 듣는 $f' = \frac{v}{\lambda'}$</li>
         <li><b>관찰자만</b> 움직이면 파장은 그대로고, 파면을 만나는 빈도(상대 속력 v ± v<sub>o</sub>)가 바뀌어요.</li>
       </ul>
     </div>
@@ -514,15 +516,15 @@ table.k td.in{height:6mm}
       <tr><td class="l">음원이 관찰자에서 <b>멀어짐</b></td><td>v</td><td>v <b>+</b> v<sub>s</sub></td></tr>
     </table>
   </div>
-  <p>부호가 헷갈리면: "가까워지면 f'가 커져야 한다" → 분자는 커지게(+), 분모는 작아지게(−).</p>
+  <p>부호가 헷갈리면: "가까워지면 $f'$가 커져야 한다" → 분자는 커지게(+), 분모는 작아지게(−).</p>
 
   <h3 class="s"><span class="tg b">따라 해 보기</span></h3>
   <div class="ex">
     <p class="q">진동수 600 Hz의 소리를 내는 음원이 40 m/s로 정지한 관찰자에게 다가온다. (소리 속력 340 m/s)</p>
     <ol>
-      <li>음원이 다가옴 → 분모 v − v<sub>s</sub> = 340 − 40 = 300</li>
-      <li>f' = 600 × 340/300 = <b>680 Hz</b> (원래보다 높다 ✓)</li>
-      <li>음원 앞쪽 파장 λ' = (v − v<sub>s</sub>)/f = 300/600 = <b>0.5 m</b> (원래 λ = 340/600 ≈ 0.57 m보다 짧다)</li>
+      <li>음원이 다가옴 → 분모 $v - v_s = 340 - 40 = 300$</li>
+      <li>$f' = 600 \times \frac{340}{300} =$ <b>680 Hz</b> (원래보다 높다 ✓)</li>
+      <li>음원 앞쪽 파장 $\lambda' = \frac{v - v_s}{f} = \frac{300}{600} =$ <b>0.5 m</b> (원래 $\lambda = \frac{340}{600} \approx 0.57$ m보다 짧다)</li>
     </ol>
   </div>
 
@@ -531,10 +533,10 @@ table.k td.in{height:6mm}
   <div class="pr"><span class="n">6-2</span>640 Hz 음원이 60 m/s로 정지한 관찰자에게서 멀어진다. f' = <span class="bk"></span><span class="lv">★</span></div>
   <div class="pr"><span class="n">6-3</span>음원의 속력이 소리 속력의 1/4이다. 음원 앞쪽 파장은 원래의 <span class="bk s"></span>배, 뒤쪽 파장은 <span class="bk s"></span>배이고, 앞쪽에 정지한 관찰자가 듣는 진동수는 원래의 <span class="bk s"></span>배이다.<span class="lv">★★</span></div>
   <div class="pr"><span class="n">6-4</span>관찰자만 움직일 때 관찰자가 측정하는 파장은 (변한다 / 변하지 않는다).<span class="lv">★</span></div>
-  <div class="pr"><span class="n">6-5</span><b>벽 반사</b> (43번 유형) 자동차가 진동수 f인 소리를 내며 속력 v/11로 벽을 향해 간다. 벽에서 반사된 소리를 자동차 운전자가 듣는다.<span class="lv">★★★</span>
-    <div class="sub">① 벽이 받는 진동수 f₁ = f × <span class="bk"></span> (벽 = 정지한 관찰자)</div>
-    <div class="sub">② 벽은 f₁을 내는 <b>정지한 음원</b>이 된다. 다가가는 운전자가 듣는 f₂ = f₁ × <span class="bk"></span></div>
-    <div class="sub">③ f₂ = <span class="bk"></span> f</div>
+  <div class="pr"><span class="n">6-5</span><b>벽 반사</b> (43번 유형) 자동차가 진동수 f인 소리를 내며 속력 $\frac{v}{11}$로 벽을 향해 간다. 벽에서 반사된 소리를 자동차 운전자가 듣는다.<span class="lv">★★★</span>
+    <div class="sub">① 벽이 받는 진동수 $f_1 = f \times$ <span class="bk"></span> (벽 = 정지한 관찰자)</div>
+    <div class="sub">② 벽은 $f_1$을 내는 <b>정지한 음원</b>이 된다. 다가가는 운전자가 듣는 $f_2 = f_1 \times$ <span class="bk"></span></div>
+    <div class="sub">③ $f_2 =$ <span class="bk"></span> f</div>
   </div>
   <div class="calc" style="--h:20mm"></div>
 
@@ -551,16 +553,16 @@ table.k td.in{height:6mm}
 <!-- ================= 7. 소리의 간섭 ================= -->
 <section class="unit">
   <div class="uh"><span class="no">7</span><h2>소리의 간섭</h2><span class="src">3단원 58·61·64번</span></div>
-  <div class="core"><span class="t">핵심 한 줄</span>두 소리가 걸어온 <b>거리의 차(경로차)</b>를 λ로 잰다. <b>λ의 정수배면 보강(크게)</b>, <b>반정수배면 상쇄(작게)</b>. (같은 위상일 때)</div>
+  <div class="core"><span class="t">핵심 한 줄</span>두 소리가 걸어온 <b>거리의 차(경로차)</b>를 $\lambda$로 잰다. <b>$\lambda$의 정수배면 보강(크게)</b>, <b>반정수배면 상쇄(작게)</b>. (같은 위상일 때)</div>
 
   <h3 class="s"><span class="tg">개념 ①</span>경로차 하나로 판단한다</h3>
   <div class="row">
     <div class="fig" data-fig="interf"></div>
     <div>
       <ul class="d">
-        <li>두 스피커 S₁, S₂가 <b>같은 위상</b>으로 같은 소리를 낸다. P까지 거리 r₁, r₂ → <b>경로차 Δ = |r₁ − r₂|</b></li>
-        <li>Δ = 0, λ, 2λ, … → 마루와 마루가 만난다 → <b>보강 간섭</b> (소리 큼)</li>
-        <li>Δ = λ/2, 3λ/2, … → 마루와 골이 만난다 → <b>상쇄 간섭</b> (소리 작음)</li>
+        <li>두 스피커 $S_1$, $S_2$가 <b>같은 위상</b>으로 같은 소리를 낸다. P까지 거리 $r_1$, $r_2$ → <b>경로차</b> $\Delta = |r_1 - r_2|$</li>
+        <li>$\Delta = 0,\ \lambda,\ 2\lambda,\ \cdots$ → 마루와 마루가 만난다 → <b>보강 간섭</b> (소리 큼)</li>
+        <li>$\Delta = \frac{\lambda}{2},\ \frac{3\lambda}{2},\ \cdots$ → 마루와 골이 만난다 → <b>상쇄 간섭</b> (소리 작음)</li>
         <li>두 스피커가 <b>반대 위상</b>이면 보강과 상쇄가 <b>서로 바뀐다</b>.</li>
         <li>간섭해도 <b>진동수는 그대로</b>, 세기(진폭)만 바뀐다.</li>
       </ul>
@@ -572,28 +574,28 @@ table.k td.in{height:6mm}
     <div class="fig" data-fig="line2"></div>
     <div>
       <ul class="d">
-        <li>가운데 O는 두 스피커에서 거리가 같다 → Δ = 0 → 같은 위상이면 <b>보강</b></li>
-        <li>O에서 x만큼 옮기면 한쪽은 x만큼 가까워지고 다른 쪽은 x만큼 멀어진다 → <b>Δ = 2x</b></li>
-        <li>그래서 첫 상쇄는 2x = λ/2 → <b>x = λ/4</b>, 보강점 사이 간격은 <b>λ/2</b></li>
+        <li>가운데 O는 두 스피커에서 거리가 같다 → $\Delta = 0$ → 같은 위상이면 <b>보강</b></li>
+        <li>O에서 $x$만큼 옮기면 한쪽은 $x$만큼 가까워지고 다른 쪽은 $x$만큼 멀어진다 → $\Delta = 2x$</li>
+        <li>그래서 첫 상쇄는 $2x = \frac{\lambda}{2}$ → $x = \frac{\lambda}{4}$, 보강점 사이 간격은 $\frac{\lambda}{2}$</li>
       </ul>
     </div>
   </div>
 
   <h3 class="s"><span class="tg b">따라 해 보기</span></h3>
   <div class="ex">
-    <p class="q">같은 위상으로 680 Hz의 소리를 내는 두 스피커가 있다. 점 P는 S₁에서 3.0 m, S₂에서 3.75 m 떨어져 있다. (소리 속력 340 m/s)</p>
+    <p class="q">같은 위상으로 680 Hz의 소리를 내는 두 스피커가 있다. 점 P는 $S_1$에서 3.0 m, $S_2$에서 3.75 m 떨어져 있다. (소리 속력 340 m/s)</p>
     <ol>
-      <li>λ = v/f = 340/680 = <b>0.5 m</b></li>
-      <li>Δ = 3.75 − 3.0 = 0.75 m = <b>1.5λ</b> (반정수배)</li>
+      <li>$\lambda = \frac{v}{f} = \frac{340}{680} =$ <b>0.5 m</b></li>
+      <li>$\Delta = 3.75 - 3.0 = 0.75$ m $= 1.5\lambda$ (반정수배)</li>
       <li>→ <b>상쇄 간섭</b>. P에서는 소리가 작게 들린다.</li>
     </ol>
   </div>
 
-  <h3 class="s"><span class="tg">직접 해 보기</span> <span style="font-size:9pt;font-weight:500;color:var(--mute)">같은 위상, λ = 0.5 m</span></h3>
-  <div class="pr"><span class="n">7-1</span>경로차가 1.0 m인 점: Δ = <span class="bk s"></span>λ → (보강 / 상쇄). 경로차가 1.25 m인 점: Δ = <span class="bk s"></span>λ → (보강 / 상쇄)<span class="lv">★</span></div>
+  <h3 class="s"><span class="tg">직접 해 보기</span> <span style="font-size:9pt;font-weight:500;color:var(--mute)">같은 위상, $\lambda = 0.5$ m</span></h3>
+  <div class="pr"><span class="n">7-1</span>경로차가 1.0 m인 점: $\Delta =$ <span class="bk s"></span>$\lambda$ → (보강 / 상쇄). 경로차가 1.25 m인 점: $\Delta =$ <span class="bk s"></span>$\lambda$ → (보강 / 상쇄)<span class="lv">★</span></div>
   <div class="pr"><span class="n">7-2</span>두 스피커를 잇는 직선 위에서 가운데 O로부터 첫 번째 상쇄 지점까지 거리 = <span class="bk"></span>, 이웃한 보강 지점 사이 간격 = <span class="bk"></span><span class="lv">★★</span></div>
   <div class="pr"><span class="n">7-3</span>두 스피커가 반대 위상으로 바뀌면 O에서는 (보강 / 상쇄) 간섭이 일어난다.<span class="lv">★★</span></div>
-  <div class="pr"><span class="n">7-4</span>소리의 진동수를 2배로 하면 λ는 <span class="bk s"></span>배가 되고, O에서 첫 번째 상쇄 지점까지 거리는 <span class="bk s"></span>배가 된다.<span class="lv">★★</span></div>
+  <div class="pr"><span class="n">7-4</span>소리의 진동수를 2배로 하면 $\lambda$는 <span class="bk s"></span>배가 되고, O에서 첫 번째 상쇄 지점까지 거리는 <span class="bk s"></span>배가 된다.<span class="lv">★★</span></div>
   <div class="pr"><span class="n">7-5</span>점 Q에서 경로차가 0.25 m이다. 스피커 하나의 위상만 반대로 바꾸면 Q는 (보강 / 상쇄)로 바뀐다.<span class="lv">★★★</span></div>
   <div class="pr"><span class="n">7-6</span>소음 제거 헤드폰은 (보강 / 상쇄) 간섭을 이용한다. 소음과 (같은 / 반대) 위상의 소리를 만든다.<span class="lv">★</span></div>
 
@@ -602,7 +604,7 @@ table.k td.in{height:6mm}
     <span>보강 간섭이 일어나는 곳에서는 소리의 진동수가 커진다.</span><span>( O · X )</span>
     <span>같은 위상의 두 스피커에서 같은 거리에 있는 점은 보강 간섭이 일어난다.</span><span>( O · X )</span>
     <span>경로차가 반 파장이면 상쇄 간섭이 일어난다. (같은 위상)</span><span>( O · X )</span>
-    <span>두 스피커를 잇는 직선 위에서 이웃한 상쇄 지점 사이 간격은 λ이다.</span><span>( O · X )</span>
+    <span>두 스피커를 잇는 직선 위에서 이웃한 상쇄 지점 사이 간격은 $\lambda$이다.</span><span>( O · X )</span>
   </div>
   <p class="next">이 단원을 마쳤으면 → 앱의 <b>소리의 간섭</b> 강조 문제(58·61·64번)</p>
 </section>
@@ -615,7 +617,7 @@ table.k td.in{height:6mm}
   <h3 class="s"><span class="tg">개념 ①</span>정상파의 생김새</h3>
   <ul class="d">
     <li>같은 파동이 <b>반대 방향</b>으로 진행하며 겹치면 옆으로 가지 않고 제자리에서 출렁이는 <b>정상파</b>가 생긴다.</li>
-    <li><b>마디</b>: 항상 정지. <b>배</b>: 가장 크게 진동. <b>마디–마디 = λ/2</b> (고리 하나), <b>마디–배 = λ/4</b></li>
+    <li><b>마디</b>: 항상 정지. <b>배</b>: 가장 크게 진동. <b>마디–마디</b> $= \frac{\lambda}{2}$ (고리 하나), <b>마디–배</b> $= \frac{\lambda}{4}$</li>
     <li>이웃한 두 고리(이웃한 배)는 <b>반대 방향</b>으로 움직인다. 한 주기에 두 번은 줄 전체가 <b>일직선</b>이 된다.</li>
   </ul>
 
@@ -624,9 +626,9 @@ table.k td.in{height:6mm}
     <div class="fig" data-fig="strings"></div>
     <div>
       <ul class="d">
-        <li>양 끝 = 마디. 고리 n개가 길이 L에 들어간다 → n × (λ/2) = L → <b>λ = 2L/n</b></li>
-        <li>같은 줄(속력 v 같음)이면 f = v/λ = n·v/(2L) → <b>진동수 ∝ 고리 수</b>. 1 : 2 : 3 …</li>
-        <li>양쪽 열린 관은 양 끝이 <b>배</b>지만 식은 같다: λ = 2L/n</li>
+        <li>양 끝 = 마디. 고리 $n$개가 길이 $L$에 들어간다 → $n \times \frac{\lambda}{2} = L$ → $\lambda = \frac{2L}{n}$</li>
+        <li>같은 줄(속력 $v$ 같음)이면 $f = \frac{v}{\lambda} = \frac{nv}{2L}$ → <b>진동수 ∝ 고리 수</b>. 1 : 2 : 3 …</li>
+        <li>양쪽 열린 관은 양 끝이 <b>배</b>지만 식은 같다: $\lambda = \frac{2L}{n}$</li>
         <li>진동수 2배 = <b>1옥타브</b> 높은 음</li>
       </ul>
     </div>
@@ -637,8 +639,8 @@ table.k td.in{height:6mm}
     <div class="fig" data-fig="tubes"></div>
     <div>
       <ul class="d">
-        <li>닫힌 끝 = 마디, 열린 끝 = 배 → 가장 짧은 경우 L = λ/4. 다음은 3λ/4, 5λ/4 → <b>λ = 4L/(2n − 1)</b>, <b>홀수 배음만</b> (f : 3f : 5f)</li>
-        <li><b>공명관</b>(70번): 수면 = 닫힌 끝. 수면을 내리면 L = λ/4, 3λ/4, 5λ/4에서 공명 → <b>이웃한 공명 길이의 차 = λ/2</b></li>
+        <li>닫힌 끝 = 마디, 열린 끝 = 배 → 가장 짧은 경우 $L = \frac{\lambda}{4}$. 다음은 $\frac{3\lambda}{4}$, $\frac{5\lambda}{4}$ → $\lambda = \frac{4L}{2n - 1}$, <b>홀수 배음만</b> ($f : 3f : 5f$)</li>
+        <li><b>공명관</b>(70번): 수면 = 닫힌 끝. 수면을 내리면 $L = \frac{\lambda}{4},\ \frac{3\lambda}{4},\ \frac{5\lambda}{4}$에서 공명 → <b>이웃한 공명 길이의 차</b> $= \frac{\lambda}{2}$</li>
       </ul>
     </div>
   </div>
@@ -647,21 +649,21 @@ table.k td.in{height:6mm}
   <div class="ex">
     <p class="q">공명관에서 수면을 내리자 17 cm와 51 cm에서 차례로 공명이 일어났다. 소리굽쇠의 진동수는? (소리 속력 340 m/s)</p>
     <ol>
-      <li>이웃한 공명 길이의 차 = 51 − 17 = 34 cm = λ/2 → <b>λ = 68 cm</b></li>
-      <li>f = v/λ = 340/0.68 = <b>500 Hz</b></li>
-      <li>확인: 첫 공명 = λ/4 = 17 cm ✓, 다음 공명 = 51 + 34 = <b>85 cm</b></li>
+      <li>이웃한 공명 길이의 차 $= 51 - 17 = 34$ cm $= \frac{\lambda}{2}$ → <b>$\lambda = 68$ cm</b></li>
+      <li>$f = \frac{v}{\lambda} = \frac{340}{0.68} =$ <b>500 Hz</b></li>
+      <li>확인: 첫 공명 $= \frac{\lambda}{4} = 17$ cm ✓, 다음 공명 = 51 + 34 = <b>85 cm</b></li>
     </ol>
   </div>
 
   <h3 class="s"><span class="tg">직접 해 보기</span></h3>
-  <div class="pr"><span class="n">8-1</span>길이 1.2 m인 줄(양 끝 고정)에서 파동 속력이 240 m/s이다. 기본 진동(고리 1개)의 λ = <span class="bk"></span>, f = <span class="bk"></span>. 고리 3개일 때 f = <span class="bk"></span><span class="lv">★</span></div>
+  <div class="pr"><span class="n">8-1</span>길이 1.2 m인 줄(양 끝 고정)에서 파동 속력이 240 m/s이다. 기본 진동(고리 1개)의 $\lambda =$ <span class="bk"></span>, $f =$ <span class="bk"></span>. 고리 3개일 때 $f =$ <span class="bk"></span><span class="lv">★</span></div>
   <div class="pr"><span class="n">8-2</span>고리 3개인 정상파에서 마디는 양 끝 포함 <span class="bk s"></span>개, 배는 <span class="bk s"></span>개이다.<span class="lv">★</span></div>
   <div class="pr"><span class="n">8-3</span>길이 0.85 m인 한쪽 닫힌 관의 기본 진동수 = <span class="bk"></span>, 그다음 공명 진동수 = <span class="bk"></span>. 양쪽 열린 관이라면 기본 진동수 = <span class="bk"></span> (소리 속력 340 m/s)<span class="lv">★★</span></div>
   <div class="calc"></div>
   <div class="pr"><span class="n">8-4</span>같은 줄에서 장력을 그대로 두고 진동수만 2배로 하면 고리 수는 <span class="bk s"></span>배가 된다.<span class="lv">★★</span></div>
-  <div class="pr"><span class="n">8-5</span><b>다른 줄</b> (68번 유형) 줄 S₁(고리 1개, 진동수 2f₀)과 길이가 같은 줄 S₂(고리 2개, 진동수 f₀). 파장은 S₁이 <span class="bk"></span>, S₂가 <span class="bk"></span> (L로). 속력 v₁ : v₂ = <span class="bk"></span><span class="lv">★★★</span></div>
+  <div class="pr"><span class="n">8-5</span><b>다른 줄</b> (68번 유형) 줄 $S_1$(고리 1개, 진동수 $2f_0$)과 길이가 같은 줄 $S_2$(고리 2개, 진동수 $f_0$). 파장은 $S_1$이 <span class="bk"></span>, $S_2$가 <span class="bk"></span> ($L$로). 속력 $v_1 : v_2 =$ <span class="bk"></span><span class="lv">★★★</span></div>
   <div class="calc"></div>
-  <div class="pr"><span class="n">8-6</span><b>고정단 반사</b> (82번 유형) x = 0이 벽에 고정된 줄에 파장 4d인 정상파가 생겼다. 마디의 위치 <span class="bk w"></span>, 배의 위치 <span class="bk w"></span>. x = d와 x = 3d는 (같은 / 반대) 방향으로 움직인다.<span class="lv">★★★</span></div>
+  <div class="pr"><span class="n">8-6</span><b>고정단 반사</b> (82번 유형) $x = 0$이 벽에 고정된 줄에 파장 $4d$인 정상파가 생겼다. 마디의 위치 <span class="bk w"></span>, 배의 위치 <span class="bk w"></span>. $x = d$와 $x = 3d$는 (같은 / 반대) 방향으로 움직인다.<span class="lv">★★★</span></div>
 
   <h3 class="s"><span class="tg r">함정 체크</span></h3>
   <div class="ox">
@@ -678,81 +680,82 @@ table.k td.in{height:6mm}
   <div class="uh"><span class="no">✓</span><h2>정답과 풀이</h2><span class="src">틀린 문제는 그 단원 개념 부분을 다시 읽고 풀어 보세요</span></div>
   <div class="ans" style="margin-top:10px">
     <h4>1 열역학 제1법칙</h4>
-    <p><b>1-1</b> 등적 가열 +, 0, +, + / 등압 팽창 +, +, +, + / 등온 팽창 0, +, 0, + / 단열 압축 +, −, +, 0 / 등압 압축 −, −, −, − (순서: 온도, W, ΔU, Q)</p>
-    <p><b>1-2</b> ΔU = 0, Q = 300 J 흡수 (등온이면 Q = W)</p>
-    <p><b>1-3</b> ΔU = +200 J (Q = 0, W = −200 J → ΔU = −W), 온도는 오른다</p>
-    <p><b>1-4</b> W = 0, ΔU = (3/2)(3P₀·2V₀ − P₀·2V₀) = 6P₀V₀, Q = 6P₀V₀</p>
-    <p><b>1-5</b> W = 2P₀ × 2V₀ = 4P₀V₀, ΔU = (3/2)(6P₀V₀ − 2P₀V₀) = 6P₀V₀, Q = 10P₀V₀ (= (5/2)PΔV ✓)</p>
-    <p><b>1-6</b> 4배, 2배 (속력 ∝ √T)</p>
-    <p><b>1-7</b> 위로 PS, 아래로 P₀S + mg → P = P₀ + mg/S. 실이 위로 T: PS + T = P₀S + mg → P = P₀ + (mg − T)/S</p>
-    <p><b>1-8</b> ① P<sub>A</sub> = P<sub>B</sub> (힘의 평형, 단면적 같음) ② 작아진다, 0, 방출 (등온 압축: Q = W &lt; 0) ③ 받은 일</p>
-    <p><b>함정</b> X (등온이어도 Q = W만큼 출입) / O / X (내려간다) / X (압력이 다르면 온도가 다르다)</p>
+    <p><b>1-1</b> 등적 가열 +, 0, +, + / 등압 팽창 +, +, +, + / 등온 팽창 0, +, 0, + / 단열 압축 +, −, +, 0 / 등압 압축 −, −, −, − (순서: 온도, $W$, $\Delta U$, $Q$)</p>
+    <p><b>1-2</b> $\Delta U = 0$, $Q = 300$ J 흡수 (등온이면 $Q = W$)</p>
+    <p><b>1-3</b> $\Delta U = +200$ J ($Q = 0$, $W = -200$ J → $\Delta U = -W$), 온도는 오른다</p>
+    <p><b>1-4</b> $W = 0$, $\Delta U = \frac{3}{2}(3P_0 \cdot 2V_0 - P_0 \cdot 2V_0) = 6P_0V_0$, $Q = 6P_0V_0$</p>
+    <p><b>1-5</b> $W = 2P_0 \times 2V_0 = 4P_0V_0$, $\Delta U = \frac{3}{2}(6P_0V_0 - 2P_0V_0) = 6P_0V_0$, $Q = 10P_0V_0$ ($= \frac{5}{2}P\Delta V$ ✓)</p>
+    <p><b>1-6</b> 4배, 2배 (속력 $\propto \sqrt{T}$)</p>
+    <p><b>1-7</b> 위로 $PS$, 아래로 $P_0S + mg$ → $P = P_0 + \frac{mg}{S}$. 실이 위로 $T$: $PS + T = P_0S + mg$ → $P = P_0 + \frac{mg - T}{S}$</p>
+    <p><b>1-8</b> ① $P_A = P_B$ (힘의 평형, 단면적 같음) ② 작아진다, 0, 방출 (등온 압축: $Q = W < 0$) ③ 받은 일</p>
+    <p><b>함정</b> X (등온이어도 $Q = W$만큼 출입) / O / X (내려간다) / X (압력이 다르면 온도가 다르다)</p>
 
     <h4>2 순환 과정과 열기관</h4>
-    <p><b>2-1</b> W = 0.25 × 400 = 100 J, Q₂ = 300 J</p>
-    <p><b>2-2</b> W = 150 J, e = 150/500 = 0.3</p>
+    <p><b>2-1</b> $W = 0.25 \times 400 = 100$ J, $Q_2 = 300$ J</p>
+    <p><b>2-2</b> $W = 150$ J, $e = \frac{150}{500} = 0.3$</p>
     <p><b>2-3</b> 등압, 등적</p>
-    <p><b>2-4</b> ① W = 넓이 = 2P₀ × V₀ = 2P₀V₀ ② A→B: (3/2)V₀ × 2P₀ = +3P₀V₀ / B→C: (5/2) × 3P₀ × V₀ = +7.5P₀V₀ / C→D: (3/2)(2P₀V₀ − 6P₀V₀) = −6P₀V₀ / D→A: (5/2) × P₀ × (−V₀) = −2.5P₀V₀ → Q₁ = 10.5P₀V₀ (확인: 10.5 − 8.5 = 2 ✓) ③ e = 2/10.5 = 4/21</p>
-    <p><b>2-5</b> 0, Q₁ − Q₂</p>
-    <p><b>함정</b> O / X (흡수한 열만) / O / X (V = (nR/P)T → 기울기가 클수록 압력이 작다)</p>
+    <p><b>2-4</b> ① $W$ = 넓이 $= 2P_0 \times V_0 = 2P_0V_0$ ② A→B: $\frac{3}{2}V_0 \times 2P_0 = +3P_0V_0$ / B→C: $\frac{5}{2} \times 3P_0 \times V_0 = +7.5P_0V_0$ / C→D: $\frac{3}{2}(2P_0V_0 - 6P_0V_0) = -6P_0V_0$ / D→A: $\frac{5}{2} \times P_0 \times (-V_0) = -2.5P_0V_0$ → $Q_1 = 10.5P_0V_0$ (확인: 10.5 − 8.5 = 2 ✓) ③ $e = \frac{2}{10.5} = \frac{4}{21}$</p>
+    <p><b>2-5</b> 0, $Q_1 - Q_2$</p>
+    <p><b>함정</b> O / X (흡수한 열만) / O / X ($V = \frac{nR}{P}T$ → 기울기가 클수록 압력이 작다)</p>
 
     <h4>3 제2법칙과 엔트로피</h4>
-    <p><b>3-1</b> W = 0, Q = 0, ΔU = 0, 온도 그대로, 압력 1/2배, 엔트로피 증가</p>
-    <p><b>3-2</b> ΔS = 600/300 = 2 J/K</p>
-    <p><b>3-3</b> Q₁ = 1500 J, Q₂ = 1200 J, W = 300 J, e = 0.2 (= 1 − 400/500 ✓)</p>
-    <p><b>3-4</b> 단열 팽창 (S 일정 = 가역 단열, 온도가 내려가니 팽창), Q = 0</p>
+    <p><b>3-1</b> $W = 0$, $Q = 0$, $\Delta U = 0$, 온도 그대로, 압력 $\frac{1}{2}$배, 엔트로피 증가</p>
+    <p><b>3-2</b> $\Delta S = \frac{600}{300} = 2$ J/K</p>
+    <p><b>3-3</b> $Q_1 = 1500$ J, $Q_2 = 1200$ J, $W = 300$ J, $e = 0.2$ ($= 1 - \frac{400}{500}$ ✓)</p>
+    <p><b>3-4</b> 단열 팽창 ($S$ 일정 = 가역 단열, 온도가 내려가니 팽창), $Q = 0$</p>
     <p><b>3-5</b> 에너지 보존(제1법칙)에는 어긋나지 않는다. <b>열역학 제2법칙</b> 때문에 만들 수 없다.</p>
     <p><b>3-6</b> 비가역, 증가</p>
     <p><b>함정</b> X (일을 해 주므로 가능) / X (자유 팽창은 비가역 → 증가) / O / X (제2법칙도 만족해야)</p>
 
     <h4>4 단진동</h4>
-    <p><b>4-1</b> 1/2배, 2배, 1배(그대로). 최대 속력은 2배</p>
-    <p><b>4-2</b> 평형점(x = 0), 양 끝(x = ±A)</p>
-    <p><b>4-3</b> ω = √(50/0.5) = 10 rad/s, v<sub>max</sub> = 0.2 × 10 = 2 m/s, a<sub>max</sub> = 0.2 × 100 = 20 m/s²</p>
-    <p><b>4-4</b> E<sub>k</sub> = (1/2)kA² − (1/2)k(A/2)² = (3/4)E → 3/4배. 속력 ∝ √E<sub>k</sub> → (√3/2)배</p>
-    <p><b>4-5</b> mg/k = 5/50 = 0.1 m</p>
-    <p><b>4-6</b> 진폭 2x₀, ω = v₀/(2x₀), T = 2π/ω = 4πx₀/v₀. B: ω가 1/2배 → v<sub>max</sub> = Aω도 1/2배 → v₀/2</p>
+    <p><b>4-1</b> $\frac{1}{2}$배, 2배, 1배(그대로). 최대 속력은 2배</p>
+    <p><b>4-2</b> 평형점($x = 0$), 양 끝($x = \pm A$)</p>
+    <p><b>4-3</b> $\omega = \sqrt{\frac{50}{0.5}} = 10$ rad/s, $v_{\max} = 0.2 \times 10 = 2$ m/s, $a_{\max} = 0.2 \times 100 = 20$ m/s²</p>
+    <p><b>4-4</b> $E_k = \frac{1}{2}kA^2 - \frac{1}{2}k\left(\frac{A}{2}\right)^2 = \frac{3}{4}E$ → $\frac{3}{4}$배. 속력 $\propto \sqrt{E_k}$ → $\frac{\sqrt{3}}{2}$배</p>
+    <p><b>4-5</b> $\frac{mg}{k} = \frac{5}{50} = 0.1$ m</p>
+    <p><b>4-6</b> 진폭 $2x_0$, $\omega = \frac{v_0}{2x_0}$, $T = \frac{2\pi}{\omega} = \frac{4\pi x_0}{v_0}$. B: $\omega$가 $\frac{1}{2}$배 → $v_{\max} = A\omega$도 $\frac{1}{2}$배 → $\frac{v_0}{2}$</p>
     <p><b>함정</b> X (진폭과 무관) / O / X (질량과 무관) / X (mg/k만큼 늘어난 곳)</p>
 
     <h4>5 파동의 표현</h4>
-    <p><b>5-1</b> λ = 6 m, T = 3 s, f = 1/3 Hz, v = 2 m/s</p>
+    <p><b>5-1</b> $\lambda = 6$ m, $T = 3$ s, $f = \frac{1}{3}$ Hz, $v = 2$ m/s</p>
     <p><b>5-2</b> P 아래, R 위 (오른쪽의 마루·골이 다가온다)</p>
-    <p><b>5-3</b> −x 방향</p>
-    <p><b>5-4</b> 1/2(반), 반대</p>
-    <p><b>5-5</b> f = 5 Hz (그대로), λ = 20/5 = 4 m</p>
-    <p><b>5-6</b> (나)는 t = 0에서 y = 0이고 곧 <b>아래로</b> 내려가는 그래프 → R가 아래로 → +x 방향 (개념 ②와 같은 결과)</p>
+    <p><b>5-3</b> $-x$ 방향</p>
+    <p><b>5-4</b> $\frac{1}{2}$(반), 반대</p>
+    <p><b>5-5</b> $f = 5$ Hz (그대로), $\lambda = \frac{20}{5} = 4$ m</p>
+    <p><b>5-6</b> (나)는 $t = 0$에서 $y = 0$이고 곧 <b>아래로</b> 내려가는 그래프 → R가 아래로 → $+x$ 방향 (개념 ②와 같은 결과)</p>
     <p><b>함정</b> X (매질은 제자리 진동) / X (주기) / O / X (종파)</p>
 
     <h4>6 도플러 효과</h4>
-    <p><b>6-1</b> 500 × 374/340 = 550 Hz, 500 × 306/340 = 450 Hz</p>
-    <p><b>6-2</b> 640 × 340/400 = 544 Hz</p>
-    <p><b>6-3</b> 앞 (v − v/4)/v = 3/4배, 뒤 5/4배, 진동수 4/3배</p>
+    <p><b>6-1</b> $500 \times \frac{374}{340} = 550$ Hz, $500 \times \frac{306}{340} = 450$ Hz</p>
+    <p><b>6-2</b> $640 \times \frac{340}{400} = 544$ Hz</p>
+    <p><b>6-3</b> 앞 $\frac{v - v/4}{v} = \frac{3}{4}$배, 뒤 $\frac{5}{4}$배, 진동수 $\frac{4}{3}$배</p>
     <p><b>6-4</b> 변하지 않는다</p>
-    <p><b>6-5</b> ① v/(v − v/11) = 11/10 ② (v + v/11)/v = 12/11 ③ f₂ = f × (11/10) × (12/11) = 1.2f (6/5배)</p>
+    <p><b>6-5</b> ① $\frac{v}{v - v/11} = \frac{11}{10}$ ② $\frac{v + v/11}{v} = \frac{12}{11}$ ③ $f_2 = f \times \frac{11}{10} \times \frac{12}{11} = 1.2f$ ($\frac{6}{5}$배)</p>
     <p><b>함정</b> X (앞은 짧고 뒤는 길다) / O / O / X (v − v<sub>s</sub>)</p>
 
     <h4>7 소리의 간섭</h4>
-    <p><b>7-1</b> 2λ → 보강, 2.5λ → 상쇄</p>
-    <p><b>7-2</b> λ/4 = 0.125 m, λ/2 = 0.25 m</p>
+    <p><b>7-1</b> $2\lambda$ → 보강, $2.5\lambda$ → 상쇄</p>
+    <p><b>7-2</b> $\frac{\lambda}{4} = 0.125$ m, $\frac{\lambda}{2} = 0.25$ m</p>
     <p><b>7-3</b> 상쇄</p>
-    <p><b>7-4</b> 1/2배, 1/2배</p>
-    <p><b>7-5</b> 0.25 m = λ/2 → 같은 위상일 때 상쇄 → 반대 위상이면 <b>보강</b></p>
+    <p><b>7-4</b> $\frac{1}{2}$배, $\frac{1}{2}$배</p>
+    <p><b>7-5</b> 0.25 m $= \frac{\lambda}{2}$ → 같은 위상일 때 상쇄 → 반대 위상이면 <b>보강</b></p>
     <p><b>7-6</b> 상쇄, 반대</p>
-    <p><b>함정</b> X (진동수 그대로, 세기만 커짐) / O / O / X (λ/2)</p>
+    <p><b>함정</b> X (진동수 그대로, 세기만 커짐) / O / O / X ($\frac{\lambda}{2}$)</p>
 
     <h4>8 정상파</h4>
-    <p><b>8-1</b> λ = 2.4 m, f = 100 Hz, 고리 3개 → 300 Hz</p>
+    <p><b>8-1</b> $\lambda = 2.4$ m, $f = 100$ Hz, 고리 3개 → 300 Hz</p>
     <p><b>8-2</b> 마디 4개, 배 3개</p>
-    <p><b>8-3</b> 닫힌 관: λ = 4L = 3.4 m → 100 Hz, 다음은 3배 → 300 Hz. 열린 관: λ = 2L = 1.7 m → 200 Hz</p>
+    <p><b>8-3</b> 닫힌 관: $\lambda = 4L = 3.4$ m → 100 Hz, 다음은 3배 → 300 Hz. 열린 관: $\lambda = 2L = 1.7$ m → 200 Hz</p>
     <p><b>8-4</b> 2배</p>
-    <p><b>8-5</b> S₁ 2L, S₂ L. v₁ = 2f₀ × 2L = 4f₀L, v₂ = f₀ × L → 4 : 1</p>
-    <p><b>8-6</b> 마디 x = 0, 2d, 4d, … (λ/2 = 2d 간격), 배 x = d, 3d, 5d, …. d와 3d는 이웃한 배 → 반대</p>
-    <p><b>함정</b> X (λ/2) / X (홀수 배음만) / X (반대) / O</p>
+    <p><b>8-5</b> $S_1$: $2L$, $S_2$: $L$. $v_1 = 2f_0 \times 2L = 4f_0L$, $v_2 = f_0 \times L$ → $4 : 1$</p>
+    <p><b>8-6</b> 마디 $x = 0,\ 2d,\ 4d,\ \cdots$ ($\frac{\lambda}{2} = 2d$ 간격), 배 $x = d,\ 3d,\ 5d,\ \cdots$. $d$와 $3d$는 이웃한 배 → 반대</p>
+    <p><b>함정</b> X ($\frac{\lambda}{2}$) / X (홀수 배음만) / X (반대) / O</p>
   </div>
 </section>
 
 </div>
 
+<script src="vendor/katex/katex.min.js"></script>
 <script>
 /* 그림: 모두 여기서 그린다. 단위는 SVG 좌표, 화면·인쇄 크기는 mm로 정한다. */
 (() => {
@@ -990,6 +993,21 @@ F2.tubes = () => {
 };
 
 document.querySelectorAll('[data-fig]').forEach(el => { el.innerHTML = F2[el.dataset.fig](); });
+/* 글 속 $…$를 수식 글꼴로 (KaTeX). 그림(svg) 안 글자는 건드리지 않는다. */
+(() => {
+  if (!window.katex) return;
+  const w = document.createTreeWalker(document.getElementById('doc'), NodeFilter.SHOW_TEXT,
+    { acceptNode: n => n.nodeValue.includes('$') && !n.parentElement.closest('svg,script,style') ? 1 : 2 });
+  const ns = []; while (w.nextNode()) ns.push(w.currentNode);
+  for (const n of ns) {
+    const f = document.createDocumentFragment();
+    n.nodeValue.split(/\$([^$]+)\$/).forEach((p, i) => {
+      if (i % 2) { const s = document.createElement('span'); katex.render((/\\frac|\\sqrt/.test(p) && !n.parentElement.closest('.ans') ? '\\displaystyle ' : '') + p, s, { throwOnError: false, strict: false, output: 'html' }); f.append(s); }
+      else if (p) f.append(p);
+    });
+    n.replaceWith(f);
+  }
+})();
 window.printReady = Promise.resolve();
 })();
 </script>
