@@ -32,6 +32,10 @@
   - 큐브 코치(`/cube/`), 국어(`/cube/korean/`)와 같은 Pages 브랜치의 `physics/` 폴더에만 올린다.
   - 저장 키(`phys-v1`)와 동기화 Gist 이름이 달라서 큐브·국어 기록과 섞이지 않는다.
   - `site/`를 고친 뒤 `scripts/deploy_pages.sh`로 갱신한다.
+- 강조 문제 풀이: 앱 홈 → '강조 문제 풀이' (30문제, 232단계)
+  - 단계마다 짧은 질문을 먼저 묻고, 고르면 맞았는지와 이유를 보여 준다. 마지막에 정답 고르기와 정리.
+  - 문제 풀기에서 강조 문제를 푼 뒤 '단계별로 다시 풀어 보기'로도 들어간다.
+  - 내용은 `site/data/steps-t.js`(2단원), `site/data/steps-w.js`(3단원)
 - 개념 학습지: `site/learn.html` (웹: https://danikim8765-collab.github.io/cube/physics/learn.html)
   - A4 18쪽: 단원마다 핵심 한 줄 → 개념 그림 → 따라 해 보기 → 직접 해 보기(★~★★★) → 함정 체크, 맨 뒤 정답
   - `node scripts/make_print.js learn` → `output/역학과에너지-개념학습지.pdf`
