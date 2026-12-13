@@ -11,7 +11,7 @@
 <style>
 /* 앱의 '강조 문제 풀이'를 종이로. 시험장에 전자기기를 못 가져갈 때 자습실에서 읽는다.
    생각 흐름 한눈에 → 문제마다 [문제 → 생각 흐름 → 단계별 풀이 → 기억할 것] → 실전 팁 */
-@page{size:A4;margin:9mm 10mm 11mm}
+@page{size:A4;margin:8mm 9mm 10mm}
 /* 종이를 아끼려고 촘촘하게: 8.6pt, 풀이는 두 단, 팁은 세 단 */
 :root{--ink:#191f28;--sub:#4e5968;--mute:#8b95a1;--line:#d1d6db;--blue:#3182f6;--blueS:#e8f3ff;--red:#f04452;--redS:#ffeeee;--fill:#f2f4f6;--fill2:#f9fafb}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -20,7 +20,7 @@ body{font:8.6pt/1.5 "Pretendard Variable",Pretendard,"Noto Sans KR",-apple-syste
 b{font-weight:700}
 @media screen{
   body{background:#e5e8eb}
-  .sheet{width:210mm;margin:12px auto;background:#fff;padding:9mm 10mm;box-shadow:0 1px 4px rgba(0,0,0,.12)}
+  .sheet{width:210mm;margin:12px auto;background:#fff;padding:8mm 9mm;box-shadow:0 1px 4px rgba(0,0,0,.12)}
   .bar{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line);padding:10px 16px;display:flex;gap:12px;align-items:center;justify-content:center;font-size:14px}
   .bar button{font:inherit;font-weight:600;background:var(--blue);color:#fff;border:0;border-radius:10px;padding:8px 16px;cursor:pointer}
   .bar a{color:var(--sub)}
@@ -54,8 +54,7 @@ h3.un small{color:var(--mute);font-weight:500;font-size:8.5pt;margin-left:6px}
 .ov .ck{width:4.6em;text-align:right;color:var(--mute);font-size:8pt;white-space:nowrap}
 
 /* 문제 한 개 */
-.pr{margin-top:7mm}
-.pr.part{margin-top:0}
+.pr{break-before:page}
 .pr-h{break-after:avoid;display:flex;align-items:baseline;gap:8px;border-bottom:2px solid var(--ink);padding-bottom:2px}
 .pr-h .no{font-size:12pt;font-weight:700;letter-spacing:-.02em;white-space:nowrap}
 .pr-h .ti{font-size:10.5pt;font-weight:700;flex:1}
@@ -64,6 +63,10 @@ h3.un small{color:var(--mute);font-weight:500;font-size:8.5pt;margin-left:6px}
 .prob .lb,.flow .lb,.rem .lb{font-size:7pt;font-weight:700;color:var(--mute);letter-spacing:.05em;margin-bottom:1px}
 .prob .q{font-size:8.6pt;line-height:1.55}
 .figs{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:flex-end;justify-content:center}
+.figs.side{float:right;margin:0 0 4px 12px;max-width:54%;justify-content:flex-end}
+.figs.side .fig{margin-top:0}
+.prob::after{content:"";display:block;clear:both}
+.box{display:flow-root}
 .fig{display:block;max-width:100%;margin:5px 0 0}
 .box{border:1px solid var(--ink);padding:5px 9px 4px;margin-top:8px;font-size:8.4pt;line-height:1.55;position:relative;background:#fff}
 .box::before{content:"보기";position:absolute;top:-.75em;left:10px;background:#fff;padding:0 4px;font-size:7pt;font-weight:700}
@@ -89,9 +92,10 @@ table.t th{background:var(--fill)}
 .st.fin .c{background:var(--blue)}
 .st .h{font-weight:700;font-size:9pt;line-height:1.4}
 .st .p{margin-top:1px;color:var(--ink)}
-.st .q{margin-top:3px;font-weight:700}
+.qo{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px;margin-top:3px;break-after:avoid}
+.st .q{font-weight:700}
 .st .q::before{content:"Q. ";color:var(--blue)}
-.st .o{display:flex;flex-wrap:wrap;gap:2px 4px;margin-top:2px}
+.st .o{display:flex;flex-wrap:wrap;gap:2px 4px}
 .st .o>span{border:1px solid var(--line);border-radius:5px;padding:0 6px;font-size:8.2pt;color:var(--sub);background:#fff}
 .st .a{margin-top:3px;background:var(--blueS);border-radius:5px;padding:3px 7px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
 .st .a .r{font-weight:700;color:var(--blue)}
@@ -182,13 +186,13 @@ list.forEach((it, k) => {
   const box = it.box ? `<div class="box">${md(it.box)}</div>` : '';
   const chs = `<div class="chs">${it.choices.map((c, j) => `<span>${NUM[j]} ${md(c)}</span>`).join('')}</div>`;
   const step = (x, j) => {
-    const opts = x.q ? `<p class="q">${md(x.q)}</p><div class="o">${x.o.map((o, m) => `<span>${x.num ? NUM[m] + ' ' : ''}${md(o)}</span>`).join('')}</div>` : '';
+    const opts = x.q ? `<div class="qo"><p class="q">${md(x.q)}</p><div class="o">${x.o.map((o, m) => `<span>${x.num ? NUM[m] + ' ' : ''}${md(o)}</span>`).join('')}</div></div>` : '';
     const ans = x.q ? `<div class="a"><p class="r">답: <b>${x.num ? NUM[x.a] + ' ' : ''}${md(x.o[x.a])}</b></p>${x.e ? `<div class="e">${md(x.e)}</div>` : ''}</div>` : x.e ? `<div class="e">${md(x.e)}</div>` : '';
     return `<div class="st${x.final ? ' fin' : ''}"><span class="c">${j + 1}</span><div class="body"><p class="h">${md(x.h)}</p>${x.p ? `<div class="p">${md(x.p)}</div>` : ''}${opts}${ans}</div></div>`;
   };
-  html += `<section class="pr${k ? '' : ' part'}" id="p${k}">
+  html += `<section class="pr" id="p${k}">
     <div class="pr-h"><span class="no">${esc(it.no)}</span><span class="ti">${esc(S.title)}</span><span class="u">${esc(uOf(it.unit).title)} · 정답 ${ansOf(it)} · 문제 ${k + 1}/${list.length}</span></div>
-    <div class="prob"><p class="lb">문제</p><div class="q">${md(it.q)}</div>${figs}${tbl}${box}${chs}</div>
+    <div class="prob"><p class="lb">문제</p>${figs}<div class="q">${md(it.q)}</div>${tbl}${box}${chs}</div>
     <div class="flow"><p class="lb">생각 흐름</p><ol>${S.steps.map((x, j) => `<li><span class="n">${j + 1}</span>${md(x.h)}</li>`).join('')}</ol></div>
     <div class="steps">${steps.map(step).join('')}</div>
     <div class="rem"><p class="lb">이 문제에서 기억할 것</p><ul>${S.sum.map(x => `<li>${md(x)}</li>`).join('')}</ul>${S.tip ? `<p class="tip"><b>비슷한 문제가 나오면</b> ${md(S.tip)}</p>` : ''}</div>
@@ -211,7 +215,18 @@ const loaded = Promise.all(imgs.map(im => im.complete ? size(im) : new Promise(r
 const fill = pages => doc.querySelectorAll('.ov .ck').forEach((td, k) => { td.textContent = (pages && pages[k] ? 'p.' + pages[k] + ' ' : '') + '□'; });
 fill(null);
 window.setPages = fill;
-window.printReady = loaded;
+/* 한 쪽에 한 문제: 문제마다 zoom을 골라 A4 한 쪽(위아래 여백 뺀 279mm)을 꼭 채운다 */
+const PAGE = (297 - 18 - 4) * 96 / 25.4;
+const fit = () => doc.querySelectorAll('.pr').forEach(sec => {
+  const h = z => { sec.style.zoom = z; return sec.getBoundingClientRect().height; };
+  let lo = .6, hi = 1.15;
+  if (h(hi) <= PAGE) return;
+  for (let i = 0; i < 12; i++) { const m = (lo + hi) / 2; h(m) <= PAGE ? lo = m : hi = m; }
+  h(lo); sec.dataset.zoom = lo.toFixed(3);
+});
+/* 그림이 문제 칸의 절반쯤이면 글 오른쪽에 붙인다 */
+const side = () => doc.querySelectorAll('.prob').forEach(pb => { const f = pb.querySelector('.figs'); if (!f) return; const w = [...f.children].reduce((n, im) => n + im.getBoundingClientRect().width + 16, 0); if (w <= pb.clientWidth * .54) f.classList.add('side'); });
+window.printReady = loaded.then(() => document.fonts.ready).then(() => { side(); fit(); });
 })();
 </script>
 </body>
