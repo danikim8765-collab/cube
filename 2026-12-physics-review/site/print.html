@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>역학과 에너지 복습 프린트</title>
+<link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>
+/* 종이로 푸는 문제지. 화면에서는 A4 미리보기, 인쇄하면 그대로 나온다.
+   공식 요약 → 개념 체크(OX·빈칸) → 문제 → 정답과 해설 순서. */
+@page{size:A4;margin:14mm 14mm 16mm}
+:root{--ink:#191f28;--sub:#4e5968;--mute:#8b95a1;--line:#d1d6db;--blue:#3182f6;--fill:#f2f4f6}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{font:10pt/1.6 "Pretendard Variable",Pretendard,"Noto Sans KR",-apple-system,"Apple SD Gothic Neo",sans-serif;color:var(--ink);word-break:keep-all;overflow-wrap:anywhere;background:#fff}
+b{font-weight:700}
+@media screen{
+  body{background:#e5e8eb}
+  .sheet{width:210mm;margin:12px auto;background:#fff;padding:14mm;box-shadow:0 1px 4px rgba(0,0,0,.12)}
+  .bar{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line);padding:10px 16px;display:flex;gap:12px;align-items:center;justify-content:center;font-size:14px}
+  .bar button{font:inherit;font-weight:600;background:var(--blue);color:#fff;border:0;border-radius:10px;padding:8px 16px;cursor:pointer}
+  .bar a{color:var(--sub)}
+}
+@media print{.bar{display:none}.sheet{padding:0}}
+.part{break-before:page}
+.part:first-child{break-before:auto}
+
+/* 머리 */
+.cover h1{font-size:22pt;line-height:1.25;letter-spacing:-.02em}
+.cover .k{color:var(--blue);font-weight:700;font-size:10.5pt}
+.cover .meta{color:var(--sub);margin-top:4px}
+.toc{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:14px 0 18px}
+.toc div{border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:9pt;color:var(--sub)}
+.toc b{display:block;color:var(--ink);font-size:10pt}
+h2.pt{font-size:15pt;letter-spacing:-.01em;padding-bottom:6px;border-bottom:2px solid var(--ink);margin-bottom:10px}
+h2.pt small{font-size:9.5pt;color:var(--mute);font-weight:500;margin-left:8px}
+h3.un{font-size:11.5pt;margin:14px 0 6px;color:var(--blue);break-after:avoid}
+h3.un small{color:var(--mute);font-weight:500;font-size:9pt;margin-left:6px}
+
+/* 공식 요약 */
+.cards{columns:3;column-gap:6mm}
+.cardu{break-inside:avoid;margin-bottom:8px}
+.cardu h4{font-size:9.5pt;color:var(--blue);margin-bottom:3px}
+.card{break-inside:avoid;border-left:2px solid var(--line);padding:1px 0 1px 7px;margin-bottom:5px;font-size:8.5pt;line-height:1.5}
+.card>b:first-child{display:block}
+
+/* OX */
+.ox{list-style:none}
+.ox li{display:grid;grid-template-columns:2.2em 1fr 4.6em;gap:4px;padding:4px 0;border-bottom:1px dotted var(--line);break-inside:avoid;font-size:9.5pt}
+.ox .n{color:var(--mute);font-weight:600}
+.ox .c{color:var(--mute);text-align:right;letter-spacing:.1em}
+
+/* 빈칸 */
+.bl{break-inside:avoid;margin-bottom:10px;font-size:9.5pt}
+.bl p,.bl li{line-height:2.1}
+.bl ul{padding-left:1.2em}
+.bl .h{font-weight:700;margin-top:2px}
+.gap{display:inline-block;border-bottom:1px solid var(--ink);margin:0 2px;vertical-align:baseline;text-align:center;color:var(--mute);font-size:7pt;line-height:1}
+
+/* 문제 */
+.pb{break-inside:avoid;padding:10px 0 0;border-top:1px solid var(--line)}
+.pb.orig{border-top:1.5px solid var(--ink)}
+.ph{display:flex;align-items:baseline;gap:8px;margin-bottom:3px}
+.ph .n{font-size:13pt;font-weight:700;min-width:1.6em}
+.ph .tag{font-size:8.5pt;color:var(--sub);font-weight:600}
+.pb.orig .ph .tag{color:var(--blue)}
+.q{font-size:10pt;line-height:1.65}
+.fig{display:block;max-width:100%;margin:8px 0 0}
+.figs{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:flex-end}
+.see{font-size:8.5pt;color:var(--mute);margin-top:4px}
+.box{border:1px solid var(--ink);padding:6px 10px;margin-top:8px;font-size:9.5pt;line-height:1.7;position:relative}
+.box::before{content:"보기";position:absolute;top:-.75em;left:10px;background:#fff;padding:0 4px;font-size:8pt;font-weight:700}
+table.t{border-collapse:collapse;margin-top:8px;font-size:9pt}
+table.t th,table.t td{border:1px solid var(--line);padding:3px 8px;text-align:left}
+table.t th{background:var(--fill)}
+.chs{display:flex;flex-wrap:wrap;gap:3px 18px;margin-top:8px;font-size:9.5pt}
+.chs span{white-space:nowrap}
+.chs.long span{white-space:normal;flex-basis:100%}
+.ans{margin-top:8px;font-size:9.5pt;color:var(--sub)}
+.ans i{display:inline-block;width:40mm;border-bottom:1px solid var(--ink);margin-left:4px}
+.work{height:var(--w,14mm)}
+
+/* 정답 */
+.grid{display:grid;grid-template-columns:repeat(6,1fr);border-top:1px solid var(--ink);border-left:1px solid var(--line);margin-bottom:12px}
+.grid div{border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:3px 6px;font-size:8.5pt;display:flex;gap:6px}
+.grid div b{color:var(--mute);min-width:1.7em}
+.exps{columns:2;column-gap:7mm;font-size:8.5pt;line-height:1.55}
+.xp{break-inside:avoid;margin-bottom:7px}
+.xp .h{font-weight:700}
+.xp .h em{font-style:normal;color:var(--blue);margin-left:4px}
+.xp .tip{color:var(--sub)}
+.small{font-size:8.5pt;line-height:1.6}
+.small p{break-inside:avoid}
+</style>
+</head>
+<body>
+<div class="bar"><button onclick="print()">인쇄하기</button><span>A4 · 배경 그래픽 켜기를 권장해요</span><a href="./">← 앱으로</a></div>
+<div class="sheet" id="doc"></div>
+<script src="data.js"></script>
+<script src="data/t1.js"></script>
+<script src="data/t2.js"></script>
+<script src="data/t3.js"></script>
+<script src="data/w1.js"></script>
+<script src="data/w2.js"></script>
+<script src="data/w3.js"></script>
+<script src="data/w4.js"></script>
+<script src="data/w5.js"></script>
+<script>
+(() => {
+const D = window.DATA;
+const NUM = '①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮'.split('');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const md = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/__(.+?)__/g, '<u>$1</u>').replace(/\n/g, '<br>');
+const by = (arr, u) => arr.filter(x => x.unit === u);
+const imgsOf = it => Array.isArray(it.img) ? it.img : it.img ? [it.img] : [];
+const unitHead = u => `<h3 class="un">${esc(u.title)}<small>${esc(u.src)}</small></h3>`;
+let html = '';
+
+/* 1. 표지와 공식 요약 */
+const d = D.exam.date.split('-').map(Number);
+html += `<section class="part cover">
+  <p class="k">${esc(D.exam.title)} · ${d[1]}월 ${d[2]}일</p>
+  <h1>역학과 에너지 복습 프린트</h1>
+  <p class="meta">2단원 열역학 · 3단원 탄성파와 소리 · 선생님 강조 30문제와 변형 문제 60개</p>
+  <div class="toc"><div><b>① 공식 요약</b>시험 직전에 한 번 더</div><div><b>② 개념 체크</b>OX와 공식 빈칸</div><div><b>③ 문제</b>강조 문제 바로 뒤에 변형 문제</div><div><b>④ 정답과 해설</b>맨 뒤에 모아 두었어요</div></div>
+  <h2 class="pt">① 공식 요약</h2>
+  <div class="cards">${D.units.map(u => { const cs = by(D.cards, u.id); return cs.length ? `<div class="cardu"><h4>${esc(u.title)}</h4>${cs.map(c => `<div class="card"><b>${md(c.term)}</b>${md(c.def.replace(/\n{2,}/g, '\n'))}</div>`).join('')}</div>` : ''; }).join('')}</div>
+</section>`;
+
+/* 2. 개념 체크 */
+let on = 0;
+const oxNo = new Map();
+html += `<section class="part"><h2 class="pt">② 개념 체크<small>맞으면 O, 틀리면 X. 답은 맨 뒤에 있어요</small></h2>
+  ${D.units.map(u => { const xs = by(D.ox, u.id); return xs.length ? `${unitHead(u)}<ul class="ox">${xs.map(x => { oxNo.set(x.id, ++on); return `<li><span class="n">${on}</span><span>${md(x.q)}</span><span class="c">( O · X )</span></li>`; }).join('')}</ul>` : ''; }).join('')}
+</section>`;
+const gapW = a => Math.max(14, Math.min(60, a.length * 3.4 + 6));
+let bn = 0;
+const blankAns = [];
+html += `<section class="part"><h2 class="pt">② 개념 체크 · 공식 빈칸<small>빈칸 번호별 답은 맨 뒤에 있어요</small></h2>
+  ${D.blanks.map(sh => {
+    const u = D.units.find(x => x.id === sh.unit);
+    const ans = [];
+    let list = false, out = `<div class="bl">${unitHead(u)}`;
+    sh.lines.forEach(line => {
+      let type = 'p', s = line;
+      if (s.startsWith('# ')) { type = 'h'; s = s.slice(2); } else if (s.startsWith('- ')) { type = 'li'; s = s.slice(2); }
+      const body = s.split(/\{\{(.+?)\}\}/g).map((t, i) => { if (!(i % 2)) return md(t); const a = t.split('|')[0]; ans.push(a); return `<span class="gap" style="width:${gapW(a)}mm">${++bn}</span>`; }).join('');
+      if (type === 'li' && !list) { out += '<ul>'; list = true; }
+      if (type !== 'li' && list) { out += '</ul>'; list = false; }
+      out += type === 'h' ? `<p class="h">${body}</p>` : type === 'li' ? `<li>${body}</li>` : `<p>${body}</p>`;
+    });
+    if (list) out += '</ul>';
+    blankAns.push({ u, start: bn - ans.length + 1, ans });
+    return out + '</div>';
+  }).join('')}
+</section>`;
+
+/* 3. 문제 */
+let pn = 0;
+const pNo = new Map();
+html += `<section class="part"><h2 class="pt">③ 문제<small>굵은 선 = 선생님 강조 문제, 가는 선 = 같은 원리로 바꾼 변형 문제</small></h2>
+  ${D.units.map(u => {
+    let base = null;
+    return unitHead(u) + by(D.quiz, u.id).map(it => {
+      pNo.set(it.id, ++pn);
+      if (it.orig) base = it;
+      const im = imgsOf(it);
+      const reuse = !it.orig && base && im.length && im.every(f => imgsOf(base).includes(f));
+      const figs = reuse ? `<p class="see">그림은 ${pNo.get(base.id)}번 문제를 보세요.</p>`
+        : im.length ? `<div class="figs">${im.map(f => `<img class="fig" src="img/${esc(f)}.png" alt="">`).join('')}</div>` : '';
+      const tbl = it.tbl ? `<table class="t"><tr>${it.tbl[0].map(c => `<th>${md(c)}</th>`).join('')}</tr>${it.tbl.slice(1).map(r => `<tr>${r.map(c => `<td>${md(c)}</td>`).join('')}</tr>`).join('')}</table>` : '';
+      const box = it.box ? `<div class="box">${md(it.box)}</div>` : '';
+      const long = it.type === 'mc' && it.choices.some(c => c.length > 18);
+      const ch = it.type === 'mc' ? `<div class="chs${long ? ' long' : ''}">${it.choices.map((c, k) => `<span>${NUM[k]} ${md(c)}</span>`).join('')}</div>`
+        : `<p class="ans">답<i></i></p>`;
+      const tag = it.orig ? `${it.no} · 강조` : `${it.no || '변형'}${base ? ` · ${pNo.get(base.id)}번 문제를 바꾼 것` : ''}`;
+      return `<div class="pb${it.orig ? ' orig' : ''}"><div class="ph"><span class="n">${pn}</span><span class="tag">${esc(tag)}</span></div>
+        <div class="q">${md(it.q)}</div>${figs}${tbl}${box}${ch}<div class="work" style="--w:${it.orig ? 26 : 16}mm"></div></div>`;
+    }).join('');
+  }).join('')}
+</section>`;
+
+/* 4. 정답과 해설 */
+const ansText = it => it.type === 'mc' ? `${NUM[it.a - 1]}${it.choices[it.a - 1].length <= 8 ? ' ' + it.choices[it.a - 1] : ''}` : it.a[0];
+html += `<section class="part"><h2 class="pt">④ 정답과 해설</h2>
+  <h3 class="un" style="margin-top:4px">문제 빠른 정답</h3>
+  <div class="grid">${D.quiz.map(it => `<div><b>${pNo.get(it.id)}</b><span>${md(ansText(it))}</span></div>`).join('')}</div>
+  <h3 class="un">문제 해설</h3>
+  <div class="exps">${D.quiz.map(it => `<div class="xp"><p class="h">${pNo.get(it.id)}. ${esc(it.orig ? it.no : it.no || '')}<em>${md(ansText(it))}</em></p>${it.exp ? `<p>${md(it.exp)}</p>` : ''}${it.ex ? `<p class="tip">${md(it.ex)}</p>` : ''}</div>`).join('')}</div>
+  <h3 class="un">OX 정답</h3>
+  <div class="exps small">${D.ox.map(x => `<p><b>${oxNo.get(x.id)}. ${x.a ? 'O' : 'X'}</b> ${md(x.exp || '')}</p>`).join('')}</div>
+  <h3 class="un">공식 빈칸 정답</h3>
+  <div class="exps small">${blankAns.map(b => `<p><b>${esc(b.u.title)}</b> ${b.ans.map((a, i) => `${b.start + i}. ${md(a)}`).join(' · ')}</p>`).join('')}</div>
+</section>`;
+
+const doc = document.getElementById('doc');
+doc.innerHTML = html;
+/* 그림은 원래 문제지와 같은 크기로 (220dpi로 잘라 낸 이미지) */
+const size = im => { im.style.width = (im.naturalWidth * 72 / 220) + 'pt'; };
+const imgs = [...doc.querySelectorAll('img.fig')];
+window.printReady = Promise.all(imgs.map(im => im.complete ? size(im) : new Promise(r => { im.onload = () => { size(im); r(); }; im.onerror = r; })));
+})();
+</script>
+</body>
+</html>
