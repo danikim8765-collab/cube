@@ -23,6 +23,7 @@ const I = {
   redo: sv('<path d="M4 12a8 8 0 1 0 2.4-5.7L4 8.6"/><path d="M4 4v4.6h4.6"/>'),
   timer: sv('<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9.5 2.5h5"/>'),
   stairs: sv('<path d="M4 20h5v-5h5v-5h5V5"/>'),
+  bolt: sv('<path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/>'),
 };
 
 /* ---------- 기록 (브라우저에 저장, Claude에서 열면 계정으로 동기화) ---------- */
@@ -243,8 +244,11 @@ function lineText(ln, hideId) { return ln.parts.map(p => typeof p === 'string' ?
 /* ---------- 화면 틀 ---------- */
 let H = {};
 let timerId = 0;
+const SPLIT = matchMedia('(min-width:1000px) and (min-aspect-ratio:1/1)');
+const wide = () => SPLIT.matches;
+SPLIT.addEventListener('change', () => { if (H.redraw) H.redraw(); });
 function render(html, cta = '', grey = false) {
-  app.className = grey ? 'grey' : '';
+  app.className = (grey ? 'grey' : '') + (html.includes('class="split"') ? ' two' : '');
   app.innerHTML = html;
   ctaEl.innerHTML = cta ? `<div>${cta}</div>` : '';
 }
@@ -283,19 +287,21 @@ function home() {
   const row = (r, icon, t, s, badge = '', red = false) => `<button class="row" data-a="go" data-v="${r}" style="--c:var(${red ? '--red' : '--blue'});--s:var(${red ? '--redS' : '--blueS'})"><span class="ico">${I[icon]}</span><span class="t"><b>${t}</b><span>${s}</span></span>${badge}${I.chev}</button>`;
   render(`
     <div class="home-top"><p class="k">${when}</p><h1>${title}</h1></div>
-        <section class="card">
+    <div class="hgrid">
+    <section class="card hg-stat">
       <p class="k" style="font-size:15px;color:var(--sub);font-weight:500">지금까지 푼 문제</p>
       <p class="stat-n">${ok + bad}<small>/ ${total}개</small></p>
       <div class="bar"><i style="width:${pc(ok)}%;background:var(--blue)"></i><i style="width:${pc(bad)}%;background:var(--red)"></i></div>
       <div class="legend"><span style="--c:var(--blue)">맞힘 ${ok}</span><span style="--c:var(--red)">틀림 ${bad}</span><span style="--c:var(--line)">안 푼 것 ${left}</span></div>
       <button class="sync" data-a="move"><span class="${(gist.state === 'auth' || gist.state === 'err' || sync.state === 'err') ? 'bad' : ''}">${syncText()}</span><b>${inClaude() ? '기록 옮기기' : gist.cfg ? '동기화 설정' : '자동 동기화 켜기'}</b></button>
     </section>
-    <section class="card" style="padding:16px 12px 8px">
+    <section class="card hg-study" style="padding:16px 12px 8px">
       <p class="ct" style="padding-left:8px">공부하기</p>
       ${row('notes', 'book', '개념 정리', `${D.units.length}개 단원`)}
       ${row('check', 'check', '개념 확인', `OX ${D.ox.length}개 · 공식 카드 ${D.cards.length}개`)}
       ${row('blanks', 'blank', '공식 빈칸', `${D.blanks.length}장 · 빈칸 ${byKind('blank').length}개`)}
       ${row('steps', 'stairs', '강조 문제 풀이', `한 단계씩 묻고 답하며 풀기 · ${D.quiz.filter(q => q.orig && STEPS[q.id]).length}문제`)}
+      ${row('tips', 'bolt', '실전 팁', `이 말이 보이면 → 바로 이것 · ${tipCount()}개`)}
       ${row('quiz', 'list', '문제 풀기', `강조 문제 ${D.quiz.filter(q => q.orig).length}개 · 변형 문제 ${D.quiz.filter(q => !q.orig).length}개`)}
     </section>
     <section class="card" style="padding:16px 12px 8px">
@@ -306,8 +312,9 @@ function home() {
     <section class="card" style="padding:16px 12px 8px;margin-bottom:12px">
       <p class="ct" style="padding-left:8px">종이로 공부하기</p>
       ${link('learn.html', 'book', '개념 학습지', '개념이 안 잡혔다면 여기부터 · A4 18쪽')}
-      ${link('print.html', 'list', '문제 프린트', '강조 30문제와 변형 60문제 · A4 41쪽')}
-    </section>`, '', true);
+      ${link('print.html', 'list', '문제 프린트', '강조 30문제와 변형 60문제 · A4 43쪽')}
+    </section>
+    </div>`, '', true);
   H.go = v => { location.hash = v; };
   H.move = async () => {
     const code = await exportCode();
@@ -419,8 +426,8 @@ function noteUnit(id) {
     x.ex ? `<div class="ex">${md(x.ex)}</div>` : x.warn ? `<div class="warn"><p class="k">헷갈리기 쉬워요</p>${md(x.warn)}</div>` :
     x.table ? tblHtml(x.table) : x.psg ? psgHtml(x.psg) : '').join('');
   const ox = items.filter(i => i.unit === id && (i.kind === 'ox' || i.kind === 'card'));
-  render(`${hd(uTitle(id))}<article class="note pad">${b}</article>`, ox.length ? `<button class="btn" data-a="go">이 단원 개념 확인하기</button>` : '');
-  H = { back: notes, go: () => session(shuffle(ox), { title: uTitle(id), back: () => noteUnit(id) }) };
+  render(`${hd(uTitle(id))}<article class="note pad">${b}</article>`, `${TIPS[id] ? '<button class="btn sec" data-a="tips">실전 팁</button>' : ''}${ox.length ? '<button class="btn" data-a="go">개념 확인하기</button>' : ''}`);
+  H = { back: notes, go: () => session(shuffle(ox), { title: uTitle(id), back: () => noteUnit(id) }), tips: () => tips(id, { back: () => noteUnit(id) }) };
   top();
 }
 
@@ -471,15 +478,15 @@ function session(list, { back, onEnd } = {}) {
       cta = st.done ? nextBtn() : '';
     } else if (it.kind === 'mc') {
       const c = k => !st.done ? '' : k === it.a ? (st.pick === k ? 'on' : 'ans') : st.pick === k ? 'bad' : '';
-      body = `${tag}<h2 class="q">${md(it.q)}</h2>${extra(it)}
+      body = `${tag}<h2 class="q">${md(it.q)}</h2>${extra(it)}<!--R-->
         <div class="chs">${it.choices.map((ch, k) => `<button class="ch ${c(k + 1)}" data-a="mc" data-v="${k + 1}" ${st.done ? 'disabled' : ''}><span class="n">${NUM[k]}</span><span>${md(ch)}</span></button>`).join('')}</div>${st.done ? fb(it) : ''}`;
       cta = st.done ? nextBtn() : '';
     } else if (it.kind === 'short') {
-      body = `${tag}<h2 class="q">${md(it.q)}</h2>${extra(it)}
+      body = `${tag}<h2 class="q">${md(it.q)}</h2>${extra(it)}<!--R-->
         <input class="inp" id="sa" autocomplete="off" placeholder="답을 입력하세요" value="${esc(st.typed || '')}" ${st.done ? 'disabled' : ''} aria-label="답">${st.done ? fb(it) : ''}`;
       cta = st.done ? nextBtn() : '<button class="btn" data-a="sa">확인</button>';
     } else if (it.kind === 'essay') {
-      body = `${tag}<h2 class="q">${md(it.q)}</h2>${extra(it)}
+      body = `${tag}<h2 class="q">${md(it.q)}</h2>${extra(it)}<!--R-->
         <textarea class="ta" id="es" placeholder="답을 써 보세요. 안 써도 모범 답안은 볼 수 있어요." ${st.show ? 'disabled' : ''} aria-label="서술형 답">${esc(st.typed || '')}</textarea>
         ${st.show ? `<div class="fb"><div class="model"><p class="k">모범 답안</p>${md(it.a)}</div>${it.rubric ? `<p class="exp" style="margin-top:16px"><b>채점 기준</b>: 내 답에 다 들어 있나요?</p><ul class="rub">${it.rubric.map(r => `<li><span>${md(r)}</span></li>`).join('')}</ul>` : ''}</div>` : ''}`;
       cta = st.show ? '<button class="btn sec" data-a="self" data-v="0">빠진 게 있어요</button><button class="btn" data-a="self" data-v="1">다 맞았어요</button>' : '<button class="btn" data-a="show">모범 답안 보기</button>';
@@ -490,12 +497,14 @@ function session(list, { back, onEnd } = {}) {
         : `${tag}<p class="exp" style="margin-top:4px">${esc(it.sheet.title)}</p><div class="sheet" style="padding:16px 0 0"><p>${it.sheet.parsed[it.line].parts.map(p => typeof p === 'string' ? esc(p) : p.id === it.id ? `<span class="bl ${st.show ? 'cur' : ''}">${esc(p.ans)}</span>` : `<b>${esc(p.ans)}</b>`).join('')}</p></div>`;
       cta = st.show ? '<button class="btn sec" data-a="self" data-v="0">몰랐어요</button><button class="btn" data-a="self" data-v="1">알았어요</button>' : `<button class="btn" data-a="show">${card ? '뜻 보기' : '정답 보기'}</button>`;
     }
-    render(`${hdProg(i, list.length)}<div class="pad">${body}</div>`, cta);
+    const cut = body.indexOf('<!--R-->');
+    render(`${hdProg(i, list.length)}${cut < 0 ? `<div class="pad">${body}</div>` : `<div class="split"><div class="split-l pad">${body.slice(0, cut)}</div><div class="split-r pad">${body.slice(cut + 8)}</div></div>`}`, cta);
     const inp = document.getElementById('sa');
     if (inp && !st.done) inp.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) H.sa(); });
   }
   H = {
     back: back || goHome,
+    redraw: () => draw(),
     next,
     ox: v => { st.pick = v === '1'; finish(st.pick === list[i].a); draw(); },
     mc: v => { st.pick = +v; finish(st.pick === list[i].a); draw(); },
@@ -665,17 +674,18 @@ function walk(id, back) {
   const ids = D.quiz.filter(q => q.orig && STEPS[q.id]).map(q => q.id), nid = ids[ids.indexOf(id) + 1];
   function draw() {
     const prob = `<div class="pad"><p class="tag">${esc(uTitle(it.unit))} · ${esc(it.no)}</p><h2 class="st-title">${esc(S.title)}</h2></div>
-      <div class="pq">${imgs(it)}<details class="psg" data-psg="${esc(key)}" ${psgOpen.has(key) ? 'open' : ''}><summary><span class="psg-k">문제</span><span class="psg-t"><b>문제 글과 보기</b><small>${psgOpen.has(key) ? '눌러서 접기' : '눌러서 다시 보기'}</small></span>${I.chev}</summary><div class="psg-b"><p>${md(it.q)}</p>${it.tbl ? tblHtml(it.tbl) : ''}${boxHtml(it)}<p class="pq-ch">${it.choices.map((c, j) => `${NUM[j]} ${md(c)}`).join('　')}</p></div></details></div>`;
-    const last = end ? `<section class="st cur" id="stend"><p class="st-n">정리</p><p class="res" style="margin-top:6px">${I.ok}풀이 끝!</p><p class="exp">질문 ${asks}개 중 <b>${good()}개</b>를 바로 맞혔어요.${good() < asks ? ' 틀린 단계는 위에서 눌러 다시 볼 수 있어요.' : ''}</p><p class="st-q">이 문제에서 기억할 것</p><ul class="rub">${S.sum.map(x => `<li><span>${md(x)}</span></li>`).join('')}</ul>${S.tip ? `<div class="ex"><b>비슷한 문제가 나오면</b><br>${md(S.tip)}</div>` : ''}</section>` : '';
+      <div class="pq">${imgs(it)}<details class="psg" data-psg="${esc(key)}" ${wide() || psgOpen.has(key) ? 'open' : ''}><summary><span class="psg-k">문제</span><span class="psg-t"><b>문제 글과 보기</b><small>${psgOpen.has(key) ? '눌러서 접기' : '눌러서 다시 보기'}</small></span>${I.chev}</summary><div class="psg-b"><p>${md(it.q)}</p>${it.tbl ? tblHtml(it.tbl) : ''}${boxHtml(it)}<p class="pq-ch">${it.choices.map((c, j) => `${NUM[j]} ${md(c)}`).join('　')}</p></div></details></div>`;
+    const last = end ? `<section class="st cur" id="stend"><p class="st-n">정리</p><p class="res" style="margin-top:6px">${I.ok}풀이 끝!</p><p class="exp">질문 ${asks}개 중 <b>${good()}개</b>를 바로 맞혔어요.${good() < asks ? ' 틀린 단계는 위에서 눌러 다시 볼 수 있어요.' : ''}</p><p class="st-q">이 문제에서 기억할 것</p><ul class="rub">${S.sum.map(x => `<li><span>${md(x)}</span></li>`).join('')}</ul>${S.tip ? `<div class="ex"><b>비슷한 문제가 나오면</b><br>${md(S.tip)}</div>` : ''}${TIPS[it.unit] ? `<button class="btn sec tipb" data-a="tips">${I.bolt}이 단원 실전 팁 보기</button>` : ''}</section>` : '';
     const x = steps[i];
     const cta = end ? `<button class="btn sec" data-a="again">다시 풀기</button><button class="btn" data-a="${nid ? 'nextq' : 'back'}">${nid ? '다음 문제' : '목록으로'}</button>`
       : x.q && pick[i] == null ? '<button class="btn sec" data-a="skip">잘 모르겠어요</button>'
       : `<button class="btn" data-a="next">${i + 1 < n ? '다음' : '정리 보기'}</button>`;
-    render(`${hdProg(end ? n : i, n)}${prob}<div class="sts">${steps.slice(0, i + 1).map(card).join('')}${last}</div>`, cta);
+    render(`${hdProg(end ? n : i, n)}<div class="split"><div class="split-l">${prob}</div><div class="split-r"><div class="sts">${steps.slice(0, i + 1).map(card).join('')}${last}</div></div></div>`, cta);
   }
   const focus = sel => requestAnimationFrame(() => { const el = document.querySelector(sel); if (el) el.scrollIntoView({ behavior: 'smooth', block: sel === '.why' ? 'center' : 'start' }); });
   H = {
     back,
+    redraw: () => draw(),
     pick: v => { if (pick[i] != null || end) return; pick[i] = +v; draw(); focus('.st.cur .why'); },
     skip: () => { pick[i] = -1; draw(); focus('.st.cur .why'); },
     next: () => {
@@ -686,13 +696,45 @@ function walk(id, back) {
       draw(); focus('#stend');
     },
     again: () => walk(id, back),
+    tips: () => { const keep = H; tips(it.unit, { back: () => { H = keep; draw(); focus('#stend'); } }); },
     nextq: () => walk(nid, back),
   };
   draw(); top();
 }
 
+/* ---------- 실전 팁 ---------- */
+const TIPS = window.TIPS || {};
+const tipCount = () => Object.values(TIPS).reduce((n, l) => n + l.length, 0);
+const tipNo = (u, n) => `${u[0] === 't' ? '2단원' : '3단원'} ${n}`;
+function tips(start = 'all', { back } = {}) {
+  let unit = start, hide = false;
+  const open = new Set();
+  const us = D.units.filter(u => TIPS[u.id]);
+  const card = (u, x, k) => {
+    const key = u + ':' + k, shut = hide && !open.has(key);
+    return `<button class="tip ${x.x ? 'no' : ''} ${shut ? 'shut' : ''}" data-a="tip" data-v="${key}" ${hide ? '' : 'tabindex="-1"'}>
+      <span class="tip-s"><em>${x.x ? '이런 보기는' : '이게 보이면'}</em>${md(x.s)}</span>
+      <span class="tip-t">${shut ? '<i>눌러서 확인</i>' : `${x.x ? I.no : I.bolt}<span>${md(x.t)}</span>`}</span>
+      ${!shut && x.w ? `<span class="tip-w">${md(x.w)}</span>` : ''}${!shut && x.n ? `<span class="tip-n">${esc(tipNo(u, x.n))}</span>` : ''}</button>`;
+  };
+  function draw() {
+    const show = us.filter(u => unit === 'all' || u.id === unit);
+    render(`${hd('실전 팁')}<div class="pad"><p class="exp" style="margin-top:4px">문제에서 이 말이나 그림이 보이면, 바로 떠올릴 결론이에요. <b style="color:var(--red)">빨간 카드</b>는 보이면 틀린 보기예요.</p></div>
+      <div class="chips tipchips" style="padding-top:16px">${[['all', '전체'], ...us.map(u => [u.id, u.title])].map(([v, t]) => `<button class="chip ${v === unit ? 'on' : ''}" data-a="u" data-v="${v}">${esc(t)}</button>`).join('')}</div>
+      ${segHtml([['show', '결론 보기'], ['hide', '결론 가리고 맞히기']], hide ? 'hide' : 'show')}
+      ${show.map(u => `<p class="lbl">${esc(u.title)}</p><div class="tips">${TIPS[u.id].map((x, k) => card(u.id, x, k)).join('')}</div>`).join('')}<div style="height:24px"></div>`, '', true);
+  }
+  H = {
+    back: back || goHome,
+    u: v => { unit = v; open.clear(); draw(); top(); },
+    seg: v => { hide = v === 'hide'; open.clear(); draw(); },
+    tip: v => { if (!hide) return; open.has(v) ? open.delete(v) : open.add(v); draw(); },
+  };
+  draw();
+}
+
 /* ---------- 길 찾기 ---------- */
-const R = { notes, check, blanks, quiz, wrong, mock, steps: stepsList };
+const R = { notes, check, blanks, quiz, wrong, mock, steps: stepsList, tips: () => tips() };
 function route() { clearInterval(timerId); document.querySelector('.dlg')?.remove(); (R[location.hash.slice(1)] || home)(); top(); }
 addEventListener('hashchange', route);
 const boot = d => { if (d && d.r && !Object.keys(store.r).length) { store = d; save(); } route(); };

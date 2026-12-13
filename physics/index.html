@@ -269,6 +269,75 @@ input.sync-code{height:46px}
 .st .rub li{color:var(--ink)}
 .st .rub li::before{width:7px;height:7px;border:0;border-radius:50%;background:var(--blue);margin-top:9px}
 
+/* 실전 팁 */
+.tips{display:grid;gap:10px;padding:10px 12px 0}
+.tip{display:flex;flex-direction:column;align-items:stretch;gap:8px;text-align:left;background:var(--bg);border-radius:20px;padding:16px 18px 18px;cursor:default}
+.tip.shut{cursor:pointer}
+.tip-s{font-size:15.5px;line-height:1.6;color:var(--ink)}
+.tip-s em{display:block;font-style:normal;font-size:12.5px;font-weight:700;color:var(--mute);margin-bottom:2px;letter-spacing:.2px}
+.tip-t{display:flex;gap:8px;align-items:flex-start;font-size:18px;font-weight:700;line-height:1.5;color:var(--blue);letter-spacing:-.2px}
+.tip-t>svg{width:20px;height:20px;flex:none;margin-top:4px}
+.tip.no .tip-t{color:var(--red)}
+.tip.no{box-shadow:inset 4px 0 0 var(--red)}
+.tip:not(.no){box-shadow:inset 4px 0 0 var(--blue)}
+.tip.shut{box-shadow:inset 4px 0 0 var(--line)}
+.tip-t i{display:block;width:100%;font-style:normal;font-size:15px;font-weight:600;color:var(--mute);background:var(--fill);border-radius:12px;padding:10px 12px;text-align:center}
+.tip-w{font-size:14.5px;line-height:1.65;color:var(--sub)}
+.tip-n{align-self:flex-start;font-size:12.5px;font-weight:600;color:var(--sub);background:var(--fill);border-radius:8px;padding:2px 8px}
+#app.grey .chip:not(.on){background:var(--bg)}
+#app.grey .seg{background:var(--line)}
+.tipchips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.tipchips::-webkit-scrollbar{display:none}
+.tipchips .chip{flex:none;white-space:nowrap}
+.tipb{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:14px}
+.tipb svg{width:20px;height:20px}
+
+/* 패드: 세로는 넓은 한 칸, 가로는 문제 | 풀이 두 칸 */
+.hgrid>.card:last-child{margin-bottom:12px}
+@media (min-width:760px){
+  body{font-size:17px}
+  #app{max-width:760px}
+  .cta>div{max-width:760px;justify-content:center;padding-left:32px;padding-right:32px}
+  .cta .btn{flex:0 1 340px}
+  .pad{padding:0 32px}
+  .home-top{padding:40px 32px 12px}
+  .home-top h1{font-size:34px}
+  .hgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:14px 14px 14px;align-items:start}
+  .hgrid>.card{margin:0!important}
+  .hg-stat{grid-column:1/-1}
+  .hg-study{grid-row:span 2}
+  .q{font-size:24px}
+  .st-title{font-size:24px}
+  .chips,.big,.subt,.lbl{padding-left:32px;padding-right:32px}
+  .seg{margin-left:32px;margin-right:32px}
+  .tipchips{flex-wrap:wrap}
+  .tips{grid-template-columns:1fr 1fr;padding:10px 20px 0;gap:12px}
+  .pq{padding:4px 20px 0}
+  .st{margin:12px 20px 0}
+  .ox button{height:120px;font-size:42px}
+  .flash{margin:28px 32px 0;width:calc(100% - 64px);min-height:360px}
+  .dlg{align-items:center;padding:24px}
+  .dlg>div{max-width:560px;border-radius:24px}
+  .mq{padding:32px 32px 12px}
+  .sheet{padding:8px 32px 0}
+  .tools{padding:4px 32px 0}
+}
+@media (min-width:1000px) and (min-aspect-ratio:1/1){
+  #app.two{max-width:1240px}
+  #app.two~.cta>div{max-width:1240px;justify-content:flex-end}
+  #app.two~.cta>div::before{content:"";flex:0 0 50%}
+  #app.two~.cta .btn{flex:1 1 0;max-width:300px}
+  .split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
+  .split-l{position:sticky;top:56px;max-height:calc(100vh - 56px - 92px);max-height:calc(100dvh - 56px - 92px);overflow-y:auto;overscroll-behavior:contain;padding-bottom:20px;scrollbar-width:thin}
+  #app.two{padding-bottom:0}
+  .split-r{border-left:1px solid var(--line);min-height:calc(100vh - 56px);padding-bottom:120px}
+  .split-r.pad{padding-top:6px}
+  .split-r>.chs:first-child,.split-r>.inp:first-child,.split-r>.ta:first-child{margin-top:20px}
+  .split-l .pq>.psg>summary{display:none}
+  .split-l .pq>.psg>.psg-b{padding-top:16px}
+  .split-r .sts{padding-top:0}
+}
+
 /* 수식 (KaTeX) */
 .katex{font-size:1.08em;line-height:1.2;white-space:nowrap}
 .katex-display{margin:10px 0!important;overflow-x:auto;overflow-y:hidden;padding:4px 0}
@@ -292,6 +361,7 @@ input.sync-code{height:46px}
 <script src="data/w5.js"></script>
 <script src="data/steps-t.js"></script>
 <script src="data/steps-w.js"></script>
+<script src="data/tips.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
