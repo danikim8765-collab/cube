@@ -3,7 +3,7 @@ const D = Object.assign({ units: [], notes: [], ox: [], cards: [], blanks: [], q
 const app = document.getElementById('app');
 const ctaEl = document.getElementById('cta');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const md = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/__(.+?)__/g, '<u>$1</u>').replace(/\n/g, '<br>');
+const md = s => esc(s).replace(/_{4,}([^_]*?)_{4,}/g, '<span class="bk">$1</span>').replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/__(.+?)__/g, '<u>$1</u>').replace(/\n/g, '<br>');
 const NUM = ['①', '②', '③', '④', '⑤', '⑥'];
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const norm = s => String(s).replace(/[\s.,'"‘’“”·~\-()]/g, '');
