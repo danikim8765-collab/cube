@@ -27,3 +27,8 @@ window.U = (unit, o) => {
 };
 /* <보기> ㄱ, ㄴ, ㄷ 고르기 선택지 */
 window.G7 = ['ㄱ', 'ㄴ', 'ㄷ', 'ㄱ, ㄴ', 'ㄱ, ㄷ', 'ㄴ, ㄷ', 'ㄱ, ㄴ, ㄷ'];
+/* 강조 문제 단계별 풀이 (data/steps-*.js) */
+window.STEPS = {};
+window.ST = (id, o) => { window.STEPS[id] = o; };
+var OX = ['O (맞다)', 'X (틀리다)'];
+var UPDOWN = ['올라간다', '내려간다', '그대로다'];

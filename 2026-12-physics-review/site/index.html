@@ -12,6 +12,39 @@
 <meta name="claude:search" content="고등학교 역학과 에너지 시험(열역학 제1·2법칙과 열기관, 단진동·파동·도플러 효과·소리의 간섭·정상파)을 복습하는 학습 앱. 단원별 개념 정리, OX와 공식 카드, 공식 빈칸, 선생님이 강조한 30문제와 변형 문제 풀이, 오답 노트, 모의고사. 흰 바탕에 파란색 하나를 쓰는 깔끔한 모바일 화면.">
 
 <style>
+
+/* 강조 문제 풀이 */
+.st-title{font-size:22px;line-height:1.4;font-weight:700;margin-top:4px;letter-spacing:-.3px}
+.pq{padding:4px 16px 0}
+.pq .fig{margin-top:12px}
+.pq .psg{margin-top:12px}
+.pq-ch{color:var(--sub);font-size:14.5px;margin-top:12px!important;word-break:keep-all}
+.sts{padding:8px 0 28px}
+.st{display:block;margin:12px 16px 0;padding:16px 18px;border-radius:18px;background:var(--fill2);box-shadow:inset 0 0 0 1px var(--line);scroll-margin-top:72px}
+.st.cur{background:var(--bg);box-shadow:inset 0 0 0 2px var(--blue);padding:18px 18px 20px;animation:up .28s ease-out}
+.st summary{list-style:none;display:flex;align-items:center;gap:8px;cursor:pointer;min-height:28px}
+.st summary::-webkit-details-marker{display:none}
+.st summary .chev{width:16px;height:16px;color:var(--mute);margin-left:4px;transform:rotate(90deg);transition:transform .15s;flex:none}
+.st[open] summary .chev{transform:rotate(-90deg)}
+.st[open]{padding-bottom:18px}
+.st-n{font-size:14px;font-weight:700;color:var(--blue);flex:1}
+.st:not(.cur) .st-n{color:var(--sub)}
+.st-m{font-size:12.5px;font-weight:700;color:var(--blue);background:var(--blueS);border-radius:8px;padding:2px 8px;flex:none}
+.st-m.bad{color:var(--red);background:var(--redS)}
+.st-p{font-size:16px;line-height:1.75;margin-top:10px}
+.st-q{font-size:18px;line-height:1.5;font-weight:700;margin-top:14px;letter-spacing:-.2px}
+.st .chs{margin-top:12px}
+.why{margin-top:14px;border-radius:14px;padding:14px 16px;background:var(--blueS)}
+.why.bad{background:var(--redS)}
+.why .res{font-size:17px}
+.why .exp{color:var(--ink);margin-top:8px}
+.done-k{font-size:13px;font-weight:600;color:var(--blue);flex:none}
+.done-k.part{color:var(--mute)}
+.soon{font-size:14px;color:var(--mute);padding:8px 12px 4px}
+.stepb{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:16px;flex:none}
+.stepb svg{width:20px;height:20px}
+.st .rub li{color:var(--ink)}
+.st .rub li::before{width:7px;height:7px;border:0;border-radius:50%;background:var(--blue);margin-top:9px}
 </style>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
@@ -249,6 +282,7 @@ input.sync-code{height:46px}
 <script src="data/w3.js"></script>
 <script src="data/w4.js"></script>
 <script src="data/w5.js"></script>
+<script src="data/steps-t.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

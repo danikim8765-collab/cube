@@ -1,4 +1,5 @@
 {
+const STEPS = window.STEPS || {};
 const D = Object.assign({ units: [], notes: [], ox: [], cards: [], blanks: [], quiz: [], passages: {}, exam: { date: '' } }, window.DATA || {});
 const app = document.getElementById('app');
 const ctaEl = document.getElementById('cta');
@@ -21,6 +22,7 @@ const I = {
   list: sv('<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="5" cy="6" r="1.2"/><circle cx="5" cy="12" r="1.2"/><circle cx="5" cy="18" r="1.2"/>'),
   redo: sv('<path d="M4 12a8 8 0 1 0 2.4-5.7L4 8.6"/><path d="M4 4v4.6h4.6"/>'),
   timer: sv('<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9.5 2.5h5"/>'),
+  stairs: sv('<path d="M4 20h5v-5h5v-5h5V5"/>'),
 };
 
 /* ---------- 기록 (브라우저에 저장, Claude에서 열면 계정으로 동기화) ---------- */
@@ -293,6 +295,7 @@ function home() {
       ${row('notes', 'book', '개념 정리', `${D.units.length}개 단원`)}
       ${row('check', 'check', '개념 확인', `OX ${D.ox.length}개 · 공식 카드 ${D.cards.length}개`)}
       ${row('blanks', 'blank', '공식 빈칸', `${D.blanks.length}장 · 빈칸 ${byKind('blank').length}개`)}
+      ${row('steps', 'stairs', '강조 문제 풀이', `한 단계씩 묻고 답하며 풀기 · ${D.quiz.filter(q => q.orig && STEPS[q.id]).length}문제`)}
       ${row('quiz', 'list', '문제 풀기', `강조 문제 ${D.quiz.filter(q => q.orig).length}개 · 변형 문제 ${D.quiz.filter(q => !q.orig).length}개`)}
     </section>
     <section class="card" style="padding:16px 12px 8px">
@@ -454,6 +457,7 @@ function session(list, { back, onEnd } = {}) {
       ${it.kind === 'short' && !st.ok ? `<p class="exp">정답: <b>${esc(it.a.join(', '))}</b></p>` : ''}
       ${it.exp ? `<p class="exp">${md(it.exp)}</p>` : ''}${it.ex ? `<div class="ex">${md(it.ex)}</div>` : ''}
       ${it.kind === 'short' && !st.ok ? '<button class="linkb" data-a="override">내 답도 맞아요</button><br>' : ''}
+      ${it.orig && STEPS[it.id] ? `<button class="btn sec stepb" data-a="steps">${I.stairs}단계별로 다시 풀어 보기</button>` : ''}
       <button class="flag ${f ? 'on' : ''}" data-a="flag">${I.flag}${f ? '헷갈림 표시함' : '헷갈림 표시'}</button></div>`;
   };
   const nextBtn = () => `<button class="btn" data-a="next">${i + 1 >= list.length ? '결과 보기' : '다음'}</button>`;
@@ -504,6 +508,7 @@ function session(list, { back, onEnd } = {}) {
     show: () => { const ta = document.getElementById('es'); if (ta) st.typed = ta.value; st.show = true; draw(); },
     self: v => { finish(v === '1'); next(); },
     flag: () => { toggleFlag(list[i].id); draw(); },
+    steps: () => { const keep = H; walk(list[i].id, () => { H = keep; draw(); top(); }); },
   };
   if (!list.length) { render(`${hd('')}<div class="empty"><b>풀 문제가 없어요</b></div>`); return; }
   draw();
@@ -623,8 +628,71 @@ function exam(list) {
   };
 }
 
+/* ---------- 강조 문제 풀이: 한 단계씩 먼저 묻고, 고르면 설명 ---------- */
+function stepsList() {
+  render(`${hd('강조 문제 풀이')}<p class="subt" style="padding-top:4px">쌤이 강조한 문제를 한 단계씩 물어보면서 풀어요. 바로 답을 보지 말고, 단계마다 먼저 생각한 다음 골라요.</p>
+    ${D.units.map(u => {
+      const qs = D.quiz.filter(q => q.unit === u.id && q.orig), ready = qs.filter(q => STEPS[q.id]);
+      return `<p class="lbl">${esc(u.title)}</p><div style="padding:4px 12px 0">${ready.map(q => {
+        const r = rec('S:' + q.id);
+        return `<button class="row" data-a="open" data-v="${esc(q.id)}" style="padding-left:12px"><span class="t"><b>${esc(q.no)}</b><span>${esc(STEPS[q.id].title)}</span></span>${r ? `<span class="done-k ${r.ok ? '' : 'part'}">${r.ok ? '다 맞힘' : '풀어 봄'}</span>` : ''}${I.chev}</button>`;
+      }).join('') || `<p class="soon">${qs.length}문제 · 단계별 풀이를 만들고 있어요</p>`}</div>`;
+    }).join('')}<div style="height:24px"></div>`);
+  H = { back: goHome, open: id => walk(id, stepsList) };
+}
+function walk(id, back) {
+  const it = D.quiz.find(q => q.id === id), S = STEPS[id];
+  const steps = S.steps.map(x => x.final ? Object.assign({ q: '그래서 정답은?' }, x, { o: it.choices, a: it.a - 1, num: true }) : x);
+  const n = steps.length, key = 'q:' + id, pick = [];
+  let i = 0, end = false;
+  psgOpen.add(key);
+  const asks = steps.filter(x => x.q).length;
+  const good = () => steps.filter((x, k) => x.q && pick[k] === x.a).length;
+  const opts = (x, k) => `<div class="chs">${x.o.map((o, j) => {
+    const p = pick[k], c = p == null ? '' : j === x.a ? (p === j ? 'on' : 'ans') : p === j ? 'bad' : '';
+    return `<button class="ch ${c}" data-a="pick" data-v="${j}" ${p != null ? 'disabled' : ''}>${x.num ? `<span class="n">${NUM[j]}</span>` : ''}<span>${md(o)}</span></button>`;
+  }).join('')}</div>`;
+  const why = (x, k) => {
+    const ok = pick[k] === x.a, skip = pick[k] === -1;
+    return `<div class="why ${ok ? '' : 'bad'}"><p class="res ${ok ? '' : 'bad'}">${ok ? I.ok + '맞았어요' : skip ? I.no + '같이 볼게요' : I.no + '아쉬워요'}</p>${ok ? '' : `<p class="exp">정답: <b>${md(x.o[x.a])}</b></p>`}${x.e ? `<p class="exp">${md(x.e)}</p>` : ''}</div>`;
+  };
+  const body = (x, k) => `${x.p ? `<p class="st-p">${md(x.p)}</p>` : ''}${x.q ? `<p class="st-q">${md(x.q)}</p>${opts(x, k)}${pick[k] != null ? why(x, k) : ''}` : ''}`;
+  const card = (x, k) => {
+    if (k === i && !end) return `<section class="st cur" id="st${k}"><p class="st-n">${k + 1}단계 · ${esc(x.h)}</p>${body(x, k)}</section>`;
+    const m = x.q ? (pick[k] === x.a ? '<span class="st-m">맞힘</span>' : '<span class="st-m bad">틀림</span>') : '';
+    return `<details class="st" id="st${k}"><summary><span class="st-n">${k + 1}단계 · ${esc(x.h)}</span>${m}${I.chev}</summary>${body(x, k)}</details>`;
+  };
+  const ids = D.quiz.filter(q => q.orig && STEPS[q.id]).map(q => q.id), nid = ids[ids.indexOf(id) + 1];
+  function draw() {
+    const prob = `<div class="pad"><p class="tag">${esc(uTitle(it.unit))} · ${esc(it.no)}</p><h2 class="st-title">${esc(S.title)}</h2></div>
+      <div class="pq">${imgs(it)}<details class="psg" data-psg="${esc(key)}" ${psgOpen.has(key) ? 'open' : ''}><summary><span class="psg-k">문제</span><span class="psg-t"><b>문제 글과 보기</b><small>${psgOpen.has(key) ? '눌러서 접기' : '눌러서 다시 보기'}</small></span>${I.chev}</summary><div class="psg-b"><p>${md(it.q)}</p>${it.tbl ? tblHtml(it.tbl) : ''}${boxHtml(it)}<p class="pq-ch">${it.choices.map((c, j) => `${NUM[j]} ${md(c)}`).join('　')}</p></div></details></div>`;
+    const last = end ? `<section class="st cur" id="stend"><p class="st-n">정리</p><p class="res" style="margin-top:6px">${I.ok}풀이 끝!</p><p class="exp">질문 ${asks}개 중 <b>${good()}개</b>를 바로 맞혔어요.${good() < asks ? ' 틀린 단계는 위에서 눌러 다시 볼 수 있어요.' : ''}</p><p class="st-q">이 문제에서 기억할 것</p><ul class="rub">${S.sum.map(x => `<li>${md(x)}</li>`).join('')}</ul>${S.tip ? `<div class="ex"><b>비슷한 문제가 나오면</b><br>${md(S.tip)}</div>` : ''}</section>` : '';
+    const x = steps[i];
+    const cta = end ? `<button class="btn sec" data-a="again">다시 풀기</button><button class="btn" data-a="${nid ? 'nextq' : 'back'}">${nid ? '다음 문제' : '목록으로'}</button>`
+      : x.q && pick[i] == null ? '<button class="btn sec" data-a="skip">잘 모르겠어요</button>'
+      : `<button class="btn" data-a="next">${i + 1 < n ? '다음' : '정리 보기'}</button>`;
+    render(`${hdProg(end ? n : i, n)}${prob}<div class="sts">${steps.slice(0, i + 1).map(card).join('')}${last}</div>`, cta);
+  }
+  const focus = sel => requestAnimationFrame(() => { const el = document.querySelector(sel); if (el) el.scrollIntoView({ behavior: 'smooth', block: sel === '.why' ? 'center' : 'start' }); });
+  H = {
+    back,
+    pick: v => { if (pick[i] != null || end) return; pick[i] = +v; draw(); focus('.st.cur .why'); },
+    skip: () => { pick[i] = -1; draw(); focus('.st.cur .why'); },
+    next: () => {
+      if (i === 0) psgOpen.delete(key);
+      if (i + 1 < n) { i++; draw(); focus('#st' + i); return; }
+      end = true;
+      const o = store.r['S:' + id] || { n: 0 }; o.n++; o.ok = good() === asks; o.w = false; o.t = Date.now(); store.r['S:' + id] = o; save(); pushAll();
+      draw(); focus('#stend');
+    },
+    again: () => walk(id, back),
+    nextq: () => walk(nid, back),
+  };
+  draw(); top();
+}
+
 /* ---------- 길 찾기 ---------- */
-const R = { notes, check, blanks, quiz, wrong, mock };
+const R = { notes, check, blanks, quiz, wrong, mock, steps: stepsList };
 function route() { clearInterval(timerId); document.querySelector('.dlg')?.remove(); (R[location.hash.slice(1)] || home)(); top(); }
 addEventListener('hashchange', route);
 const boot = d => { if (d && d.r && !Object.keys(store.r).length) { store = d; save(); } route(); };
