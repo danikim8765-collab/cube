@@ -77,8 +77,8 @@ table.t{border-collapse:collapse;margin-top:8px;font-size:9pt}
 table.t th,table.t td{border:1px solid var(--line);padding:3px 8px;text-align:left}
 table.t th{background:var(--fill)}
 .chs{display:flex;flex-wrap:wrap;gap:3px 18px;margin-top:8px;font-size:9.5pt}
-.chs span{white-space:nowrap}
-.chs.long span{white-space:normal;flex-basis:100%}
+.chs>span{white-space:nowrap}
+.chs.long>span{white-space:normal;flex-basis:100%}
 .ans{margin-top:8px;font-size:9.5pt;color:var(--sub)}
 .ans i{display:inline-block;width:40mm;border-bottom:1px solid var(--ink);margin-left:4px}
 .work{height:var(--w,14mm)}
@@ -94,6 +94,8 @@ table.t th{background:var(--fill)}
 .xp .tip{color:var(--sub)}
 .small{font-size:8.5pt;line-height:1.6}
 .small p{break-inside:avoid}
+.who{margin-top:10px;padding:8px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);font-weight:600}
+.who i{display:inline-block;width:40mm;border-bottom:1px solid var(--ink);margin:0 14px 0 6px;height:1em}
 .katex{font-size:1.05em;line-height:1.2;white-space:nowrap}
 .katex-display{margin:6px 0!important}
 </style>
@@ -118,6 +120,7 @@ const D = window.DATA;
 const NUM = '①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮'.split('');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const md = window.MD;
+const vlen = c => String(c).replace(/\\[a-zA-Z]+|[{}$^_\\]/g, '').length;
 const by = (arr, u) => arr.filter(x => x.unit === u);
 const imgsOf = it => Array.isArray(it.img) ? it.img : it.img ? [it.img] : [];
 const unitHead = u => `<h3 class="un">${esc(u.title)}<small>${esc(u.src)}</small></h3>`;
@@ -177,7 +180,7 @@ html += `<section class="part"><h2 class="pt">③ 문제<small>굵은 선 = 선�
         : im.length ? `<div class="figs">${im.map(f => `<img class="fig" src="img/${esc(f)}.png" alt="">`).join('')}</div>` : '';
       const tbl = it.tbl ? `<table class="t"><tr>${it.tbl[0].map(c => `<th>${md(c)}</th>`).join('')}</tr>${it.tbl.slice(1).map(r => `<tr>${r.map(c => `<td>${md(c)}</td>`).join('')}</tr>`).join('')}</table>` : '';
       const box = it.box ? `<div class="box">${md(it.box)}</div>` : '';
-      const long = it.type === 'mc' && it.choices.some(c => c.length > 18);
+      const long = it.type === 'mc' && it.choices.some(c => vlen(c) > 18);
       const ch = it.type === 'mc' ? `<div class="chs${long ? ' long' : ''}">${it.choices.map((c, k) => `<span>${NUM[k]} ${md(c)}</span>`).join('')}</div>`
         : `<p class="ans">답<i></i></p>`;
       const tag = it.orig ? `${it.no} · 강조` : `${it.no || '변형'}${base ? ` · ${pNo.get(base.id)}번 문제를 바꾼 것` : ''}`;
@@ -200,6 +203,31 @@ html += `<section class="part"><h2 class="pt">④ 정답과 해설</h2>
   <div class="exps small">${blankAns.map(b => `<p><b>${esc(b.u.title)}</b> ${b.ans.map((a, i) => `${b.start + i}. ${md(a)}`).join(' · ')}</p>`).join('')}</div>
 </section>`;
 
+/* ?orig: 선생님이 찝어 준 30문제만 있는 문제지 (변형 문제, 요약, 해설 없음. 맨 뒤 빠른 정답만) */
+if (/[?&]orig\b/.test(location.search)) {
+  const O = D.quiz.filter(q => q.orig);
+  const cnt = u => O.filter(q => q.unit[0] === u).length;
+  let k = 0;
+  document.title = '강조 30문제 문제지';
+  html = `<section class="part cover">
+    <p class="k">${esc(D.exam.title)} · ${d[1]}월 ${d[2]}일</p>
+    <h1>선생님 강조 ${O.length}문제 문제지</h1>
+    <p class="meta">2단원 열역학 ${cnt('t')}문제 · 3단원 탄성파와 소리 ${cnt('w')}문제 · 번호 옆에 원래 문제 번호 · 빠른 정답은 맨 뒤</p>
+    <p class="who">이름<i></i>맞은 개수<i style="width:18mm"></i>/ ${O.length}</p>
+    ${D.units.map(u => { const qs = by(O, u.id); return qs.length ? unitHead(u) + qs.map(it => {
+      const n = ++k, im = imgsOf(it);
+      const figs = im.length ? `<div class="figs">${im.map(f => `<img class="fig" src="img/${esc(f)}.png" alt="">`).join('')}</div>` : '';
+      const tbl = it.tbl ? `<table class="t"><tr>${it.tbl[0].map(c => `<th>${md(c)}</th>`).join('')}</tr>${it.tbl.slice(1).map(r => `<tr>${r.map(c => `<td>${md(c)}</td>`).join('')}</tr>`).join('')}</table>` : '';
+      const box = it.box ? `<div class="box">${md(it.box)}</div>` : '';
+      const long = it.choices.some(c => vlen(c) > 18);
+      return `<div class="pb orig"><div class="ph"><span class="n">${n}</span><span class="tag">${esc(it.no)}</span></div>
+        <div class="q">${md(it.q)}</div>${figs}${tbl}${box}<div class="chs${long ? ' long' : ''}">${it.choices.map((c, j) => `<span>${NUM[j]} ${md(c)}</span>`).join('')}</div><div class="work" style="--w:30mm"></div></div>`;
+    }).join('') : ''; }).join('')}
+  </section>
+  <section class="part"><h2 class="pt">빠른 정답<small>다 풀고 나서 보세요. 자세한 풀이는 '강조 문제 풀이 노트'에</small></h2>
+    <div class="grid" style="grid-template-columns:repeat(3,1fr)">${O.map((it, j) => `<div><b>${j + 1}</b><span>${esc(it.no)} · ${md(ansText(it))}</span></div>`).join('')}</div>
+  </section>`;
+}
 const doc = document.getElementById('doc');
 doc.innerHTML = html;
 /* 그림은 원래 문제지와 같은 크기로 (220dpi로 잘라 낸 이미지) */

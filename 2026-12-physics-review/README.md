@@ -48,7 +48,8 @@
   - A4 18쪽: 단원마다 핵심 한 줄 → 개념 그림 → 따라 해 보기 → 직접 해 보기(★~★★★) → 함정 체크, 맨 뒤 정답
   - `node scripts/make_print.js learn` → `output/역학과에너지-개념학습지.pdf`
 - 종이로 풀기: `site/print.html` (웹: https://danikim8765-collab.github.io/cube/physics/print.html)
-  - A4 43쪽: 앞쪽 공식 요약과 개념 체크(OX·공식 빈칸), 그다음 문제, 맨 뒤 정답과 해설
+  - 강조 문제만: `print.html?orig` (A4 18쪽, 30문제와 풀이 칸, 맨 뒤 빠른 정답) → `node scripts/make_print.js orig` → `output/역학과에너지-강조30문제-문제지.pdf`
+  - A4 42쪽: 앞쪽 공식 요약과 개념 체크(OX·공식 빈칸), 그다음 문제, 맨 뒤 정답과 해설
   - `node scripts/make_print.js`를 실행하면 `output/역학과에너지-복습프린트.pdf`가 만들어진다.
 - 강조 문제 풀이 노트: `site/solve.html` (웹: https://danikim8765-collab.github.io/cube/physics/solve.html)
   - 앱의 '강조 문제 풀이'를 종이로 옮긴 것. 시험장에 전자기기를 못 가져갈 때 자습실에서 읽는다.
