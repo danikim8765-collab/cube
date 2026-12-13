@@ -4,7 +4,26 @@ const D = Object.assign({ units: [], notes: [], ox: [], cards: [], blanks: [], q
 const app = document.getElementById('app');
 const ctaEl = document.getElementById('cta');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const md = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/__(.+?)__/g, '<u>$1</u>').replace(/\n/g, '<br>');
+/* 글: **굵게**, __밑줄__, 줄바꿈. 수식: $…$ (글 속), $$…$$ (한 줄 가운데) → KaTeX */
+// 긴 유도식은 ⇒ 와 \qquad 자리에서 줄을 나눈다 (왼쪽 정렬).
+const brk = src => {
+  const lines = [];
+  src.split(/\s*\\quad\\Rightarrow\\quad\s*/).forEach((part, i) => part.split(/,?\s*\\qquad\s*/).forEach((q, j) => lines.push((i && !j ? '\\Rightarrow\\ ' : '') + '&' + q)));
+  return lines.length > 1 ? '\\begin{aligned}' + lines.join('\\\\[3pt]') + '\\end{aligned}' : src;
+};
+const tex = (src, display) => {
+  if (display) src = brk(src);
+  else if (/\\frac|\\sqrt/.test(src)) src = '\\displaystyle ' + src; // 글 속 분수도 크게 (작으면 안 읽힘)
+  try { return window.katex ? katex.renderToString(src, { displayMode: display, throwOnError: false, strict: false, output: 'html' }) : esc(src); }
+  catch (e) { return esc(src); }
+};
+const md = s => {
+  const m = [];
+  let t = String(s ?? '').replace(/\n[ \t]+/g, '\n').replace(/\$\$([\s\S]+?)\$\$|\$([^$\n]+?)\$/g, (x, d, i) => { m.push(d != null ? [d, true] : [i, false]); return `\u0000${m.length - 1}\u0001`; });
+  t = t.replace(/\n*(\u0000(\d+)\u0001)\n*/g, (x, ph, k) => m[k][1] ? ph : x);
+  return esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/__(.+?)__/g, '<u>$1</u>').replace(/\n/g, '<br>')
+    .replace(/\u0000(\d+)\u0001/g, (x, k) => tex(m[k][0], m[k][1]));
+};
 const NUM = '①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮'.split('');
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const norm = s => String(s).replace(/[\s.,'"‘’“”·~\-()]/g, '');
@@ -481,7 +500,7 @@ function session(list, { back, onEnd } = {}) {
     } else if (it.kind === 'essay') {
       body = `${tag}<h2 class="q">${md(it.q)}</h2>${extra(it)}
         <textarea class="ta" id="es" placeholder="답을 써 보세요. 안 써도 모범 답안은 볼 수 있어요." ${st.show ? 'disabled' : ''} aria-label="서술형 답">${esc(st.typed || '')}</textarea>
-        ${st.show ? `<div class="fb"><div class="model"><p class="k">모범 답안</p>${md(it.a)}</div>${it.rubric ? `<p class="exp" style="margin-top:16px"><b>채점 기준</b>: 내 답에 다 들어 있나요?</p><ul class="rub">${it.rubric.map(r => `<li>${md(r)}</li>`).join('')}</ul>` : ''}</div>` : ''}`;
+        ${st.show ? `<div class="fb"><div class="model"><p class="k">모범 답안</p>${md(it.a)}</div>${it.rubric ? `<p class="exp" style="margin-top:16px"><b>채점 기준</b>: 내 답에 다 들어 있나요?</p><ul class="rub">${it.rubric.map(r => `<li><span>${md(r)}</span></li>`).join('')}</ul>` : ''}</div>` : ''}`;
       cta = st.show ? '<button class="btn sec" data-a="self" data-v="0">빠진 게 있어요</button><button class="btn" data-a="self" data-v="1">다 맞았어요</button>' : '<button class="btn" data-a="show">모범 답안 보기</button>';
     } else if (it.kind === 'card' || it.kind === 'blank') {
       const card = it.kind === 'card';
@@ -658,15 +677,15 @@ function walk(id, back) {
   };
   const body = (x, k) => `${x.p ? `<p class="st-p">${md(x.p)}</p>` : ''}${x.q ? `<p class="st-q">${md(x.q)}</p>${opts(x, k)}${pick[k] != null ? why(x, k) : ''}` : ''}`;
   const card = (x, k) => {
-    if (k === i && !end) return `<section class="st cur" id="st${k}"><p class="st-n">${k + 1}단계 · ${esc(x.h)}</p>${body(x, k)}</section>`;
+    if (k === i && !end) return `<section class="st cur" id="st${k}"><p class="st-n">${k + 1}단계 · ${md(x.h)}</p>${body(x, k)}</section>`;
     const m = x.q ? (pick[k] === x.a ? '<span class="st-m">맞힘</span>' : '<span class="st-m bad">틀림</span>') : '';
-    return `<details class="st" id="st${k}"><summary><span class="st-n">${k + 1}단계 · ${esc(x.h)}</span>${m}${I.chev}</summary>${body(x, k)}</details>`;
+    return `<details class="st" id="st${k}"><summary><span class="st-n">${k + 1}단계 · ${md(x.h)}</span>${m}${I.chev}</summary>${body(x, k)}</details>`;
   };
   const ids = D.quiz.filter(q => q.orig && STEPS[q.id]).map(q => q.id), nid = ids[ids.indexOf(id) + 1];
   function draw() {
     const prob = `<div class="pad"><p class="tag">${esc(uTitle(it.unit))} · ${esc(it.no)}</p><h2 class="st-title">${esc(S.title)}</h2></div>
       <div class="pq">${imgs(it)}<details class="psg" data-psg="${esc(key)}" ${psgOpen.has(key) ? 'open' : ''}><summary><span class="psg-k">문제</span><span class="psg-t"><b>문제 글과 보기</b><small>${psgOpen.has(key) ? '눌러서 접기' : '눌러서 다시 보기'}</small></span>${I.chev}</summary><div class="psg-b"><p>${md(it.q)}</p>${it.tbl ? tblHtml(it.tbl) : ''}${boxHtml(it)}<p class="pq-ch">${it.choices.map((c, j) => `${NUM[j]} ${md(c)}`).join('　')}</p></div></details></div>`;
-    const last = end ? `<section class="st cur" id="stend"><p class="st-n">정리</p><p class="res" style="margin-top:6px">${I.ok}풀이 끝!</p><p class="exp">질문 ${asks}개 중 <b>${good()}개</b>를 바로 맞혔어요.${good() < asks ? ' 틀린 단계는 위에서 눌러 다시 볼 수 있어요.' : ''}</p><p class="st-q">이 문제에서 기억할 것</p><ul class="rub">${S.sum.map(x => `<li>${md(x)}</li>`).join('')}</ul>${S.tip ? `<div class="ex"><b>비슷한 문제가 나오면</b><br>${md(S.tip)}</div>` : ''}</section>` : '';
+    const last = end ? `<section class="st cur" id="stend"><p class="st-n">정리</p><p class="res" style="margin-top:6px">${I.ok}풀이 끝!</p><p class="exp">질문 ${asks}개 중 <b>${good()}개</b>를 바로 맞혔어요.${good() < asks ? ' 틀린 단계는 위에서 눌러 다시 볼 수 있어요.' : ''}</p><p class="st-q">이 문제에서 기억할 것</p><ul class="rub">${S.sum.map(x => `<li><span>${md(x)}</span></li>`).join('')}</ul>${S.tip ? `<div class="ex"><b>비슷한 문제가 나오면</b><br>${md(S.tip)}</div>` : ''}</section>` : '';
     const x = steps[i];
     const cta = end ? `<button class="btn sec" data-a="again">다시 풀기</button><button class="btn" data-a="${nid ? 'nextq' : 'back'}">${nid ? '다음 문제' : '목록으로'}</button>`
       : x.q && pick[i] == null ? '<button class="btn sec" data-a="skip">잘 모르겠어요</button>'
