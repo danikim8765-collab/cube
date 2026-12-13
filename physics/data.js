@@ -30,5 +30,7 @@ window.G7 = ['ㄱ', 'ㄴ', 'ㄷ', 'ㄱ, ㄴ', 'ㄱ, ㄷ', 'ㄴ, ㄷ', 'ㄱ, ㄴ,
 /* 강조 문제 단계별 풀이 (data/steps-*.js) */
 window.STEPS = {};
 window.ST = (id, o) => { window.STEPS[id] = o; };
+/* 수식이 든 글은 R`…`로 쓴다 (역슬래시를 그대로 둔다). 줄바꿈은 실제 줄바꿈 */
+var R = String.raw;
 var OX = ['O (맞다)', 'X (틀리다)'];
 var UPDOWN = ['올라간다', '내려간다', '그대로다'];
