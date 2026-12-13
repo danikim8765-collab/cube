@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>강조 30문제 풀이 노트</title>
+<link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="vendor/katex/katex.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>
+/* 앱의 '강조 문제 풀이'를 종이로. 시험장에 전자기기를 못 가져갈 때 자습실에서 읽는다.
+   생각 흐름 한눈에 → 문제마다 [문제 → 생각 흐름 → 단계별 풀이 → 기억할 것] → 실전 팁 */
+@page{size:A4;margin:13mm 14mm 15mm}
+:root{--ink:#191f28;--sub:#4e5968;--mute:#8b95a1;--line:#d1d6db;--blue:#3182f6;--blueS:#e8f3ff;--red:#f04452;--redS:#ffeeee;--fill:#f2f4f6;--fill2:#f9fafb}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{font:10pt/1.65 "Pretendard Variable",Pretendard,"Noto Sans KR",-apple-system,"Apple SD Gothic Neo",sans-serif;color:var(--ink);word-break:keep-all;overflow-wrap:anywhere;background:#fff}
+b{font-weight:700}
+@media screen{
+  body{background:#e5e8eb}
+  .sheet{width:210mm;margin:12px auto;background:#fff;padding:13mm 14mm;box-shadow:0 1px 4px rgba(0,0,0,.12)}
+  .bar{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line);padding:10px 16px;display:flex;gap:12px;align-items:center;justify-content:center;font-size:14px}
+  .bar button{font:inherit;font-weight:600;background:var(--blue);color:#fff;border:0;border-radius:10px;padding:8px 16px;cursor:pointer}
+  .bar a{color:var(--sub)}
+}
+@media print{.bar{display:none}.sheet{padding:0}}
+.part{break-before:page}
+.part:first-child{break-before:auto}
+
+/* 표지 */
+.cover .k{color:var(--blue);font-weight:700;font-size:10.5pt}
+.cover h1{font-size:22pt;line-height:1.25;letter-spacing:-.02em;margin-top:2px}
+.cover .meta{color:var(--sub);margin-top:4px}
+.how{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:14px 0 16px}
+.how div{border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:9pt;color:var(--sub);line-height:1.5}
+.how b{display:block;color:var(--ink);font-size:10pt;margin-bottom:2px}
+h2.pt{font-size:14pt;letter-spacing:-.01em;padding-bottom:5px;border-bottom:2px solid var(--ink);margin-bottom:8px}
+h2.pt small{font-size:9pt;color:var(--mute);font-weight:500;margin-left:8px}
+h3.un{font-size:11pt;margin:12px 0 4px;color:var(--blue);break-after:avoid}
+h3.un small{color:var(--mute);font-weight:500;font-size:8.5pt;margin-left:6px}
+
+/* 한눈에 */
+.ov{width:100%;border-collapse:collapse;font-size:8.3pt;line-height:1.45}
+.ov td{border-bottom:1px solid var(--line);padding:3.5px 4px;vertical-align:top}
+.ov tr{break-inside:avoid}
+.ov .no{white-space:nowrap;font-weight:700;width:5.6em}
+.ov .no small{display:block;font-weight:500;color:var(--mute);font-size:7.5pt}
+.ov .ti{font-weight:700;display:block;margin-bottom:1px}
+.ov .fl{color:var(--sub)}
+.ov .fl i{font-style:normal;color:var(--blue);font-weight:700;margin:0 3px}
+.ov .an{white-space:nowrap;text-align:right;font-weight:700;color:var(--blue);width:3em}
+.ov .ck{width:4.6em;text-align:right;color:var(--mute);font-size:8pt;white-space:nowrap}
+
+/* 문제 한 개 */
+.pr{margin-top:14mm}
+.pr.part{margin-top:0}
+.pr-h{break-after:avoid;display:flex;align-items:baseline;gap:10px;border-bottom:2px solid var(--ink);padding-bottom:4px}
+.pr-h .no{font-size:15pt;font-weight:700;letter-spacing:-.02em;white-space:nowrap}
+.pr-h .ti{font-size:12.5pt;font-weight:700;flex:1}
+.pr-h .u{font-size:8.5pt;color:var(--mute);white-space:nowrap}
+.prob{break-after:avoid;background:var(--fill2);border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-top:8px;break-inside:avoid}
+.prob .lb,.flow .lb,.rem .lb{font-size:8pt;font-weight:700;color:var(--mute);letter-spacing:.05em;margin-bottom:2px}
+.prob .q{font-size:9.5pt;line-height:1.65}
+.figs{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:flex-end;justify-content:center}
+.fig{display:block;max-width:100%;margin:8px 0 0}
+.box{border:1px solid var(--ink);padding:6px 10px;margin-top:10px;font-size:9pt;line-height:1.7;position:relative;background:#fff}
+.box::before{content:"보기";position:absolute;top:-.75em;left:10px;background:#fff;padding:0 4px;font-size:8pt;font-weight:700}
+table.t{border-collapse:collapse;margin-top:8px;font-size:8.5pt;background:#fff}
+table.t th,table.t td{border:1px solid var(--line);padding:3px 8px;text-align:left}
+table.t th{background:var(--fill)}
+.chs{display:flex;flex-wrap:wrap;gap:2px 16px;margin-top:8px;font-size:9pt}
+.chs>span{white-space:nowrap}
+
+.flow{margin-top:10px;break-inside:avoid;border-left:3px solid var(--blue);padding:2px 0 2px 10px}
+.flow ol{list-style:none;display:flex;flex-wrap:wrap;gap:2px 0;font-size:9pt;line-height:1.6}
+.flow li{white-space:normal}
+.flow li .n{color:var(--blue);font-weight:700;margin-right:3px}
+.flow li:not(:last-child)::after{content:"→";color:var(--mute);margin:0 6px}
+
+.steps{margin-top:10px}
+.st{display:grid;grid-template-columns:7mm 1fr;gap:0 8px;padding:8px 0 9px;border-top:1px solid var(--line)}
+.st .h,.st .q{break-after:avoid}
+.st .a,.katex-display{break-inside:avoid}
+.st .c{width:6.4mm;height:6.4mm;border-radius:50%;background:var(--ink);color:#fff;font-weight:700;font-size:9pt;display:grid;place-items:center;line-height:1}
+.st.fin .c{background:var(--blue)}
+.st .h{font-weight:700;font-size:10.5pt;line-height:1.45;padding-top:1px}
+.st .p{margin-top:3px;color:var(--ink)}
+.st .q{margin-top:6px;font-weight:700}
+.st .q::before{content:"Q. ";color:var(--blue)}
+.st .o{display:flex;flex-wrap:wrap;gap:4px 6px;margin-top:4px}
+.st .o>span{border:1px solid var(--line);border-radius:6px;padding:1px 8px;font-size:9pt;color:var(--sub);background:#fff}
+.st .a{margin-top:6px;background:var(--blueS);border-radius:6px;padding:6px 10px}
+.st .a .r{font-weight:700;color:var(--blue)}
+.st .a .r b{color:var(--ink)}
+.st .e{margin-top:2px}
+.st .e:first-child{margin-top:0}
+.st .body>.e{margin-top:5px}
+
+.rem{margin-top:10px;border:1.5px solid var(--ink);border-radius:8px;padding:9px 12px;break-inside:avoid}
+.rem ul{list-style:none}
+.rem li{position:relative;padding-left:12px;margin:2px 0}
+.rem li::before{content:"";position:absolute;left:2px;top:.68em;width:5px;height:5px;border-radius:50%;background:var(--blue)}
+.rem .tip{margin-top:6px;padding-top:6px;border-top:1px dashed var(--line);color:var(--sub)}
+.rem .tip b:first-child{color:var(--ink)}
+
+/* 실전 팁 */
+.tips{columns:2;column-gap:7mm;font-size:8.8pt;line-height:1.55}
+.tp{break-inside:avoid;border-left:3px solid var(--blue);padding:3px 0 3px 8px;margin-bottom:7px}
+.tp.no{border-color:var(--red)}
+.tp .s{color:var(--sub)}
+.tp .t{font-weight:700;color:var(--blue)}
+.tp.no .t{color:var(--red)}
+.tp .w{color:var(--sub)}
+.tp .n{font-size:7.5pt;color:var(--mute)}
+.tips-u{break-inside:avoid-column;font-size:10pt;font-weight:700;color:var(--ink);margin:4px 0 5px;column-span:none}
+
+.katex{font-size:1.05em;line-height:1.2;white-space:nowrap}
+.katex-display{margin:5px 0!important}
+.ov .katex,.flow .katex{font-size:1em}
+</style>
+</head>
+<body>
+<div class="bar"><button onclick="print()">인쇄하기</button><span>A4 · 배경 그래픽 켜기를 권장해요</span><a href="./">← 앱으로</a></div>
+<div class="sheet" id="doc"></div>
+<script src="vendor/katex/katex.min.js"></script>
+<script src="md.js"></script>
+<script src="data.js"></script>
+<script src="data/t1.js"></script>
+<script src="data/t2.js"></script>
+<script src="data/t3.js"></script>
+<script src="data/w1.js"></script>
+<script src="data/w2.js"></script>
+<script src="data/w3.js"></script>
+<script src="data/w4.js"></script>
+<script src="data/w5.js"></script>
+<script src="data/steps-t.js"></script>
+<script src="data/steps-w.js"></script>
+<script src="data/tips.js"></script>
+<script>
+(() => {
+const D = window.DATA, STEPS = window.STEPS, TIPS = window.TIPS || {};
+const NUM = '①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮'.split('');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const md = window.MD;
+const uOf = id => D.units.find(u => u.id === id) || {};
+const imgsOf = it => Array.isArray(it.img) ? it.img : it.img ? [it.img] : [];
+const list = D.quiz.filter(q => q.orig && STEPS[q.id]);
+/* 앱과 같은 규칙: final 단계는 문제의 선택지로 정답을 고른다 */
+const stepsOf = it => STEPS[it.id].steps.map(x => x.final ? Object.assign({ q: '그래서 정답은?' }, x, { o: it.choices, a: it.a - 1, num: true }) : x);
+const ansOf = it => NUM[it.a - 1];
+let html = '';
+
+/* 1. 표지와 한눈에 */
+const d = D.exam.date.split('-').map(Number);
+html += `<section class="part cover">
+  <p class="k">${esc(D.exam.title)} · ${d[1]}월 ${d[2]}일</p>
+  <h1>강조 30문제 풀이 노트</h1>
+  <p class="meta">앱의 '강조 문제 풀이' 전부 · 문제마다 생각 흐름, 단계별 질문과 풀이, 기억할 것 · 맨 뒤에 실전 팁 ${Object.values(TIPS).reduce((n, l) => n + l.length, 0)}개</p>
+  <div class="how">
+    <div><b>① 흐름부터 떠올리기</b>아래 표의 문제 제목만 보고, 무엇부터 할지 말해 본다. 그다음 오른쪽 흐름과 맞춰 본다.</div>
+    <div><b>② 단계마다 가리고 풀기</b>문제 쪽에서 Q까지 읽고, 파란 칸(답과 풀이)을 손으로 가린 채 먼저 답해 본다.</div>
+    <div><b>③ 기억할 것만 다시</b>시험 직전에는 각 문제 끝의 네모 칸과 맨 뒤 실전 팁만 훑는다.</div>
+  </div>
+  <h2 class="pt">생각 흐름 한눈에<small>문제 → 단계 순서 → 정답. 틀린 흐름은 □에 체크</small></h2>
+  <table class="ov">${list.map((it, k) => {
+    const S = STEPS[it.id];
+    return `<tr><td class="no">${esc(it.no.replace('단원 ', '단원 '))}<small>${esc(uOf(it.unit).title)}</small></td>
+      <td><span class="ti">${esc(S.title)}</span><span class="fl">${S.steps.map(x => md(x.h)).join('<i>→</i>')}</span></td>
+      <td class="an">${ansOf(it)}</td><td class="ck">□</td></tr>`;
+  }).join('')}</table>
+</section>`;
+
+/* 2. 문제마다 */
+list.forEach((it, k) => {
+  const S = STEPS[it.id], steps = stepsOf(it);
+  const figs = imgsOf(it).length ? `<div class="figs">${imgsOf(it).map(f => `<img class="fig" src="img/${esc(f)}.png" alt="">`).join('')}</div>` : '';
+  const tbl = it.tbl ? `<table class="t"><tr>${it.tbl[0].map(c => `<th>${md(c)}</th>`).join('')}</tr>${it.tbl.slice(1).map(r => `<tr>${r.map(c => `<td>${md(c)}</td>`).join('')}</tr>`).join('')}</table>` : '';
+  const box = it.box ? `<div class="box">${md(it.box)}</div>` : '';
+  const chs = `<div class="chs">${it.choices.map((c, j) => `<span>${NUM[j]} ${md(c)}</span>`).join('')}</div>`;
+  const step = (x, j) => {
+    const opts = x.q ? `<p class="q">${md(x.q)}</p><div class="o">${x.o.map((o, m) => `<span>${x.num ? NUM[m] + ' ' : ''}${md(o)}</span>`).join('')}</div>` : '';
+    const ans = x.q ? `<div class="a"><p class="r">답: <b>${x.num ? NUM[x.a] + ' ' : ''}${md(x.o[x.a])}</b></p>${x.e ? `<div class="e">${md(x.e)}</div>` : ''}</div>` : x.e ? `<div class="e">${md(x.e)}</div>` : '';
+    return `<div class="st${x.final ? ' fin' : ''}"><span class="c">${j + 1}</span><div class="body"><p class="h">${md(x.h)}</p>${x.p ? `<div class="p">${md(x.p)}</div>` : ''}${opts}${ans}</div></div>`;
+  };
+  html += `<section class="pr${k ? '' : ' part'}" id="p${k}">
+    <div class="pr-h"><span class="no">${esc(it.no)}</span><span class="ti">${esc(S.title)}</span><span class="u">${esc(uOf(it.unit).title)} · 정답 ${ansOf(it)} · 문제 ${k + 1}/${list.length}</span></div>
+    <div class="prob"><p class="lb">문제</p><div class="q">${md(it.q)}</div>${figs}${tbl}${box}${chs}</div>
+    <div class="flow"><p class="lb">생각 흐름</p><ol>${S.steps.map((x, j) => `<li><span class="n">${j + 1}</span>${md(x.h)}</li>`).join('')}</ol></div>
+    <div class="steps">${steps.map(step).join('')}</div>
+    <div class="rem"><p class="lb">이 문제에서 기억할 것</p><ul>${S.sum.map(x => `<li>${md(x)}</li>`).join('')}</ul>${S.tip ? `<p class="tip"><b>비슷한 문제가 나오면</b> ${md(S.tip)}</p>` : ''}</div>
+  </section>`;
+});
+
+/* 3. 실전 팁 */
+const us = D.units.filter(u => TIPS[u.id]);
+if (us.length) html += `<section class="part"><h2 class="pt">실전 팁<small>이 말이 보이면 → 바로 이 결론. 빨간 줄은 "이런 보기는 틀림"</small></h2>
+  <div class="tips">${us.map(u => `<p class="tips-u">${esc(u.title)}</p>${TIPS[u.id].map(x => `<div class="tp${x.x ? ' no' : ''}"><p class="s">${md(x.s)}</p><p class="t">→ ${md(x.t)}</p>${x.w ? `<p class="w">${md(x.w)}</p>` : ''}${x.n ? `<p class="n">${u.id[0] === 't' ? '2단원' : '3단원'} ${esc(x.n)}</p>` : ''}</div>`).join('')}`).join('')}</div>
+</section>`;
+
+const doc = document.getElementById('doc');
+doc.innerHTML = html;
+/* 그림은 원래 문제지와 같은 크기로 (220dpi로 잘라 낸 이미지) */
+const size = im => { im.style.width = (im.naturalWidth * 72 / 220) + 'pt'; };
+const imgs = [...doc.querySelectorAll('img.fig')];
+const loaded = Promise.all(imgs.map(im => im.complete ? size(im) : new Promise(r => { im.onload = () => { size(im); r(); }; im.onerror = r; })));
+/* 한눈에 표의 쪽 번호: PDF를 만들 때 make_print.js가 window.setPages로 채운다. 화면에서는 지운다 */
+const fill = pages => doc.querySelectorAll('.ov .ck').forEach((td, k) => { td.textContent = (pages && pages[k] ? 'p.' + pages[k] + ' ' : '') + '□'; });
+fill(null);
+window.setPages = fill;
+window.printReady = loaded;
+})();
+</script>
+</body>
+</html>
