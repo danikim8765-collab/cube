@@ -4,26 +4,7 @@ const D = Object.assign({ units: [], notes: [], ox: [], cards: [], blanks: [], q
 const app = document.getElementById('app');
 const ctaEl = document.getElementById('cta');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-/* 글: **굵게**, __밑줄__, 줄바꿈. 수식: $…$ (글 속), $$…$$ (한 줄 가운데) → KaTeX */
-// 긴 유도식은 ⇒ 와 \qquad 자리에서 줄을 나눈다 (왼쪽 정렬).
-const brk = src => {
-  const lines = [];
-  src.split(/\s*\\quad\\Rightarrow\\quad\s*/).forEach((part, i) => part.split(/,?\s*\\qquad\s*/).forEach((q, j) => lines.push((i && !j ? '\\Rightarrow\\ ' : '') + '&' + q)));
-  return lines.length > 1 ? '\\begin{aligned}' + lines.join('\\\\[3pt]') + '\\end{aligned}' : src;
-};
-const tex = (src, display) => {
-  if (display) src = brk(src);
-  else if (/\\frac|\\sqrt/.test(src)) src = '\\displaystyle ' + src; // 글 속 분수도 크게 (작으면 안 읽힘)
-  try { return window.katex ? katex.renderToString(src, { displayMode: display, throwOnError: false, strict: false, output: 'html' }) : esc(src); }
-  catch (e) { return esc(src); }
-};
-const md = s => {
-  const m = [];
-  let t = String(s ?? '').replace(/\n[ \t]+/g, '\n').replace(/\$\$([\s\S]+?)\$\$|\$([^$\n]+?)\$/g, (x, d, i) => { m.push(d != null ? [d, true] : [i, false]); return `\u0000${m.length - 1}\u0001`; });
-  t = t.replace(/\n*(\u0000(\d+)\u0001)\n*/g, (x, ph, k) => m[k][1] ? ph : x);
-  return esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/__(.+?)__/g, '<u>$1</u>').replace(/\n/g, '<br>')
-    .replace(/\u0000(\d+)\u0001/g, (x, k) => tex(m[k][0], m[k][1]));
-};
+const md = window.MD;
 const NUM = '①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮'.split('');
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const norm = s => String(s).replace(/[\s.,'"‘’“”·~\-()]/g, '');
@@ -505,7 +486,7 @@ function session(list, { back, onEnd } = {}) {
     } else if (it.kind === 'card' || it.kind === 'blank') {
       const card = it.kind === 'card';
       body = card
-        ? `${tag}</div><button class="flash ${st.show ? 'flip' : ''}" data-a="show"><span class="term">${esc(it.term)}</span>${st.show ? `<span class="def">${md(it.def)}</span>${it.ex ? `<span class="ex">${md(it.ex)}</span>` : ''}` : '<span class="hint">공식을 떠올려 보고 눌러 보세요</span>'}</button><div>`
+        ? `${tag}</div><button class="flash ${st.show ? 'flip' : ''}" data-a="show"><span class="term">${md(it.term)}</span>${st.show ? `<span class="def">${md(it.def)}</span>${it.ex ? `<span class="ex">${md(it.ex)}</span>` : ''}` : '<span class="hint">공식을 떠올려 보고 눌러 보세요</span>'}</button><div>`
         : `${tag}<p class="exp" style="margin-top:4px">${esc(it.sheet.title)}</p><div class="sheet" style="padding:16px 0 0"><p>${it.sheet.parsed[it.line].parts.map(p => typeof p === 'string' ? esc(p) : p.id === it.id ? `<span class="bl ${st.show ? 'cur' : ''}">${esc(p.ans)}</span>` : `<b>${esc(p.ans)}</b>`).join('')}</p></div>`;
       cta = st.show ? '<button class="btn sec" data-a="self" data-v="0">몰랐어요</button><button class="btn" data-a="self" data-v="1">알았어요</button>' : `<button class="btn" data-a="show">${card ? '뜻 보기' : '정답 보기'}</button>`;
     }

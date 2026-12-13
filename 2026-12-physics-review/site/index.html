@@ -269,7 +269,7 @@ input.sync-code{height:46px}
 .st .rub li::before{width:7px;height:7px;border:0;border-radius:50%;background:var(--blue);margin-top:9px}
 
 /* 수식 (KaTeX) */
-.katex{font-size:1.08em;line-height:1.2}
+.katex{font-size:1.08em;line-height:1.2;white-space:nowrap}
 .katex-display{margin:10px 0!important;overflow-x:auto;overflow-y:hidden;padding:4px 0}
 .katex-display>.katex{font-size:1.12em}
 .ch .katex{font-size:1.05em}
@@ -279,6 +279,7 @@ input.sync-code{height:46px}
 <div id="app"><div class="empty"><b>불러오는 중</b>잠시만요</div></div>
 <div class="cta" id="cta"></div>
 <script src="vendor/katex/katex.min.js"></script>
+<script src="md.js"></script>
 <script src="data.js"></script>
 <script src="data/t1.js"></script>
 <script src="data/t2.js"></script>
