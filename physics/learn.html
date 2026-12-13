@@ -1,0 +1,997 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>역학과 에너지 개념 학습지</title>
+<link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>
+/* 개념을 처음부터 잡는 학습지. 단원마다
+   핵심 한 줄 → 그림으로 보는 개념 → 따라 해 보기 → 직접 해 보기 → 함정 체크, 정답은 맨 뒤. */
+@page{size:A4;margin:14mm 15mm 16mm}
+:root{--ink:#191f28;--sub:#4e5968;--mute:#8b95a1;--line:#d1d6db;--blue:#3182f6;--blueS:#e8f3ff;--red:#f04452;--redS:#ffeeee;--fill:#f2f4f6}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{font:10.2pt/1.7 "Pretendard Variable",Pretendard,"Noto Sans KR",-apple-system,"Apple SD Gothic Neo",sans-serif;color:var(--ink);word-break:keep-all;overflow-wrap:anywhere;background:#fff}
+@media screen{
+  body{background:#e5e8eb}
+  .sheet{width:210mm;margin:12px auto;background:#fff;padding:14mm 15mm;box-shadow:0 1px 4px rgba(0,0,0,.12)}
+  .bar{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line);padding:10px 16px;display:flex;gap:12px;align-items:center;justify-content:center;font-size:14px}
+  .bar button{font:inherit;font-weight:600;background:var(--blue);color:#fff;border:0;border-radius:10px;padding:8px 16px;cursor:pointer}
+  .bar a{color:var(--sub)}
+}
+@media print{.bar{display:none}.sheet{padding:0}}
+b{font-weight:700}
+sub,sup{font-size:.72em;line-height:0}
+.unit{break-before:page}
+.unit.first{break-before:auto}
+
+/* 표지 */
+.cover .k{color:var(--blue);font-weight:700}
+.cover h1{font-size:24pt;line-height:1.25;letter-spacing:-.02em;margin-top:2px}
+.cover .lead{color:var(--sub);margin-top:6px;font-size:10.5pt}
+.how{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:14px 0}
+.how div{background:var(--fill);border-radius:10px;padding:9px 10px;font-size:8.8pt;color:var(--sub);line-height:1.5}
+.how b{display:block;color:var(--ink);font-size:9.8pt;margin-bottom:2px}
+.plan{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin-top:6px}
+.plan h3{font-size:10.5pt;margin-bottom:4px}
+.plan ol{padding-left:1.3em}
+.plan li{margin:2px 0}
+.mapt{width:100%;border-collapse:collapse;margin-top:12px;font-size:9.3pt}
+.mapt th,.mapt td{border-bottom:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top}
+.mapt th{color:var(--mute);font-weight:600;font-size:8.6pt}
+.mapt td:first-child{font-weight:700;white-space:nowrap}
+.mapt .chk{width:16mm;color:var(--mute);text-align:center}
+
+/* 단원 머리 */
+.uh{display:flex;align-items:baseline;gap:10px;border-bottom:2px solid var(--ink);padding-bottom:6px}
+.uh .no{font-size:20pt;font-weight:800;color:var(--blue);line-height:1}
+.uh h2{font-size:16pt;letter-spacing:-.01em;line-height:1.2}
+.uh .src{margin-left:auto;font-size:8.8pt;color:var(--mute);white-space:nowrap}
+.core{background:var(--blueS);border-radius:10px;padding:10px 14px;margin:10px 0 4px;font-size:11pt;line-height:1.6}
+.core .t{font-size:8.5pt;font-weight:700;color:var(--blue);display:block;letter-spacing:.02em}
+h3.s{font-size:11.5pt;margin:14px 0 4px;display:flex;align-items:center;gap:8px;break-after:avoid}
+h3.s .tg{font-size:8pt;font-weight:700;color:#fff;background:var(--ink);border-radius:5px;padding:1px 6px}
+h3.s .tg.b{background:var(--blue)}
+h3.s .tg.r{background:var(--red)}
+p{margin:3px 0}
+ul.d{padding-left:1.2em;margin:3px 0}
+ul.d li{margin:2px 0}
+.row{display:flex;gap:12px;align-items:flex-start;margin:6px 0;break-inside:avoid}
+.row>*{flex:1;min-width:0}
+.row>.fig{flex:none}
+.fig{display:block;margin:6px auto}
+.fig svg{display:block}
+.cap{font-size:8.3pt;color:var(--mute);text-align:center;margin-top:1px}
+table.k{border-collapse:collapse;width:100%;font-size:9.4pt;margin:6px 0;break-inside:avoid}
+table.k th,table.k td{border:1px solid var(--line);padding:4px 7px;text-align:center;vertical-align:middle}
+table.k th{background:var(--fill);font-weight:700}
+table.k td.l{text-align:left}
+table.k td.in{height:6mm}
+.warn{background:var(--redS);border-radius:8px;padding:7px 12px;margin:6px 0;font-size:9.4pt;break-inside:avoid}
+.warn b:first-child{color:var(--red)}
+.ex{border:1.5px solid var(--ink);border-radius:10px;padding:8px 12px;margin:6px 0;break-inside:avoid}
+.ex .q{font-weight:600}
+.ex ol{padding-left:1.4em;margin-top:4px}
+.ex li{margin:3px 0}
+.ex li::marker{font-weight:700;color:var(--blue)}
+.pr{margin:7px 0 2px;break-inside:avoid}
+.pr .n{display:inline-block;min-width:2.4em;font-weight:800;color:var(--blue)}
+.pr .lv{font-size:7.6pt;font-weight:700;color:var(--mute);border:1px solid var(--line);border-radius:4px;padding:0 4px;margin-left:4px;vertical-align:1px}
+.pr .sub{padding-left:2.4em;margin-top:3px}
+.bk{display:inline-block;border-bottom:1px solid var(--ink);min-width:16mm;height:1.25em;vertical-align:-.25em;margin:0 2px}
+.bk.w{min-width:30mm}
+.bk.s{min-width:10mm}
+.calc{height:var(--h,14mm);margin-left:2.4em;border-left:2px solid var(--fill)}
+.ox{display:grid;grid-template-columns:1fr 18mm;gap:2px 8px;font-size:9.5pt;margin-top:4px}
+.ox span:nth-child(2n){color:var(--mute);text-align:right;letter-spacing:.08em}
+.ox span{border-bottom:1px dotted var(--line);padding:2px 0}
+.next{margin-top:10px;font-size:9pt;color:var(--sub);border-top:1px solid var(--line);padding-top:6px}
+.next b{color:var(--blue)}
+
+/* 정답 */
+.ans{columns:2;column-gap:8mm;font-size:8.9pt;line-height:1.6}
+.ans h4{font-size:10pt;color:var(--blue);margin:8px 0 2px;break-after:avoid}
+.ans h4:first-child{margin-top:0}
+.ans p{break-inside:avoid;margin:2px 0}
+.ans p b{margin-right:3px}
+</style>
+</head>
+<body>
+<div class="bar"><button onclick="print()">인쇄하기</button><span>A4 · 배경 그래픽 켜기를 권장해요</span><a href="./">← 앱으로</a></div>
+<div class="sheet" id="doc">
+
+<!-- ================= 표지 ================= -->
+<section class="cover">
+  <p class="k">역학과 에너지 시험 · 12월 14일</p>
+  <h1>개념 잡는 학습지</h1>
+  <p class="lead">공식을 외우기 전에 <b>왜 그렇게 되는지</b>부터. 단원마다 그림 한 장으로 개념을 보고, 손으로 따라 풀고, 쉬운 문제부터 한 칸씩 올라가요.</p>
+  <div class="how">
+    <div><b>① 핵심 한 줄</b>이 단원에서 딱 하나만 기억한다면</div>
+    <div><b>② 개념 그림</b>그림을 보면서 글을 읽어요</div>
+    <div><b>③ 따라 해 보기</b>풀이를 가리고 직접 써 봐요</div>
+    <div><b>④ 직접 해 보기</b>★ 쉬움 → ★★★ 시험 수준</div>
+    <div><b>⑤ 함정 체크</b>자주 틀리는 것만 O·X로</div>
+  </div>
+  <div class="plan">
+    <h3>시험 전까지 이렇게</h3>
+    <ol>
+      <li><b>오늘 오전</b>: 1~3단원(열역학). 단원 하나에 40분 정도. 틀린 건 정답을 보기 전에 개념 부분을 다시 읽어요.</li>
+      <li><b>오늘 오후</b>: 4~8단원(파동과 소리). 4·5단원은 그래프, 6~8단원은 식 하나씩만 확실히.</li>
+      <li><b>오늘 밤</b>: 앱의 '문제 풀기'에서 강조 문제. 막히면 이 학습지의 같은 단원으로 돌아와요.</li>
+      <li><b>내일 아침</b>: 단원마다 '핵심 한 줄'과 '함정 체크'만 다시 훑어요.</li>
+    </ol>
+  </div>
+  <table class="mapt">
+    <tr><th>단원</th><th>이것만은 꼭</th><th>강조 문제</th><th class="chk">다 했나</th></tr>
+    <tr><td>1 열역학 제1법칙</td><td>Q = ΔU + W, 부호 정하기, P–V 넓이 = 일</td><td>2단원 3·7·10·13</td><td class="chk">□</td></tr>
+    <tr><td>2 순환 과정과 열기관</td><td>한 바퀴 ΔU = 0, 효율 = W / 흡수한 열</td><td>2단원 23·27·28·30</td><td class="chk">□</td></tr>
+    <tr><td>3 제2법칙과 엔트로피</td><td>저절로는 한 방향, T–S 넓이 = 열</td><td>2단원 38·42·44</td><td class="chk">□</td></tr>
+    <tr><td>4 단진동</td><td>평형점은 빠르고 끝점은 힘이 세다, T = 2π√(m/k)</td><td>3단원 6·7·11·19</td><td class="chk">□</td></tr>
+    <tr><td>5 파동의 표현</td><td>가로축이 x면 λ, t면 T. v = λ/T</td><td>3단원 24·27·30·35</td><td class="chk">□</td></tr>
+    <tr><td>6 도플러 효과</td><td>가까워지면 높게. 음원이 움직이면 파장이 바뀐다</td><td>3단원 38·43·49·52</td><td class="chk">□</td></tr>
+    <tr><td>7 소리의 간섭</td><td>경로차가 λ의 정수배면 보강, 반정수배면 상쇄</td><td>3단원 58·61·64</td><td class="chk">□</td></tr>
+    <tr><td>8 정상파</td><td>끝을 먼저 정한다 (고정·닫힌 끝 = 마디, 열린 끝 = 배)</td><td>3단원 68·70·82·84</td><td class="chk">□</td></tr>
+  </table>
+</section>
+
+<!-- ================= 1. 열역학 제1법칙 ================= -->
+<section class="unit">
+  <div class="uh"><span class="no">1</span><h2>열역학 제1법칙</h2><span class="src">2단원 3·7·10·13번</span></div>
+  <div class="core"><span class="t">핵심 한 줄</span><b>Q = ΔU + W</b> : 기체가 받은 열(Q)은 온도 올리기(ΔU)와 밖으로 일하기(W)에 나눠 쓴다.</div>
+
+  <h3 class="s"><span class="tg">개념 ①</span>통장으로 생각하기</h3>
+  <div class="row">
+    <div>
+      <p>기체를 통장이라고 생각해요. <b>열 Q는 입금</b>, 기체가 밖으로 <b>한 일 W는 지출</b>, <b>ΔU는 잔고 변화</b>예요. 입금 = 잔고 변화 + 지출이니까 Q = ΔU + W.</p>
+      <ul class="d">
+        <li><b>ΔU</b>는 <b>온도만</b> 보고 정해요. 온도가 오르면 +, 내리면 −, 같으면 0. (이상 기체의 내부 에너지는 온도만의 함수)</li>
+        <li><b>W</b>는 <b>부피만</b> 보고 정해요. 부피가 늘면(팽창) +, 줄면(압축) −, 그대로면 0.</li>
+        <li><b>Q</b>는 마지막에 Q = ΔU + W로 계산해요. +면 흡수, −면 방출.</li>
+      </ul>
+    </div>
+    <table class="k" style="flex:none;width:62mm">
+      <tr><th></th><th>+</th><th>−</th></tr>
+      <tr><th>Q</th><td>흡수</td><td>방출</td></tr>
+      <tr><th>W</th><td>팽창</td><td>압축</td></tr>
+      <tr><th>ΔU</th><td>온도↑</td><td>온도↓</td></tr>
+    </table>
+  </div>
+
+  <h3 class="s"><span class="tg">개념 ②</span>P–V 그래프 한 장에 다 들어 있다</h3>
+  <div class="row">
+    <div class="fig" data-fig="pv4"></div>
+    <div>
+      <ul class="d">
+        <li><b>온도</b>: PV = nRT라서 <b>PV가 클수록</b>(오른쪽 위로 갈수록) 온도가 높아요.</li>
+        <li><b>일</b>: 그래프 <b>아래 넓이</b> = 기체가 한 일. 같은 부피만큼 팽창해도 압력이 높은 길일수록 일이 커요.</li>
+        <li><b>단원자 이상 기체</b>: U = (3/2)nRT = <b>(3/2)PV</b>. 그래서 ΔU = (3/2)Δ(PV).</li>
+        <li>A에서 출발하는 네 가지 길: 등적(위로), 등압(옆으로), 등온(완만한 곡선), 단열(더 가파른 곡선).</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3 class="s"><span class="tg">개념 ③</span>과정 4가지: 무엇이 0이 되나</h3>
+  <table class="k">
+    <tr><th>과정</th><th>조건</th><th>0이 되는 것</th><th>그래서</th><th>단원자 기체 계산</th></tr>
+    <tr><td>등적</td><td>부피 일정</td><td>W = 0</td><td>Q = ΔU</td><td class="l">Q = (3/2)V·ΔP</td></tr>
+    <tr><td>등압</td><td>압력 일정</td><td>없음</td><td>Q = ΔU + W</td><td class="l">W = PΔV, ΔU = (3/2)PΔV, Q = (5/2)PΔV</td></tr>
+    <tr><td>등온</td><td>온도 일정</td><td>ΔU = 0</td><td>Q = W</td><td class="l">팽창하면 일한 만큼 열 흡수</td></tr>
+    <tr><td>단열</td><td>열 출입 없음</td><td>Q = 0</td><td>ΔU = −W</td><td class="l">팽창하면 온도↓, 압축하면 온도↑</td></tr>
+  </table>
+
+  <h3 class="s"><span class="tg b">따라 해 보기</span>등압 팽창 한 번 계산하기</h3>
+  <div class="ex">
+    <p class="q">단원자 이상 기체가 압력 P₀로 일정하게 유지되며 부피가 V₀에서 3V₀가 되었다. W, ΔU, Q는?</p>
+    <ol>
+      <li>부피가 늘었다 → 팽창 → W는 +. W = PΔV = P₀ × 2V₀ = <b>2P₀V₀</b></li>
+      <li>PV가 P₀V₀ → 3P₀V₀으로 커졌다 → 온도↑ → ΔU = (3/2)Δ(PV) = (3/2) × 2P₀V₀ = <b>3P₀V₀</b></li>
+      <li>Q = ΔU + W = 3P₀V₀ + 2P₀V₀ = <b>5P₀V₀</b> (흡수). 확인: (5/2)PΔV = (5/2) × P₀ × 2V₀ = 5P₀V₀ ✓</li>
+    </ol>
+  </div>
+
+  <h3 class="s"><span class="tg">직접 해 보기</span></h3>
+  <div class="pr"><span class="n">1-1</span>부호표를 채우세요. (+, −, 0)<span class="lv">★</span>
+    <table class="k" style="margin-top:4px">
+      <tr><th>과정</th><th>온도 변화</th><th>W</th><th>ΔU</th><th>Q</th></tr>
+      <tr><td>등적 가열</td><td class="in"></td><td></td><td></td><td></td></tr>
+      <tr><td>등압 팽창</td><td class="in"></td><td></td><td></td><td></td></tr>
+      <tr><td>등온 팽창</td><td class="in"></td><td></td><td></td><td></td></tr>
+      <tr><td>단열 압축</td><td class="in"></td><td></td><td></td><td></td></tr>
+      <tr><td>등압 압축</td><td class="in"></td><td></td><td></td><td></td></tr>
+    </table>
+  </div>
+  <div class="pr"><span class="n">1-2</span>기체가 등온 팽창하면서 밖으로 300 J의 일을 했다. ΔU = <span class="bk"></span>, Q = <span class="bk"></span> (흡수 / 방출)<span class="lv">★</span></div>
+  <div class="pr"><span class="n">1-3</span>기체가 단열 압축되면서 200 J의 일을 받았다. ΔU = <span class="bk"></span>, 온도는 (오른다 / 내린다)<span class="lv">★</span></div>
+  <div class="pr"><span class="n">1-4</span>단원자 이상 기체가 부피 2V₀로 일정한 채 압력이 P₀에서 3P₀가 되었다. W, ΔU, Q를 P₀V₀로 나타내세요.<span class="lv">★★</span></div>
+  <div class="calc" style="--h:11mm"></div>
+  <div class="pr"><span class="n">1-5</span>단원자 이상 기체가 압력 2P₀로 일정한 채 부피가 V₀에서 3V₀가 되었다. W, ΔU, Q는?<span class="lv">★★</span></div>
+  <div class="calc" style="--h:11mm"></div>
+  <div class="pr"><span class="n">1-6</span>기체의 절대 온도가 4배가 되면 분자의 평균 운동 에너지는 <span class="bk s"></span>배, 평균 속력은 <span class="bk s"></span>배이다.<span class="lv">★★</span></div>
+  <div class="pr"><span class="n">1-7</span><b>피스톤 힘의 평형</b> (13번 유형) 단면적 S, 질량 m인 피스톤이 연직 실린더 위에 정지해 있고, 바깥은 대기압 P₀이다. 피스톤에 작용하는 힘을 그림으로 그리고 기체의 압력 P를 구하세요. 피스톤을 실이 위로 T의 힘으로 당기고 있다면 P는?<span class="lv">★★</span></div>
+  <div class="row" style="margin-left:2.4em"><div class="fig" data-fig="piston"></div><div class="calc" style="--h:24mm;margin-left:0"></div></div>
+  <div class="pr"><span class="n">1-8</span><b>연결된 두 기체</b> (7번 유형) 막대로 연결된 두 피스톤(단면적 같음) 양쪽에 기체 A, B가 있다. A에 열을 천천히 가하고 B는 온도를 일정하게 유지한다.<span class="lv">★★★</span>
+    <div class="sub">① 피스톤이 정지해 있을 때마다 P<sub>A</sub>와 P<sub>B</sub>의 관계: <span class="bk w"></span></div>
+    <div class="sub">② B의 부피는 (커진다 / 작아진다), B의 ΔU = <span class="bk s"></span>, B는 열을 (흡수 / 방출)한다.</div>
+    <div class="sub">③ A가 한 일은 B가 <span class="bk w"></span>과 같다.</div>
+  </div>
+
+  <h3 class="s"><span class="tg r">함정 체크</span></h3>
+  <div class="ox">
+    <span>온도가 일정한 기체는 열을 주고받지 않는다.</span><span>( O · X )</span>
+    <span>부피가 그대로면 기체가 한 일은 0이다.</span><span>( O · X )</span>
+    <span>단열 팽창하면 기체의 온도가 올라간다.</span><span>( O · X )</span>
+    <span>부피가 같은 두 상태는 온도도 같다.</span><span>( O · X )</span>
+  </div>
+  <p class="next">이 단원을 마쳤으면 → 앱의 <b>열역학 제1법칙</b> 강조 문제(3·7·10·13번)</p>
+</section>
+
+<!-- ================= 2. 순환 과정과 열기관 ================= -->
+<section class="unit">
+  <div class="uh"><span class="no">2</span><h2>순환 과정과 열기관</h2><span class="src">2단원 23·27·28·30번</span></div>
+  <div class="core"><span class="t">핵심 한 줄</span>한 바퀴 돌아 제자리면 <b>ΔU = 0</b>. 그래서 <b>흡수한 열 − 방출한 열 = 한 일 = 그래프로 둘러싸인 넓이</b>.</div>
+
+  <h3 class="s"><span class="tg">개념 ①</span>열기관은 열을 일로 바꾸는 기계</h3>
+  <div class="row">
+    <div class="fig" data-fig="engine"></div>
+    <div>
+      <ul class="d">
+        <li>고열원에서 열 <b>Q₁</b>을 받아, 일 <b>W</b>를 하고, 남은 열 <b>Q₂</b>를 저열원에 버려요. <b>Q₁ = W + Q₂</b></li>
+        <li><b>열효율 e = W / Q₁ = 1 − Q₂ / Q₁</b>. 받은 열 중 일로 바뀐 비율이에요.</li>
+        <li>Q₂는 절대 0이 될 수 없어요 → 효율 100%인 열기관은 없다 (3단원 제2법칙).</li>
+      </ul>
+      <div class="warn"><b>가장 많이 틀리는 것</b> 분모 Q₁에는 <b>열을 흡수하는 과정만</b> 더해요. 방출한 열을 빼고 넣으면 틀려요.</div>
+    </div>
+  </div>
+
+  <h3 class="s"><span class="tg">개념 ②</span>P–V 그래프 위의 한 바퀴</h3>
+  <div class="row">
+    <div class="fig" data-fig="cycle"></div>
+    <div>
+      <ul class="d">
+        <li>한 바퀴 돌면 처음 상태로 돌아오니 온도도 처음과 같아요 → <b>ΔU<sub>한 바퀴</sub> = 0</b> → Q<sub>알짜</sub> = W<sub>알짜</sub></li>
+        <li><b>시계 방향</b>: 위쪽 길(압력 높음)에서 팽창하고 아래쪽 길에서 압축 → 한 일 &gt; 받은 일 → <b>열기관 (W &gt; 0)</b></li>
+        <li>둘러싸인 <b>넓이 = 한 바퀴 동안 한 알짜 일</b></li>
+        <li>과정 하나씩: 앞 단원의 표로 W, ΔU, Q를 구하고, <b>Q &gt; 0인 것만 더해서 Q₁</b>.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3 class="s"><span class="tg">개념 ③</span>다른 그래프를 P–V로 바꿔 읽기</h3>
+  <table class="k">
+    <tr><th>그래프 모양</th><th>뜻</th><th>이유</th></tr>
+    <tr><td>V–T 그래프에서 <b>원점을 지나는 직선</b></td><td>등압</td><td class="l">V = (nR/P)T → 기울기가 일정 = P 일정. 기울기가 작을수록 압력이 크다</td></tr>
+    <tr><td>P–T 그래프에서 <b>원점을 지나는 직선</b></td><td>등적</td><td class="l">P = (nR/V)T → V 일정. 기울기가 작을수록 부피가 크다</td></tr>
+    <tr><td>어느 그래프든 <b>T가 일정한 선</b></td><td>등온</td><td class="l">ΔU = 0 → Q = W</td></tr>
+  </table>
+
+  <h3 class="s"><span class="tg b">따라 해 보기</span>네모난 순환 과정의 효율</h3>
+  <div class="ex">
+    <p class="q">단원자 이상 기체가 위 그림처럼 A(P₀, V₀) → B(2P₀, V₀) → C(2P₀, 2V₀) → D(P₀, 2V₀) → A로 순환한다. 열효율은?</p>
+    <ol>
+      <li>A→B 등적: W = 0, ΔU = (3/2)(2P₀V₀ − P₀V₀) = 1.5P₀V₀ → Q = <b>+1.5P₀V₀ (흡수)</b></li>
+      <li>B→C 등압 팽창: Q = (5/2) × 2P₀ × V₀ = <b>+5P₀V₀ (흡수)</b></li>
+      <li>C→D 등적: Q = ΔU = (3/2)(2P₀V₀ − 4P₀V₀) = <b>−3P₀V₀ (방출)</b></li>
+      <li>D→A 등압 압축: Q = (5/2) × P₀ × (−V₀) = <b>−2.5P₀V₀ (방출)</b></li>
+      <li>W = 넓이 = P₀ × V₀ = P₀V₀. 확인: 흡수 6.5 − 방출 5.5 = 1 ✓ → e = W/Q₁ = 1/6.5 = <b>2/13</b></li>
+    </ol>
+  </div>
+
+  <h3 class="s"><span class="tg">직접 해 보기</span></h3>
+  <div class="pr"><span class="n">2-1</span>열효율이 0.25인 열기관이 한 번 순환하는 동안 400 J의 열을 흡수한다. 한 일 W = <span class="bk"></span>, 버린 열 Q₂ = <span class="bk"></span><span class="lv">★</span></div>
+  <div class="pr"><span class="n">2-2</span>한 번 순환하는 동안 Q₁ = 500 J을 흡수하고 Q₂ = 350 J을 방출한다. W = <span class="bk"></span>, e = <span class="bk"></span><span class="lv">★</span></div>
+  <div class="pr"><span class="n">2-3</span>빈칸: V–T 그래프에서 원점을 지나는 직선은 <span class="bk"></span> 과정, P–T 그래프에서 원점을 지나는 직선은 <span class="bk"></span> 과정이다.<span class="lv">★</span></div>
+  <div class="pr"><span class="n">2-4</span>단원자 이상 기체가 A(P₀, V₀) → B(3P₀, V₀) → C(3P₀, 2V₀) → D(P₀, 2V₀) → A로 순환한다.<span class="lv">★★★</span>
+    <div class="sub">① 그래프를 그리고 한 바퀴 동안 한 일 W를 넓이로 구하세요.</div>
+    <div class="sub">② 과정마다 Q를 구하고 흡수(+)인 것만 더해 Q₁을 구하세요.</div>
+    <div class="sub">③ 열효율 e = ?</div>
+  </div>
+  <div class="row" style="margin-left:2.4em"><div class="fig" data-fig="grid"></div><div class="calc" style="--h:44mm;margin-left:0"></div></div>
+  <div class="pr"><span class="n">2-5</span>어떤 순환 과정에서 기체가 흡수한 열의 합이 Q₁, 방출한 열의 합이 Q₂이다. 한 바퀴 동안 ΔU = <span class="bk s"></span>, 한 일 = <span class="bk"></span><span class="lv">★★</span></div>
+
+  <h3 class="s"><span class="tg r">함정 체크</span></h3>
+  <div class="ox">
+    <span>순환 과정에서 한 바퀴 동안 내부 에너지 변화는 0이다.</span><span>( O · X )</span>
+    <span>열효율의 분모에는 흡수한 열과 방출한 열을 모두 더한다.</span><span>( O · X )</span>
+    <span>P–V 그래프에서 시계 방향으로 도는 순환 과정은 외부에 양(+)의 일을 한다.</span><span>( O · X )</span>
+    <span>V–T 그래프에서 원점을 지나는 직선의 기울기가 클수록 압력이 크다.</span><span>( O · X )</span>
+  </div>
+  <p class="next">이 단원을 마쳤으면 → 앱의 <b>순환 과정과 열기관</b> 강조 문제(23·27·28·30번)</p>
+</section>
+
+<!-- ================= 3. 제2법칙 ================= -->
+<section class="unit">
+  <div class="uh"><span class="no">3</span><h2>열역학 제2법칙과 엔트로피</h2><span class="src">2단원 38·42·44번</span></div>
+  <div class="core"><span class="t">핵심 한 줄</span>자연은 <b>저절로는 한 방향</b>으로만 간다. 열은 고온 → 저온, 엔트로피(무질서)는 <b>늘어나는</b> 쪽.</div>
+
+  <h3 class="s"><span class="tg">개념 ①</span>제2법칙의 세 가지 얼굴</h3>
+  <ul class="d">
+    <li><b>열의 방향</b>: 열은 <b>저절로</b> 고온에서 저온으로만 흐른다. (냉장고는 저온 → 고온으로 옮기지만, <b>전기로 일을 해 주기 때문에</b> 가능 → 제2법칙 위배 아님)</li>
+    <li><b>열기관</b>: 받은 열을 <b>전부</b> 일로 바꿀 수 없다 → 열효율 100%는 불가능 (제1법칙은 만족하는데도 불가능).</li>
+    <li><b>엔트로피</b>: 고립된 계에서 자연 현상은 엔트로피가 <b>증가</b>하는 방향으로 일어난다. 이런 과정을 <b>비가역</b> 과정이라 한다.</li>
+  </ul>
+
+  <h3 class="s"><span class="tg">개념 ②</span>자유 팽창: Q = 0인데 엔트로피는 늘어난다</h3>
+  <div class="row">
+    <div class="fig" data-fig="free"></div>
+    <div>
+      <p>단열된 상자에서 칸막이를 빼면 기체가 진공 쪽으로 퍼져요.</p>
+      <ul class="d">
+        <li>미는 상대(피스톤)가 없으니 <b>W = 0</b>, 단열이니 <b>Q = 0</b></li>
+        <li>→ ΔU = 0 → <b>온도 그대로</b>. 부피 2배 → 압력 절반 (PV = nRT)</li>
+        <li>기체가 저절로 다시 왼쪽에 모이지는 않는다 → <b>비가역, 엔트로피 증가</b></li>
+      </ul>
+    </div>
+  </div>
+
+  <h3 class="s"><span class="tg">개념 ③</span>T–S 그래프: 넓이 = 열</h3>
+  <div class="row">
+    <div class="fig" data-fig="ts"></div>
+    <div>
+      <ul class="d">
+        <li>천천히(가역적으로) 열 Q를 받으면 엔트로피 변화 <b>ΔS = Q / T</b> → <b>Q = T·ΔS</b> = T–S 그래프 아래 <b>넓이</b></li>
+        <li><b>수평선</b>(T 일정) = 등온. <b>오른쪽</b>(S 증가)으로 가면 열 <b>흡수</b>, 왼쪽이면 <b>방출</b>.</li>
+        <li><b>수직선</b>(S 일정) = <b>단열</b> (가역 단열은 Q = 0 → ΔS = 0)</li>
+        <li>왼쪽 그림처럼 직사각형으로 돌면 <b>카르노 기관</b>: 둘러싸인 넓이 = W, e = 1 − T<sub>L</sub>/T<sub>H</sub></li>
+      </ul>
+    </div>
+  </div>
+
+  <h3 class="s"><span class="tg b">따라 해 보기</span>T–S 직사각형</h3>
+  <div class="ex">
+    <p class="q">기체가 T–S 그래프에서 (S₁, 400 K) → (S₂, 400 K) → (S₂, 300 K) → (S₁, 300 K) → 처음으로 순환한다. S₂ − S₁ = 2 J/K일 때 효율은?</p>
+    <ol>
+      <li>위쪽 수평선(오른쪽으로): 흡수 Q₁ = 400 × 2 = <b>800 J</b></li>
+      <li>아래쪽 수평선(왼쪽으로): 방출 Q₂ = 300 × 2 = <b>600 J</b>. 양옆 수직선은 단열이라 Q = 0</li>
+      <li>W = 800 − 600 = <b>200 J</b> (= 직사각형 넓이), e = 200/800 = <b>0.25</b> = 1 − 300/400 ✓</li>
+    </ol>
+  </div>
+
+  <h3 class="s"><span class="tg">직접 해 보기</span></h3>
+  <div class="pr"><span class="n">3-1</span>자유 팽창 표를 채우세요. (부피가 2배가 되는 경우)<span class="lv">★</span>
+    <table class="k" style="margin-top:4px"><tr><th>W</th><th>Q</th><th>ΔU</th><th>온도</th><th>압력</th><th>엔트로피</th></tr><tr><td class="in"></td><td></td><td></td><td></td><td></td><td></td></tr></table>
+  </div>
+  <div class="pr"><span class="n">3-2</span>300 K로 일정한 기체가 600 J의 열을 천천히 흡수했다. 엔트로피 변화 ΔS = <span class="bk"></span><span class="lv">★</span></div>
+  <div class="pr"><span class="n">3-3</span>T–S 직사각형 순환에서 T<sub>H</sub> = 500 K, T<sub>L</sub> = 400 K, S₂ − S₁ = 3 J/K. Q₁ = <span class="bk"></span>, Q₂ = <span class="bk"></span>, W = <span class="bk"></span>, e = <span class="bk"></span><span class="lv">★★</span></div>
+  <div class="pr"><span class="n">3-4</span>T–S 그래프에서 기체가 S가 일정한 채 온도가 내려가는 과정은 어떤 과정인가? <span class="bk w"></span> 이때 Q = <span class="bk s"></span><span class="lv">★★</span></div>
+  <div class="pr"><span class="n">3-5</span>"열효율이 100%인 열기관은 에너지 보존 법칙에 어긋나서 만들 수 없다." 이 말에서 틀린 부분을 고쳐 쓰세요.<span class="lv">★★★</span></div>
+  <div class="calc" style="--h:12mm"></div>
+  <div class="pr"><span class="n">3-6</span>뜨거운 물과 찬물을 섞어 미지근해졌다. 이 과정은 (가역 / 비가역)이고, 전체 엔트로피는 (증가 / 감소 / 일정)한다.<span class="lv">★</span></div>
+
+  <h3 class="s"><span class="tg r">함정 체크</span></h3>
+  <div class="ox">
+    <span>냉장고는 열을 저온에서 고온으로 옮기므로 제2법칙을 위배한다.</span><span>( O · X )</span>
+    <span>자유 팽창에서는 열 출입이 없으므로 엔트로피도 변하지 않는다.</span><span>( O · X )</span>
+    <span>T–S 그래프에서 수직선은 단열 과정이다.</span><span>( O · X )</span>
+    <span>제1법칙을 만족하는 과정은 모두 실제로 일어날 수 있다.</span><span>( O · X )</span>
+  </div>
+  <p class="next">이 단원을 마쳤으면 → 앱의 <b>열역학 제2법칙과 엔트로피</b> 강조 문제(38·42·44번)</p>
+</section>
+
+<!-- ================= 4. 단진동 ================= -->
+<section class="unit">
+  <div class="uh"><span class="no">4</span><h2>단진동</h2><span class="src">3단원 6·7·11·19번</span></div>
+  <div class="core"><span class="t">핵심 한 줄</span>복원력 F = −kx. <b>평형점(가운데)에서 속력 최대·힘 0</b>, <b>양 끝에서 속력 0·힘 최대</b>.</div>
+
+  <h3 class="s"><span class="tg">개념 ①</span>위치마다 무엇이 최대인가</h3>
+  <div class="fig" data-fig="spring"></div>
+  <table class="k">
+    <tr><th>위치</th><th>x = −A (왼쪽 끝)</th><th>x = 0 (평형점)</th><th>x = +A (오른쪽 끝)</th></tr>
+    <tr><th>속력</th><td>0</td><td><b>최대 v = Aω</b></td><td>0</td></tr>
+    <tr><th>가속도·알짜힘</th><td><b>최대</b>, 오른쪽(+) 방향</td><td>0</td><td><b>최대</b>, 왼쪽(−) 방향</td></tr>
+    <tr><th>운동 에너지</th><td>0</td><td>최대 = 전체 E</td><td>0</td></tr>
+    <tr><th>탄성 퍼텐셜 에너지</th><td>최대 = (1/2)kA²</td><td>0</td><td>최대</td></tr>
+  </table>
+  <p>가속도는 항상 <b>평형점을 향하고</b> 변위에 비례해요: a = −ω²x. 에너지는 보존: (1/2)kA² = (1/2)kx² + (1/2)mv².</p>
+
+  <h3 class="s"><span class="tg">개념 ②</span>주기는 질량과 용수철로만 정해진다</h3>
+  <div class="row">
+    <div>
+      <ul class="d">
+        <li><b>ω = √(k/m)</b>, <b>T = 2π√(m/k)</b>. 진폭 A와 <b>무관</b>해요.</li>
+        <li>최대 속력 <b>v<sub>max</sub> = Aω</b>, 최대 가속도 <b>a<sub>max</sub> = Aω²</b></li>
+        <li>단진자: <b>T = 2π√(L/g)</b>. 질량·진폭(작을 때)과 무관.</li>
+        <li>연직 용수철: 평형 위치는 <b>mg/k</b>만큼 늘어난 곳. 그 점을 중심으로 진동하고 주기는 수평일 때와 같아요.</li>
+        <li><b>속도–변위 그래프</b>는 타원: 가로 절편 = A, 세로 절편 = v<sub>max</sub> → <b>ω = v<sub>max</sub> / A</b> (19번)</li>
+      </ul>
+    </div>
+    <div class="fig" data-fig="shm"></div>
+  </div>
+
+  <h3 class="s"><span class="tg b">따라 해 보기</span></h3>
+  <div class="ex">
+    <p class="q">질량 2 kg인 물체가 용수철 상수 50 N/m인 용수철에 매달려 진폭 0.1 m로 단진동한다.</p>
+    <ol>
+      <li>ω = √(k/m) = √(50/2) = <b>5 rad/s</b> → T = 2π/ω = <b>2π/5 s</b> (약 1.26 s)</li>
+      <li>최대 속력 = Aω = 0.1 × 5 = <b>0.5 m/s</b> (평형점에서)</li>
+      <li>최대 가속도 = Aω² = 0.1 × 25 = <b>2.5 m/s²</b> (양 끝에서). 최대 힘 = kA = <b>5 N</b> (= m·a<sub>max</sub> ✓)</li>
+    </ol>
+  </div>
+
+  <h3 class="s"><span class="tg">직접 해 보기</span></h3>
+  <div class="pr"><span class="n">4-1</span>주기 T는 어떻게 되나? k만 4배 → <span class="bk s"></span>배, m만 4배 → <span class="bk s"></span>배, 진폭만 2배 → <span class="bk s"></span>배 (이때 최대 속력은 <span class="bk s"></span>배)<span class="lv">★</span></div>
+  <div class="pr"><span class="n">4-2</span>단진동하는 물체의 가속도가 0인 곳은 <span class="bk w"></span>이고, 속력이 0인 곳은 <span class="bk w"></span>이다.<span class="lv">★</span></div>
+  <div class="pr"><span class="n">4-3</span>m = 0.5 kg, k = 50 N/m, A = 0.2 m. ω = <span class="bk"></span>, v<sub>max</sub> = <span class="bk"></span>, a<sub>max</sub> = <span class="bk"></span><span class="lv">★★</span></div>
+  <div class="calc"></div>
+  <div class="pr"><span class="n">4-4</span>x = A/2인 곳에서 운동 에너지는 전체 에너지의 몇 배인가? 그때 속력은 v<sub>max</sub>의 몇 배인가? (힌트: (1/2)kA² = (1/2)kx² + E<sub>k</sub>)<span class="lv">★★</span></div>
+  <div class="calc"></div>
+  <div class="pr"><span class="n">4-5</span>질량 0.5 kg인 물체를 용수철 상수 50 N/m인 용수철에 연직으로 매달았다. 평형 위치에서 용수철이 늘어난 길이 = <span class="bk"></span> (g = 10 m/s²)<span class="lv">★★</span></div>
+  <div class="pr"><span class="n">4-6</span><b>속도–변위 타원</b> (19번 유형) 물체 A의 그래프는 가로 절편이 ±2x₀, 세로 절편이 ±v₀이다. A의 진폭 = <span class="bk"></span>, ω = <span class="bk"></span>, 주기 = <span class="bk"></span>. 같은 용수철에서 질량이 4배인 물체 B를 같은 진폭으로 진동시키면 B의 최대 속력 = <span class="bk"></span><span class="lv">★★★</span></div>
+  <div class="calc"></div>
+
+  <h3 class="s"><span class="tg r">함정 체크</span></h3>
+  <div class="ox">
+    <span>진폭을 크게 하면 단진동의 주기도 길어진다.</span><span>( O · X )</span>
+    <span>평형점에서 물체에 작용하는 알짜힘은 0이다.</span><span>( O · X )</span>
+    <span>단진자의 주기는 추의 질량이 클수록 길다.</span><span>( O · X )</span>
+    <span>연직 용수철 진자의 진동 중심은 용수철의 원래 길이 위치이다.</span><span>( O · X )</span>
+  </div>
+  <p class="next">이 단원을 마쳤으면 → 앱의 <b>단진동</b> 강조 문제(6·7·11·19번)</p>
+</section>
+
+<!-- ================= 5. 파동의 표현 ================= -->
+<section class="unit">
+  <div class="uh"><span class="no">5</span><h2>파동의 표현</h2><span class="src">3단원 24·27·30·35번</span></div>
+  <div class="core"><span class="t">핵심 한 줄</span>그래프를 보면 <b>가로축부터</b>. x축이면 마루 사이 = <b>파장 λ</b>, t축이면 마루 사이 = <b>주기 T</b>. 그리고 <b>v = λ/T = fλ</b>.</div>
+
+  <h3 class="s"><span class="tg">개념 ①</span>두 그래프는 다른 사진이다</h3>
+  <div class="row">
+    <div><div class="fig" data-fig="yx"></div><p class="cap">(가) 위치–변위: 어느 순간 찍은 <b>사진</b></p></div>
+    <div><div class="fig" data-fig="yt"></div><p class="cap">(나) 시간–변위: 한 점을 찍은 <b>동영상</b></p></div>
+  </div>
+  <ul class="d">
+    <li>(가)에서 마루와 마루 사이 = <b>λ = 4 m</b>, 높이 = <b>진폭 2 cm</b>. (나)에서 마루와 마루 사이 = <b>T = 2 s</b>.</li>
+    <li>매질의 각 점은 <b>제자리에서 위아래로</b>만 움직이고, 파동(모양)만 옆으로 간다. 한 주기 동안 파동은 한 파장만큼 간다 → v = λ/T = 4/2 = 2 m/s.</li>
+  </ul>
+
+  <h3 class="s"><span class="tg">개념 ②</span>점이 위로 가나 아래로 가나: "살짝 밀어 보기"</h3>
+  <div class="row">
+    <div>
+      <p>(가)의 파동이 <b>+x 방향</b>으로 간다면, 파형 전체를 오른쪽으로 <b>살짝 밀어</b> 그려 봐요. 각 점이 새 파형에서 어디에 있는지 보면 돼요.</p>
+      <ul class="d">
+        <li>P (x = 2 m): 왼쪽의 마루가 다가온다 → <b>위로</b></li>
+        <li>Q (x = 1 m, 마루): 맨 꼭대기 → <b>순간 정지</b> (곧 내려감)</li>
+        <li>R (x = 4 m): 왼쪽의 골이 다가온다 → <b>아래로</b></li>
+      </ul>
+      <p>거꾸로 <b>점의 운동 방향을 알려 주고 진행 방향을 묻는</b> 문제(24번)도 같은 방법으로 두 방향을 다 밀어 보고 맞는 쪽을 골라요.</p>
+    </div>
+    <div class="fig" data-fig="shift"></div>
+  </div>
+
+  <h3 class="s"><span class="tg">개념 ③</span>매질이 바뀌면 진동수는 그대로</h3>
+  <ul class="d">
+    <li>진동수 f는 <b>파원</b>이 정한다 → 매질이 바뀌어도 <b>f는 그대로</b>. 속력 v는 <b>매질</b>이 정한다.</li>
+    <li>v = fλ에서 f가 같으니 <b>λ ∝ v</b>: 속력이 2배인 매질로 가면 파장도 2배 (35번).</li>
+    <li>횡파: 진동 방향 ⊥ 진행 방향 (줄, 빛). 종파: 진동 방향 ∥ 진행 방향 (<b>소리</b>, 소한 곳과 밀한 곳).</li>
+  </ul>
+
+  <h3 class="s"><span class="tg">직접 해 보기</span></h3>
+  <div class="pr"><span class="n">5-1</span>어떤 파동의 위치–변위 그래프에서 이웃한 마루 사이 거리가 6 m이고, 한 점의 시간–변위 그래프에서 이웃한 마루 사이가 3 s이다. λ = <span class="bk"></span>, T = <span class="bk"></span>, f = <span class="bk"></span>, v = <span class="bk"></span><span class="lv">★</span></div>
+  <div class="pr"><span class="n">5-2</span>위 (가)의 파동이 <b>−x 방향</b>으로 진행한다면 P는 <span class="bk"></span>로, R는 <span class="bk"></span>로 움직인다.<span class="lv">★★</span></div>
+  <div class="pr"><span class="n">5-3</span>위 (가)에서 P가 <b>아래로</b> 움직이고 있다면 파동의 진행 방향은? <span class="bk"></span><span class="lv">★★</span></div>
+  <div class="pr"><span class="n">5-4</span>(가)에서 P와 R는 <span class="bk s"></span>파장만큼 떨어져 있어서, 언제나 (같은 / 반대) 방향으로 움직인다.<span class="lv">★★</span></div>
+  <div class="pr"><span class="n">5-5</span>진동수 5 Hz인 파동이 속력 10 m/s인 매질 I에서 속력 20 m/s인 매질 II로 들어간다. 매질 II에서 f = <span class="bk"></span>, λ = <span class="bk"></span><span class="lv">★★</span></div>
+  <div class="pr"><span class="n">5-6</span>(나)의 점이 (가)의 R와 같은 점이라면, (나)에서 t = 0 직후 이 점은 (위 / 아래)로 움직이므로 파동은 (+x / −x) 방향으로 진행한다.<span class="lv">★★★</span></div>
+
+  <h3 class="s"><span class="tg r">함정 체크</span></h3>
+  <div class="ox">
+    <span>파동이 진행하면 매질도 파동과 함께 앞으로 이동한다.</span><span>( O · X )</span>
+    <span>시간–변위 그래프에서 이웃한 마루 사이의 간격은 파장이다.</span><span>( O · X )</span>
+    <span>파동이 다른 매질로 들어가도 진동수는 변하지 않는다.</span><span>( O · X )</span>
+    <span>소리는 횡파이다.</span><span>( O · X )</span>
+  </div>
+  <p class="next">이 단원을 마쳤으면 → 앱의 <b>파동의 표현</b> 강조 문제(24·27·30·35번)</p>
+</section>
+
+<!-- ================= 6. 도플러 효과 ================= -->
+<section class="unit">
+  <div class="uh"><span class="no">6</span><h2>도플러 효과</h2><span class="src">3단원 38·43·49·52번</span></div>
+  <div class="core"><span class="t">핵심 한 줄</span>음원과 관찰자가 <b>가까워지면 높은 소리(f↑)</b>, 멀어지면 낮은 소리(f↓). 공식 부호는 이 결과에 맞춰 고른다.</div>
+
+  <h3 class="s"><span class="tg">개념 ①</span>음원이 움직이면 파장이 바뀐다</h3>
+  <div class="row">
+    <div class="fig" data-fig="doppler"></div>
+    <div>
+      <ul class="d">
+        <li>음원이 오른쪽으로 가면서 소리를 내면 앞쪽 파면은 <b>촘촘</b>, 뒤쪽은 <b>듬성</b>해져요.</li>
+        <li>앞쪽 파장 <b>λ<sub>앞</sub> = (v − v<sub>s</sub>)/f</b>, 뒤쪽 파장 <b>λ<sub>뒤</sub> = (v + v<sub>s</sub>)/f</b></li>
+        <li>소리 속력 v는 공기가 정하므로 그대로 → 관찰자가 듣는 f' = v/λ'</li>
+        <li><b>관찰자만</b> 움직이면 파장은 그대로고, 파면을 만나는 빈도(상대 속력 v ± v<sub>o</sub>)가 바뀌어요.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3 class="s"><span class="tg">개념 ②</span>공식 하나로 네 경우 모두</h3>
+  <div class="row">
+    <div style="flex:none;width:62mm;text-align:center;border:1.5px solid var(--ink);border-radius:10px;padding:10px 0;font-size:14pt;font-weight:700">f' = f × <span style="display:inline-block;vertical-align:middle;text-align:center;line-height:1.25"><span style="display:block;border-bottom:1.5px solid var(--ink);padding:0 4px">v ± v<sub>관찰자</sub></span><span style="display:block;padding:0 4px">v ∓ v<sub>음원</sub></span></span></div>
+    <table class="k" style="margin:0">
+      <tr><th>상황</th><th>분자 (관찰자)</th><th>분모 (음원)</th></tr>
+      <tr><td class="l">관찰자가 음원에 <b>다가감</b></td><td>v <b>+</b> v<sub>o</sub></td><td>v</td></tr>
+      <tr><td class="l">관찰자가 음원에서 <b>멀어짐</b></td><td>v <b>−</b> v<sub>o</sub></td><td>v</td></tr>
+      <tr><td class="l">음원이 관찰자에 <b>다가감</b></td><td>v</td><td>v <b>−</b> v<sub>s</sub></td></tr>
+      <tr><td class="l">음원이 관찰자에서 <b>멀어짐</b></td><td>v</td><td>v <b>+</b> v<sub>s</sub></td></tr>
+    </table>
+  </div>
+  <p>부호가 헷갈리면: "가까워지면 f'가 커져야 한다" → 분자는 커지게(+), 분모는 작아지게(−).</p>
+
+  <h3 class="s"><span class="tg b">따라 해 보기</span></h3>
+  <div class="ex">
+    <p class="q">진동수 600 Hz의 소리를 내는 음원이 40 m/s로 정지한 관찰자에게 다가온다. (소리 속력 340 m/s)</p>
+    <ol>
+      <li>음원이 다가옴 → 분모 v − v<sub>s</sub> = 340 − 40 = 300</li>
+      <li>f' = 600 × 340/300 = <b>680 Hz</b> (원래보다 높다 ✓)</li>
+      <li>음원 앞쪽 파장 λ' = (v − v<sub>s</sub>)/f = 300/600 = <b>0.5 m</b> (원래 λ = 340/600 ≈ 0.57 m보다 짧다)</li>
+    </ol>
+  </div>
+
+  <h3 class="s"><span class="tg">직접 해 보기</span> <span style="font-size:9pt;font-weight:500;color:var(--mute)">소리 속력 340 m/s</span></h3>
+  <div class="pr"><span class="n">6-1</span>정지한 500 Hz 음원에 관찰자가 34 m/s로 다가간다. f' = <span class="bk"></span>. 멀어진다면 f' = <span class="bk"></span><span class="lv">★</span></div>
+  <div class="pr"><span class="n">6-2</span>640 Hz 음원이 60 m/s로 정지한 관찰자에게서 멀어진다. f' = <span class="bk"></span><span class="lv">★</span></div>
+  <div class="pr"><span class="n">6-3</span>음원의 속력이 소리 속력의 1/4이다. 음원 앞쪽 파장은 원래의 <span class="bk s"></span>배, 뒤쪽 파장은 <span class="bk s"></span>배이고, 앞쪽에 정지한 관찰자가 듣는 진동수는 원래의 <span class="bk s"></span>배이다.<span class="lv">★★</span></div>
+  <div class="pr"><span class="n">6-4</span>관찰자만 움직일 때 관찰자가 측정하는 파장은 (변한다 / 변하지 않는다).<span class="lv">★</span></div>
+  <div class="pr"><span class="n">6-5</span><b>벽 반사</b> (43번 유형) 자동차가 진동수 f인 소리를 내며 속력 v/11로 벽을 향해 간다. 벽에서 반사된 소리를 자동차 운전자가 듣는다.<span class="lv">★★★</span>
+    <div class="sub">① 벽이 받는 진동수 f₁ = f × <span class="bk"></span> (벽 = 정지한 관찰자)</div>
+    <div class="sub">② 벽은 f₁을 내는 <b>정지한 음원</b>이 된다. 다가가는 운전자가 듣는 f₂ = f₁ × <span class="bk"></span></div>
+    <div class="sub">③ f₂ = <span class="bk"></span> f</div>
+  </div>
+  <div class="calc" style="--h:20mm"></div>
+
+  <h3 class="s"><span class="tg r">함정 체크</span></h3>
+  <div class="ox">
+    <span>음원이 움직여도 음원 앞과 뒤에서 파장은 같다.</span><span>( O · X )</span>
+    <span>관찰자가 음원에 다가가면 관찰자가 측정하는 소리의 속력이 커진 것처럼 된다.</span><span>( O · X )</span>
+    <span>음원이 관찰자를 지나가는 순간 들리는 진동수가 높은 쪽에서 낮은 쪽으로 바뀐다.</span><span>( O · X )</span>
+    <span>음원이 다가올 때 분모에는 v + v<sub>s</sub>를 쓴다.</span><span>( O · X )</span>
+  </div>
+  <p class="next">이 단원을 마쳤으면 → 앱의 <b>도플러 효과</b> 강조 문제(38·43·49·52번)</p>
+</section>
+
+<!-- ================= 7. 소리의 간섭 ================= -->
+<section class="unit">
+  <div class="uh"><span class="no">7</span><h2>소리의 간섭</h2><span class="src">3단원 58·61·64번</span></div>
+  <div class="core"><span class="t">핵심 한 줄</span>두 소리가 걸어온 <b>거리의 차(경로차)</b>를 λ로 잰다. <b>λ의 정수배면 보강(크게)</b>, <b>반정수배면 상쇄(작게)</b>. (같은 위상일 때)</div>
+
+  <h3 class="s"><span class="tg">개념 ①</span>경로차 하나로 판단한다</h3>
+  <div class="row">
+    <div class="fig" data-fig="interf"></div>
+    <div>
+      <ul class="d">
+        <li>두 스피커 S₁, S₂가 <b>같은 위상</b>으로 같은 소리를 낸다. P까지 거리 r₁, r₂ → <b>경로차 Δ = |r₁ − r₂|</b></li>
+        <li>Δ = 0, λ, 2λ, … → 마루와 마루가 만난다 → <b>보강 간섭</b> (소리 큼)</li>
+        <li>Δ = λ/2, 3λ/2, … → 마루와 골이 만난다 → <b>상쇄 간섭</b> (소리 작음)</li>
+        <li>두 스피커가 <b>반대 위상</b>이면 보강과 상쇄가 <b>서로 바뀐다</b>.</li>
+        <li>간섭해도 <b>진동수는 그대로</b>, 세기(진폭)만 바뀐다.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3 class="s"><span class="tg">개념 ②</span>두 스피커를 잇는 직선 위</h3>
+  <div class="row">
+    <div class="fig" data-fig="line2"></div>
+    <div>
+      <ul class="d">
+        <li>가운데 O는 두 스피커에서 거리가 같다 → Δ = 0 → 같은 위상이면 <b>보강</b></li>
+        <li>O에서 x만큼 옮기면 한쪽은 x만큼 가까워지고 다른 쪽은 x만큼 멀어진다 → <b>Δ = 2x</b></li>
+        <li>그래서 첫 상쇄는 2x = λ/2 → <b>x = λ/4</b>, 보강점 사이 간격은 <b>λ/2</b></li>
+      </ul>
+    </div>
+  </div>
+
+  <h3 class="s"><span class="tg b">따라 해 보기</span></h3>
+  <div class="ex">
+    <p class="q">같은 위상으로 680 Hz의 소리를 내는 두 스피커가 있다. 점 P는 S₁에서 3.0 m, S₂에서 3.75 m 떨어져 있다. (소리 속력 340 m/s)</p>
+    <ol>
+      <li>λ = v/f = 340/680 = <b>0.5 m</b></li>
+      <li>Δ = 3.75 − 3.0 = 0.75 m = <b>1.5λ</b> (반정수배)</li>
+      <li>→ <b>상쇄 간섭</b>. P에서는 소리가 작게 들린다.</li>
+    </ol>
+  </div>
+
+  <h3 class="s"><span class="tg">직접 해 보기</span> <span style="font-size:9pt;font-weight:500;color:var(--mute)">같은 위상, λ = 0.5 m</span></h3>
+  <div class="pr"><span class="n">7-1</span>경로차가 1.0 m인 점: Δ = <span class="bk s"></span>λ → (보강 / 상쇄). 경로차가 1.25 m인 점: Δ = <span class="bk s"></span>λ → (보강 / 상쇄)<span class="lv">★</span></div>
+  <div class="pr"><span class="n">7-2</span>두 스피커를 잇는 직선 위에서 가운데 O로부터 첫 번째 상쇄 지점까지 거리 = <span class="bk"></span>, 이웃한 보강 지점 사이 간격 = <span class="bk"></span><span class="lv">★★</span></div>
+  <div class="pr"><span class="n">7-3</span>두 스피커가 반대 위상으로 바뀌면 O에서는 (보강 / 상쇄) 간섭이 일어난다.<span class="lv">★★</span></div>
+  <div class="pr"><span class="n">7-4</span>소리의 진동수를 2배로 하면 λ는 <span class="bk s"></span>배가 되고, O에서 첫 번째 상쇄 지점까지 거리는 <span class="bk s"></span>배가 된다.<span class="lv">★★</span></div>
+  <div class="pr"><span class="n">7-5</span>점 Q에서 경로차가 0.25 m이다. 스피커 하나의 위상만 반대로 바꾸면 Q는 (보강 / 상쇄)로 바뀐다.<span class="lv">★★★</span></div>
+  <div class="pr"><span class="n">7-6</span>소음 제거 헤드폰은 (보강 / 상쇄) 간섭을 이용한다. 소음과 (같은 / 반대) 위상의 소리를 만든다.<span class="lv">★</span></div>
+
+  <h3 class="s"><span class="tg r">함정 체크</span></h3>
+  <div class="ox">
+    <span>보강 간섭이 일어나는 곳에서는 소리의 진동수가 커진다.</span><span>( O · X )</span>
+    <span>같은 위상의 두 스피커에서 같은 거리에 있는 점은 보강 간섭이 일어난다.</span><span>( O · X )</span>
+    <span>경로차가 반 파장이면 상쇄 간섭이 일어난다. (같은 위상)</span><span>( O · X )</span>
+    <span>두 스피커를 잇는 직선 위에서 이웃한 상쇄 지점 사이 간격은 λ이다.</span><span>( O · X )</span>
+  </div>
+  <p class="next">이 단원을 마쳤으면 → 앱의 <b>소리의 간섭</b> 강조 문제(58·61·64번)</p>
+</section>
+
+<!-- ================= 8. 정상파 ================= -->
+<section class="unit">
+  <div class="uh"><span class="no">8</span><h2>정상파</h2><span class="src">3단원 68·70·82·84번</span></div>
+  <div class="core"><span class="t">핵심 한 줄</span><b>끝부터 정한다</b>. 고정된 끝·닫힌 끝 = <b>마디</b>, 열린 끝 = <b>배</b>. 그다음 고리를 채우면 파장이 나온다.</div>
+
+  <h3 class="s"><span class="tg">개념 ①</span>정상파의 생김새</h3>
+  <ul class="d">
+    <li>같은 파동이 <b>반대 방향</b>으로 진행하며 겹치면 옆으로 가지 않고 제자리에서 출렁이는 <b>정상파</b>가 생긴다.</li>
+    <li><b>마디</b>: 항상 정지. <b>배</b>: 가장 크게 진동. <b>마디–마디 = λ/2</b> (고리 하나), <b>마디–배 = λ/4</b></li>
+    <li>이웃한 두 고리(이웃한 배)는 <b>반대 방향</b>으로 움직인다. 한 주기에 두 번은 줄 전체가 <b>일직선</b>이 된다.</li>
+  </ul>
+
+  <h3 class="s"><span class="tg">개념 ②</span>양 끝이 고정된 줄 · 양쪽 열린 관</h3>
+  <div class="row">
+    <div class="fig" data-fig="strings"></div>
+    <div>
+      <ul class="d">
+        <li>양 끝 = 마디. 고리 n개가 길이 L에 들어간다 → n × (λ/2) = L → <b>λ = 2L/n</b></li>
+        <li>같은 줄(속력 v 같음)이면 f = v/λ = n·v/(2L) → <b>진동수 ∝ 고리 수</b>. 1 : 2 : 3 …</li>
+        <li>양쪽 열린 관은 양 끝이 <b>배</b>지만 식은 같다: λ = 2L/n</li>
+        <li>진동수 2배 = <b>1옥타브</b> 높은 음</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3 class="s"><span class="tg">개념 ③</span>한쪽 닫힌 관과 공명 장치</h3>
+  <div class="row">
+    <div class="fig" data-fig="tubes"></div>
+    <div>
+      <ul class="d">
+        <li>닫힌 끝 = 마디, 열린 끝 = 배 → 가장 짧은 경우 L = λ/4. 다음은 3λ/4, 5λ/4 → <b>λ = 4L/(2n − 1)</b>, <b>홀수 배음만</b> (f : 3f : 5f)</li>
+        <li><b>공명관</b>(70번): 수면 = 닫힌 끝. 수면을 내리면 L = λ/4, 3λ/4, 5λ/4에서 공명 → <b>이웃한 공명 길이의 차 = λ/2</b></li>
+      </ul>
+    </div>
+  </div>
+
+  <h3 class="s"><span class="tg b">따라 해 보기</span></h3>
+  <div class="ex">
+    <p class="q">공명관에서 수면을 내리자 17 cm와 51 cm에서 차례로 공명이 일어났다. 소리굽쇠의 진동수는? (소리 속력 340 m/s)</p>
+    <ol>
+      <li>이웃한 공명 길이의 차 = 51 − 17 = 34 cm = λ/2 → <b>λ = 68 cm</b></li>
+      <li>f = v/λ = 340/0.68 = <b>500 Hz</b></li>
+      <li>확인: 첫 공명 = λ/4 = 17 cm ✓, 다음 공명 = 51 + 34 = <b>85 cm</b></li>
+    </ol>
+  </div>
+
+  <h3 class="s"><span class="tg">직접 해 보기</span></h3>
+  <div class="pr"><span class="n">8-1</span>길이 1.2 m인 줄(양 끝 고정)에서 파동 속력이 240 m/s이다. 기본 진동(고리 1개)의 λ = <span class="bk"></span>, f = <span class="bk"></span>. 고리 3개일 때 f = <span class="bk"></span><span class="lv">★</span></div>
+  <div class="pr"><span class="n">8-2</span>고리 3개인 정상파에서 마디는 양 끝 포함 <span class="bk s"></span>개, 배는 <span class="bk s"></span>개이다.<span class="lv">★</span></div>
+  <div class="pr"><span class="n">8-3</span>길이 0.85 m인 한쪽 닫힌 관의 기본 진동수 = <span class="bk"></span>, 그다음 공명 진동수 = <span class="bk"></span>. 양쪽 열린 관이라면 기본 진동수 = <span class="bk"></span> (소리 속력 340 m/s)<span class="lv">★★</span></div>
+  <div class="calc"></div>
+  <div class="pr"><span class="n">8-4</span>같은 줄에서 장력을 그대로 두고 진동수만 2배로 하면 고리 수는 <span class="bk s"></span>배가 된다.<span class="lv">★★</span></div>
+  <div class="pr"><span class="n">8-5</span><b>다른 줄</b> (68번 유형) 줄 S₁(고리 1개, 진동수 2f₀)과 길이가 같은 줄 S₂(고리 2개, 진동수 f₀). 파장은 S₁이 <span class="bk"></span>, S₂가 <span class="bk"></span> (L로). 속력 v₁ : v₂ = <span class="bk"></span><span class="lv">★★★</span></div>
+  <div class="calc"></div>
+  <div class="pr"><span class="n">8-6</span><b>고정단 반사</b> (82번 유형) x = 0이 벽에 고정된 줄에 파장 4d인 정상파가 생겼다. 마디의 위치 <span class="bk w"></span>, 배의 위치 <span class="bk w"></span>. x = d와 x = 3d는 (같은 / 반대) 방향으로 움직인다.<span class="lv">★★★</span></div>
+
+  <h3 class="s"><span class="tg r">함정 체크</span></h3>
+  <div class="ox">
+    <span>공명관에서 이웃한 두 공명 길이의 차는 한 파장이다.</span><span>( O · X )</span>
+    <span>한쪽이 닫힌 관에서는 짝수 배음도 생긴다.</span><span>( O · X )</span>
+    <span>정상파의 이웃한 두 배는 항상 같은 방향으로 움직인다.</span><span>( O · X )</span>
+    <span>줄이 다르면 같은 고리 수라도 진동수가 다를 수 있다.</span><span>( O · X )</span>
+  </div>
+  <p class="next">이 단원을 마쳤으면 → 앱의 <b>정상파</b> 강조 문제(68·70·82·84번)</p>
+</section>
+
+<!-- ================= 정답 ================= -->
+<section class="unit">
+  <div class="uh"><span class="no">✓</span><h2>정답과 풀이</h2><span class="src">틀린 문제는 그 단원 개념 부분을 다시 읽고 풀어 보세요</span></div>
+  <div class="ans" style="margin-top:10px">
+    <h4>1 열역학 제1법칙</h4>
+    <p><b>1-1</b> 등적 가열 +, 0, +, + / 등압 팽창 +, +, +, + / 등온 팽창 0, +, 0, + / 단열 압축 +, −, +, 0 / 등압 압축 −, −, −, − (순서: 온도, W, ΔU, Q)</p>
+    <p><b>1-2</b> ΔU = 0, Q = 300 J 흡수 (등온이면 Q = W)</p>
+    <p><b>1-3</b> ΔU = +200 J (Q = 0, W = −200 J → ΔU = −W), 온도는 오른다</p>
+    <p><b>1-4</b> W = 0, ΔU = (3/2)(3P₀·2V₀ − P₀·2V₀) = 6P₀V₀, Q = 6P₀V₀</p>
+    <p><b>1-5</b> W = 2P₀ × 2V₀ = 4P₀V₀, ΔU = (3/2)(6P₀V₀ − 2P₀V₀) = 6P₀V₀, Q = 10P₀V₀ (= (5/2)PΔV ✓)</p>
+    <p><b>1-6</b> 4배, 2배 (속력 ∝ √T)</p>
+    <p><b>1-7</b> 위로 PS, 아래로 P₀S + mg → P = P₀ + mg/S. 실이 위로 T: PS + T = P₀S + mg → P = P₀ + (mg − T)/S</p>
+    <p><b>1-8</b> ① P<sub>A</sub> = P<sub>B</sub> (힘의 평형, 단면적 같음) ② 작아진다, 0, 방출 (등온 압축: Q = W &lt; 0) ③ 받은 일</p>
+    <p><b>함정</b> X (등온이어도 Q = W만큼 출입) / O / X (내려간다) / X (압력이 다르면 온도가 다르다)</p>
+
+    <h4>2 순환 과정과 열기관</h4>
+    <p><b>2-1</b> W = 0.25 × 400 = 100 J, Q₂ = 300 J</p>
+    <p><b>2-2</b> W = 150 J, e = 150/500 = 0.3</p>
+    <p><b>2-3</b> 등압, 등적</p>
+    <p><b>2-4</b> ① W = 넓이 = 2P₀ × V₀ = 2P₀V₀ ② A→B: (3/2)V₀ × 2P₀ = +3P₀V₀ / B→C: (5/2) × 3P₀ × V₀ = +7.5P₀V₀ / C→D: (3/2)(2P₀V₀ − 6P₀V₀) = −6P₀V₀ / D→A: (5/2) × P₀ × (−V₀) = −2.5P₀V₀ → Q₁ = 10.5P₀V₀ (확인: 10.5 − 8.5 = 2 ✓) ③ e = 2/10.5 = 4/21</p>
+    <p><b>2-5</b> 0, Q₁ − Q₂</p>
+    <p><b>함정</b> O / X (흡수한 열만) / O / X (V = (nR/P)T → 기울기가 클수록 압력이 작다)</p>
+
+    <h4>3 제2법칙과 엔트로피</h4>
+    <p><b>3-1</b> W = 0, Q = 0, ΔU = 0, 온도 그대로, 압력 1/2배, 엔트로피 증가</p>
+    <p><b>3-2</b> ΔS = 600/300 = 2 J/K</p>
+    <p><b>3-3</b> Q₁ = 1500 J, Q₂ = 1200 J, W = 300 J, e = 0.2 (= 1 − 400/500 ✓)</p>
+    <p><b>3-4</b> 단열 팽창 (S 일정 = 가역 단열, 온도가 내려가니 팽창), Q = 0</p>
+    <p><b>3-5</b> 에너지 보존(제1법칙)에는 어긋나지 않는다. <b>열역학 제2법칙</b> 때문에 만들 수 없다.</p>
+    <p><b>3-6</b> 비가역, 증가</p>
+    <p><b>함정</b> X (일을 해 주므로 가능) / X (자유 팽창은 비가역 → 증가) / O / X (제2법칙도 만족해야)</p>
+
+    <h4>4 단진동</h4>
+    <p><b>4-1</b> 1/2배, 2배, 1배(그대로). 최대 속력은 2배</p>
+    <p><b>4-2</b> 평형점(x = 0), 양 끝(x = ±A)</p>
+    <p><b>4-3</b> ω = √(50/0.5) = 10 rad/s, v<sub>max</sub> = 0.2 × 10 = 2 m/s, a<sub>max</sub> = 0.2 × 100 = 20 m/s²</p>
+    <p><b>4-4</b> E<sub>k</sub> = (1/2)kA² − (1/2)k(A/2)² = (3/4)E → 3/4배. 속력 ∝ √E<sub>k</sub> → (√3/2)배</p>
+    <p><b>4-5</b> mg/k = 5/50 = 0.1 m</p>
+    <p><b>4-6</b> 진폭 2x₀, ω = v₀/(2x₀), T = 2π/ω = 4πx₀/v₀. B: ω가 1/2배 → v<sub>max</sub> = Aω도 1/2배 → v₀/2</p>
+    <p><b>함정</b> X (진폭과 무관) / O / X (질량과 무관) / X (mg/k만큼 늘어난 곳)</p>
+
+    <h4>5 파동의 표현</h4>
+    <p><b>5-1</b> λ = 6 m, T = 3 s, f = 1/3 Hz, v = 2 m/s</p>
+    <p><b>5-2</b> P 아래, R 위 (오른쪽의 마루·골이 다가온다)</p>
+    <p><b>5-3</b> −x 방향</p>
+    <p><b>5-4</b> 1/2(반), 반대</p>
+    <p><b>5-5</b> f = 5 Hz (그대로), λ = 20/5 = 4 m</p>
+    <p><b>5-6</b> (나)는 t = 0에서 y = 0이고 곧 <b>아래로</b> 내려가는 그래프 → R가 아래로 → +x 방향 (개념 ②와 같은 결과)</p>
+    <p><b>함정</b> X (매질은 제자리 진동) / X (주기) / O / X (종파)</p>
+
+    <h4>6 도플러 효과</h4>
+    <p><b>6-1</b> 500 × 374/340 = 550 Hz, 500 × 306/340 = 450 Hz</p>
+    <p><b>6-2</b> 640 × 340/400 = 544 Hz</p>
+    <p><b>6-3</b> 앞 (v − v/4)/v = 3/4배, 뒤 5/4배, 진동수 4/3배</p>
+    <p><b>6-4</b> 변하지 않는다</p>
+    <p><b>6-5</b> ① v/(v − v/11) = 11/10 ② (v + v/11)/v = 12/11 ③ f₂ = f × (11/10) × (12/11) = 1.2f (6/5배)</p>
+    <p><b>함정</b> X (앞은 짧고 뒤는 길다) / O / O / X (v − v<sub>s</sub>)</p>
+
+    <h4>7 소리의 간섭</h4>
+    <p><b>7-1</b> 2λ → 보강, 2.5λ → 상쇄</p>
+    <p><b>7-2</b> λ/4 = 0.125 m, λ/2 = 0.25 m</p>
+    <p><b>7-3</b> 상쇄</p>
+    <p><b>7-4</b> 1/2배, 1/2배</p>
+    <p><b>7-5</b> 0.25 m = λ/2 → 같은 위상일 때 상쇄 → 반대 위상이면 <b>보강</b></p>
+    <p><b>7-6</b> 상쇄, 반대</p>
+    <p><b>함정</b> X (진동수 그대로, 세기만 커짐) / O / O / X (λ/2)</p>
+
+    <h4>8 정상파</h4>
+    <p><b>8-1</b> λ = 2.4 m, f = 100 Hz, 고리 3개 → 300 Hz</p>
+    <p><b>8-2</b> 마디 4개, 배 3개</p>
+    <p><b>8-3</b> 닫힌 관: λ = 4L = 3.4 m → 100 Hz, 다음은 3배 → 300 Hz. 열린 관: λ = 2L = 1.7 m → 200 Hz</p>
+    <p><b>8-4</b> 2배</p>
+    <p><b>8-5</b> S₁ 2L, S₂ L. v₁ = 2f₀ × 2L = 4f₀L, v₂ = f₀ × L → 4 : 1</p>
+    <p><b>8-6</b> 마디 x = 0, 2d, 4d, … (λ/2 = 2d 간격), 배 x = d, 3d, 5d, …. d와 3d는 이웃한 배 → 반대</p>
+    <p><b>함정</b> X (λ/2) / X (홀수 배음만) / X (반대) / O</p>
+  </div>
+</section>
+
+</div>
+
+<script>
+/* 그림: 모두 여기서 그린다. 단위는 SVG 좌표, 화면·인쇄 크기는 mm로 정한다. */
+(() => {
+const INK = '#191f28', SUB = '#4e5968', MUTE = '#8b95a1', LINE = '#d1d6db', BLUE = '#3182f6', BLUES = '#e8f3ff', RED = '#f04452';
+const F = 'font-family="Pretendard Variable,Pretendard,Noto Sans KR,sans-serif"';
+const svg = (w, h, mm, body) => `<svg viewBox="0 0 ${w} ${h}" style="width:${mm}mm;height:${mm * h / w}mm" xmlns="http://www.w3.org/2000/svg" ${F}><defs>
+  <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="${INK}"/></marker>
+  <marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="${BLUE}"/></marker>
+  <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="${RED}"/></marker></defs>${body}</svg>`;
+const t = (x, y, s, o = {}) => `<text x="${x}" y="${y}" font-size="${o.size || 12}" fill="${o.c || INK}" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round" text-anchor="${o.a || 'middle'}" font-weight="${o.w || 500}"${o.it ? ' font-style="italic"' : ''}>${s}</text>`;
+const ln = (x1, y1, x2, y2, o = {}) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${o.c || INK}" stroke-width="${o.sw || 1.5}"${o.d ? ` stroke-dasharray="${o.d}"` : ''}${o.m ? ` marker-end="url(#${o.m})"` : ''}${o.ms ? ` marker-start="url(#${o.ms})"` : ''}/>`;
+const path = (pts, o = {}) => `<path d="${pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('')}${o.z ? 'Z' : ''}" fill="${o.f || 'none'}" stroke="${o.c || INK}" stroke-width="${o.sw || 1.8}"${o.d ? ` stroke-dasharray="${o.d}"` : ''}${o.m ? ` marker-end="url(#${o.m})"` : ''}/>`;
+const fn = (f, a, b, n = 120) => Array.from({ length: n + 1 }, (_, i) => { const x = a + (b - a) * i / n; return [x, f(x)]; });
+const axes = (ox, oy, w, h, xl, yl) => ln(ox, oy, ox + w, oy, { m: 'ah' }) + ln(ox, oy, ox, oy - h, { m: 'ah' }) + t(ox + w + 2, oy + 4, xl, { a: 'start', size: 12 }) + t(ox - 4, oy - h - 6, yl, { a: 'middle', size: 12 }) + t(ox - 7, oy + 13, 'O', { size: 11, c: SUB });
+const dot = (x, y, c = INK, r = 3.5) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;
+const F2 = {};
+
+/* 1. P–V 그래프의 네 과정 */
+F2.pv4 = () => {
+  const X = v => 40 + v * 52, Y = p => 210 - p * 52;
+  let b = `<polygon points="${X(2)},210 ${X(2)},${Y(2)} ${X(3.8)},${Y(2)} ${X(3.8)},210" fill="${BLUES}"/>`;
+  b += t(X(2.9), 192, '등압 팽창의 일', { size: 10, c: BLUE }) + t(X(2.9), 204, '= 넓이', { size: 10, c: BLUE });
+  b += axes(40, 210, 230, 190, 'V', 'P');
+  b += path(fn(v => Y(4 / v), 1.25, 4.1).map(([v, y]) => [X(v), y]), { c: MUTE, sw: 1.1, d: '4 4' });
+  b += t(X(1.3) + 4, Y(4 / 1.3) - 4, '등온선', { size: 10, c: MUTE, a: 'start' });
+  b += path([[X(2), Y(2)], [X(2), Y(3.3)]], { c: BLUE, m: 'ab' }) + t(X(2) + 6, Y(3.2), '등적 가열', { a: 'start', c: BLUE, size: 11.5, w: 700 });
+  b += path([[X(2), Y(2)], [X(3.8), Y(2)]], { c: BLUE, m: 'ab' }) + t(X(3.8) + 4, Y(2) + 4, '등압 팽창', { a: 'start', c: BLUE, size: 11.5, w: 700 });
+  b += path(fn(v => 4 / v, 2, 3.8, 40).map(([v, p]) => [X(v), Y(p)]), { c: INK, m: 'ah' }) + t(X(3.8) + 4, Y(4 / 3.8) + 4, '등온 팽창', { a: 'start', size: 11.5, w: 700 });
+  b += path(fn(v => 2 * Math.pow(2 / v, 5 / 3), 2, 3.8, 40).map(([v, p]) => [X(v), Y(p)]), { c: RED, m: 'ar' }) + t(X(3.8) + 4, Y(2 * Math.pow(2 / 3.8, 5 / 3)) + 6, '단열 팽창', { a: 'start', c: RED, size: 11.5, w: 700 });
+  b += dot(X(2), Y(2)) + t(X(2) - 10, Y(2) + 4, 'A', { w: 700 });
+  return svg(330, 226, 74, b);
+};
+
+/* 1-7. 피스톤 */
+F2.piston = () => {
+  let b = `<rect x="40" y="62" width="100" height="78" fill="${BLUES}"/>`;
+  b += path([[36, 24], [36, 144], [144, 144], [144, 24]], { sw: 3 });
+  b += `<rect x="38" y="50" width="104" height="12" fill="${SUB}"/>`;
+  b += t(90, 100, '기체 P', { size: 13, w: 700 }) + t(90, 118, '단면적 S', { size: 11, c: SUB });
+  b += t(178, 60, '피스톤 m', { size: 11, c: SUB, a: 'start' }).replace('x="178"', 'x="150"') + t(90, 16, '대기압 P₀', { size: 11, c: SUB });
+  return svg(220, 150, 40, b);
+};
+
+/* 2. 열기관 */
+F2.engine = () => {
+  let b = '';
+  b += `<rect x="30" y="6" width="140" height="30" rx="6" fill="${RED}" opacity=".14"/>` + t(100, 26, '고열원 T₁', { w: 700 });
+  b += `<circle cx="100" cy="100" r="26" fill="#fff" stroke="${INK}" stroke-width="1.8"/>` + t(100, 104, '열기관', { size: 11, w: 700 });
+  b += `<rect x="30" y="164" width="140" height="30" rx="6" fill="${BLUE}" opacity=".14"/>` + t(100, 184, '저열원 T₂', { w: 700 });
+  b += ln(100, 38, 100, 72, { m: 'ah', sw: 2.2 }) + t(108, 60, 'Q₁ (흡수)', { a: 'start', size: 11 });
+  b += ln(100, 128, 100, 162, { m: 'ah', sw: 2.2 }) + t(108, 150, 'Q₂ (방출)', { a: 'start', size: 11 });
+  b += ln(128, 100, 178, 100, { m: 'ab', sw: 2.2, c: BLUE }) + t(182, 104, 'W', { a: 'start', c: BLUE, w: 700 });
+  return svg(210, 200, 46, b);
+};
+
+/* 2. 네모 순환 */
+F2.cycle = () => {
+  const X = v => 40 + v * 90, Y = p => 200 - p * 70;
+  let b = `<rect x="${X(1)}" y="${Y(2)}" width="${X(2) - X(1)}" height="${Y(1) - Y(2)}" fill="${BLUES}"/>` + axes(40, 200, 250, 180, 'V', 'P');
+  b += t((X(1) + X(2)) / 2, (Y(1) + Y(2)) / 2 + 4, '넓이 = W', { c: BLUE, w: 700, size: 12 });
+  const seg = (a, c) => path([a, c], { m: 'ah', sw: 2 });
+  const mid = (a, c) => [(a[0] + c[0]) / 2, (a[1] + c[1]) / 2];
+  const A = [X(1), Y(1)], B = [X(1), Y(2)], C = [X(2), Y(2)], D = [X(2), Y(1)];
+  b += seg(A, mid(A, B)) + path([mid(A, B), B]) + seg(B, mid(B, C)) + path([mid(B, C), C]) + seg(C, mid(C, D)) + path([mid(C, D), D]) + seg(D, mid(D, A)) + path([mid(D, A), A]);
+  b += [[A, 'A', -12, 14], [B, 'B', -12, -4], [C, 'C', 12, -4], [D, 'D', 12, 14]].map(([p, s, dx, dy]) => dot(p[0], p[1]) + t(p[0] + dx, p[1] + dy, s, { w: 700 })).join('');
+  b += ln(X(1), Y(2), 40, Y(2), { c: LINE, d: '3 3', sw: 1 }) + ln(X(1), Y(1), 40, Y(1), { c: LINE, d: '3 3', sw: 1 });
+  b += ln(X(1), Y(1), X(1), 200, { c: LINE, d: '3 3', sw: 1 }) + ln(X(2), Y(1), X(2), 200, { c: LINE, d: '3 3', sw: 1 });
+  b += t(30, Y(2) + 4, '2P₀', { a: 'end', size: 11 }) + t(30, Y(1) + 4, 'P₀', { a: 'end', size: 11 }) + t(X(1), 215, 'V₀', { size: 11 }) + t(X(2), 215, '2V₀', { size: 11 });
+  b += t(X(2) + 20, Y(2) - 18, '시계 방향 = 열기관', { a: 'start', size: 10.5, c: SUB });
+  return svg(320, 222, 70, b);
+};
+
+/* 2-4. 모눈 */
+F2.grid = () => {
+  let b = '';
+  for (let i = 0; i <= 3; i++) b += ln(40, 180 - i * 50, 200, 180 - i * 50, { c: LINE, sw: 1, d: '2 3' }) + (i ? t(32, 184 - i * 50, `${i}P₀`.replace(/^1/, ''), { a: 'end', size: 11 }) : '');
+  for (let i = 0; i <= 3; i++) b += ln(40 + i * 50, 180, 40 + i * 50, 22, { c: LINE, sw: 1, d: '2 3' }) + (i ? t(40 + i * 50, 196, `${i}V₀`.replace(/^1/, ''), { size: 11 }) : '');
+  return svg(225, 205, 46, b + axes(40, 180, 175, 168, 'V', 'P'));
+};
+
+/* 3. 자유 팽창 */
+F2.free = () => {
+  let b = '';
+  const box = (x, label, full) => {
+    let s = `<rect x="${x}" y="20" width="120" height="70" fill="none" stroke="${INK}" stroke-width="3"/>`;
+    s += full ? `<rect x="${x + 2}" y="22" width="116" height="66" fill="${BLUES}"/>` : `<rect x="${x + 2}" y="22" width="58" height="66" fill="${BLUES}"/>` + ln(x + 60, 20, x + 60, 90, { sw: 3, c: SUB }) + t(x + 90, 60, '진공', { size: 11, c: MUTE });
+    const pts = full ? [[12, 30], [40, 50], [70, 34], [96, 62], [24, 70], [58, 76], [104, 30], [84, 46]] : [[12, 30], [30, 50], [46, 34], [20, 66], [48, 70], [36, 80], [14, 48], [52, 52]];
+    s += pts.map(([px, py]) => dot(x + px, 20 + py, BLUE, 2.6)).join('');
+    return s + t(x + 60, 108, label, { size: 11, w: 700 });
+  };
+  b += box(10, '칸막이 제거 전', false) + ln(140, 55, 168, 55, { m: 'ah', sw: 2 }) + box(172, '퍼진 뒤 (온도 그대로)', true);
+  b += t(151, 12, '단열', { size: 10, c: MUTE });
+  return svg(302, 116, 72, b);
+};
+
+/* 3. T–S 직사각형 */
+F2.ts = () => {
+  const X = s => 40 + s * 60, Y = T => 190 - (T - 200) * 0.75;
+  let b = `<rect x="${X(1)}" y="${Y(400)}" width="${X(3) - X(1)}" height="${Y(300) - Y(400)}" fill="${BLUES}"/>` + axes(40, 190, 240, 170, 'S', 'T');
+  const A = [X(1), Y(400)], B = [X(3), Y(400)], C = [X(3), Y(300)], D = [X(1), Y(300)];
+  const mid = (a, c) => [(a[0] + c[0]) / 2, (a[1] + c[1]) / 2];
+  b += path([A, mid(A, B)], { m: 'ar', c: RED, sw: 2.2 }) + path([mid(A, B), B], { c: RED, sw: 2.2 });
+  b += path([B, mid(B, C)], { m: 'ah', sw: 2 }) + path([mid(B, C), C]);
+  b += path([C, mid(C, D)], { m: 'ab', c: BLUE, sw: 2.2 }) + path([mid(C, D), D], { c: BLUE, sw: 2.2 });
+  b += path([D, mid(D, A)], { m: 'ah', sw: 2 }) + path([mid(D, A), A]);
+  b += t(mid(A, B)[0], Y(400) - 8, '등온: 열 흡수 Q₁', { c: RED, size: 11, w: 700 });
+  b += t(mid(C, D)[0], Y(300) + 16, '등온: 열 방출 Q₂', { c: BLUE, size: 11, w: 700 });
+  b += t(X(3) + 6, mid(B, C)[1] + 4, '단열', { a: 'start', size: 11 }) + t(X(1) - 6, mid(D, A)[1] + 4, '단열', { a: 'end', size: 11 });
+  b += t(mid(A, C)[0], mid(A, C)[1] + 4, '넓이 = W', { c: INK, size: 11.5, w: 700 });
+  b += t(32, Y(400) + 4, 'T_H', { a: 'end', size: 11 }).replace('T_H', 'T<tspan font-size="8" dy="3">H</tspan>') + t(32, Y(300) + 4, 'T_L', { a: 'end', size: 11 }).replace('T_L', 'T<tspan font-size="8" dy="3">L</tspan>');
+  b += ln(X(1), Y(300), X(1), 190, { c: LINE, d: '3 3', sw: 1 }) + ln(X(3), Y(300), X(3), 190, { c: LINE, d: '3 3', sw: 1 }) + t(X(1), 205, 'S₁', { size: 11 }) + t(X(3), 205, 'S₂', { size: 11 });
+  return svg(300, 212, 66, b);
+};
+
+/* 4. 용수철 */
+F2.spring = () => {
+  const cx = 250, A = 90;
+  let b = path([[20, 30], [20, 90]], { sw: 4 }) + ln(20, 90, 470, 90, { sw: 1.2, c: SUB });
+  const coils = [];
+  const x0 = 22, x1 = cx - 22;
+  for (let i = 0; i <= 24; i++) { const x = x0 + (x1 - x0) * i / 24; coils.push([x, i === 0 || i === 24 ? 66 : 66 + (i % 2 ? -11 : 11)]); }
+  b += path(coils, { sw: 1.6 });
+  b += `<rect x="${cx - 22}" y="46" width="44" height="42" rx="4" fill="${BLUES}" stroke="${INK}" stroke-width="1.8"/>` + t(cx, 72, 'm', { it: true, w: 700, size: 14 });
+  [[cx - A, '−A'], [cx, '0 (평형점)'], [cx + A, '+A']].forEach(([x, s]) => { b += ln(x, 92, x, 100, { sw: 1.5 }) + t(x, 114, s, { size: 11, w: 700 }); });
+  b += `<rect x="${cx + A - 22}" y="46" width="44" height="42" rx="4" fill="none" stroke="${MUTE}" stroke-width="1.2" stroke-dasharray="4 3"/>`;
+  b += `<rect x="${cx - A - 22}" y="46" width="44" height="42" rx="4" fill="none" stroke="${MUTE}" stroke-width="1.2" stroke-dasharray="4 3"/>`;
+  b += ln(cx - 24, 34, cx + 26, 34, { m: 'ab', c: BLUE, sw: 2 }) + t(cx, 24, '속력 최대', { size: 10.5, c: BLUE, w: 700 });
+  b += ln(cx + A + 20, 34, cx + A - 22, 34, { m: 'ar', c: RED, sw: 2 }) + t(cx + A, 24, '힘 최대 ←', { size: 10.5, c: RED, w: 700 });
+  b += ln(cx - A - 20, 34, cx - A + 22, 34, { m: 'ar', c: RED, sw: 2 }) + t(cx - A, 24, '→ 힘 최대', { size: 10.5, c: RED, w: 700 });
+  b += t(cx + A + 34, 72, '힘은 항상', { a: 'start', size: 10, c: SUB }) + t(cx + A + 34, 85, '평형점 쪽', { a: 'start', size: 10, c: SUB });
+  return svg(480, 122, 122, b);
+};
+
+/* 4. x, v, a 그래프 */
+F2.shm = () => {
+  const W = 150, x0 = 34;
+  const row = (y0, f, name, c) => ln(x0, y0 + 28, x0, y0 - 30, { sw: 1.2 }) + ln(x0, y0, x0 + W + 12, y0, { m: 'ah', sw: 1.2 }) + t(x0 + W + 16, y0 + 4, 't', { a: 'start', size: 11, it: true }) + t(x0 - 8, y0 + 4, name, { a: 'end', size: 11.5, w: 700, c }) + path(fn(tt => f(tt), 0, 1, 80).map(([tt, y]) => [x0 + tt * W, y0 - 24 * y]), { c, sw: 1.8 });
+  let b = row(36, tt => Math.cos(2 * Math.PI * tt), 'x', INK) + row(100, tt => -Math.sin(2 * Math.PI * tt), 'v', BLUE) + row(164, tt => -Math.cos(2 * Math.PI * tt), 'a', RED);
+  [0.25, 0.5, 0.75, 1].forEach(q => { b += ln(x0 + q * W, 8, x0 + q * W, 188, { c: LINE, sw: 1, d: '3 3' }); });
+  b += t(x0 + 0.25 * W, 200, 'T/4', { size: 10, c: SUB }) + t(x0 + 0.5 * W, 200, 'T/2', { size: 10, c: SUB }) + t(x0 + W, 200, 'T', { size: 10, c: SUB });
+  return svg(210, 205, 56, b);
+};
+
+/* 5. 위치–변위 */
+const wave = (o) => {
+  const X = x => 34 + x * 46, Y = y => 70 - y * 22;
+  let b = axes(34, 70, 260, 0, 'x (m)', '').replace(/<line x1="34" y1="70" x2="34" y2="70"[^>]*\/>/, '');
+  b += ln(34, 120, 34, 18, { m: 'ah' }) + t(34, 12, 'y (cm)', { size: 11 });
+  b += path(fn(x => Y(2 * Math.sin(2 * Math.PI * x / 4)), 0, 5.3, 160).map(([x, y]) => [X(x), y]), { sw: 2 });
+  if (o.shift) b += path(fn(x => Y(2 * Math.sin(2 * Math.PI * (x - 0.45) / 4)), 0.45, 5.3, 160).map(([x, y]) => [X(x), y]), { c: BLUE, sw: 1.6, d: '5 4' });
+  [1, 2, 3, 4, 5].forEach(x => { b += ln(X(x), 68, X(x), 72, { sw: 1.2 }) + t(X(x), 86, x, { size: 10, c: SUB }); });
+  b += t(26, Y(2) + 4, '2', { a: 'end', size: 10, c: SUB }) + t(26, Y(-2) + 4, '−2', { a: 'end', size: 10, c: SUB }) + ln(32, Y(2), 36, Y(2), { sw: 1 }) + ln(32, Y(-2), 36, Y(-2), { sw: 1 });
+  b += [[2, 0, 'P'], [1, 2, 'Q'], [4, 0, 'R']].map(([x, y, s]) => dot(X(x), Y(y), RED, 4) + t(X(x) + (s === 'Q' ? 0 : 8), Y(y) - 9, s, { c: RED, w: 700, size: 12 })).join('');
+  if (o.shift) {
+    b += ln(X(2), Y(0) - 6, X(2), Y(0) - 26, { m: 'ar', c: RED, sw: 2 }) + ln(X(4), Y(0) + 6, X(4), Y(0) + 26, { m: 'ar', c: RED, sw: 2 });
+    b += t(X(4.7), 126, '파란 점선 = 살짝 민 파형', { size: 10, c: BLUE });
+  } else b += ln(X(3.2), 112, X(4.6), 112, { m: 'ah', sw: 2 }) + t(X(3.9), 128, '진행 방향 (+x)', { size: 10.5, w: 700 });
+  return svg(340, 134, o.mm, b);
+};
+F2.yx = () => wave({ mm: 80 });
+F2.shift = () => wave({ mm: 80, shift: true });
+F2.yt = () => {
+  const X = s => 34 + s * 92, Y = y => 70 - y * 22;
+  let b = ln(34, 70, 300, 70, { m: 'ah' }) + t(302, 74, 't (s)', { a: 'start', size: 11 }) + ln(34, 120, 34, 18, { m: 'ah' }) + t(34, 12, 'y (cm)', { size: 11 });
+  b += path(fn(s => Y(-2 * Math.sin(Math.PI * s)), 0, 2.8, 160).map(([s, y]) => [X(s), y]), { sw: 2 });
+  [0.5, 1, 1.5, 2, 2.5].forEach(s => { b += ln(X(s), 68, X(s), 72, { sw: 1.2 }) + t(X(s), 86, s, { size: 10, c: SUB }); });
+  b += t(26, Y(2) + 4, '2', { a: 'end', size: 10, c: SUB }) + t(26, Y(-2) + 4, '−2', { a: 'end', size: 10, c: SUB });
+  b += ln(X(0.5), Y(-2) + 18, X(2.5), Y(-2) + 18, { m: 'ah', ms: 'ah', sw: 1.2, c: BLUE }) + t(X(1.5), Y(-2) + 34, 'T = 2 s', { size: 10.5, c: BLUE, w: 700 });
+  return svg(340, 134, 80, b);
+};
+
+/* 6. 도플러 */
+F2.doppler = () => {
+  const v = 1, vs = 0.45, cx = 150, cy = 92;
+  let b = '';
+  [5, 4, 3, 2, 1].forEach(k => { const r = 17 * k * v; b += `<circle cx="${cx - 17 * k * vs}" cy="${cy}" r="${r}" fill="none" stroke="${k % 2 ? INK : SUB}" stroke-width="1.3"/>`; });
+  b += dot(cx, cy, RED, 6) + ln(cx + 8, cy, cx + 38, cy, { m: 'ar', c: RED, sw: 2.2 }) + t(cx - 4, cy - 12, '음원', { size: 11, c: RED, w: 700 }) + t(cx + 44, cy - 6, 'vₛ', { size: 11, c: RED, a: 'start', w: 700 });
+  b += `<circle cx="262" cy="${cy}" r="7" fill="${BLUE}"/>` + t(262, cy + 24, '앞 관찰자', { size: 10, c: BLUE, w: 700 }) + t(262, cy + 37, '촘촘: f↑', { size: 10, c: BLUE });
+  b += `<circle cx="22" cy="${cy}" r="7" fill="${MUTE}"/>` + t(22, cy + 24, '뒤 관찰자', { size: 10, c: SUB, w: 700 }) + t(22, cy + 37, '듬성: f↓', { size: 10, c: SUB });
+  return svg(290, 190, 70, b);
+};
+
+/* 7. 간섭 */
+F2.interf = () => {
+  let b = '';
+  const sp = (x, y, s) => `<rect x="${x - 10}" y="${y - 12}" width="14" height="24" fill="${INK}"/><path d="M${x + 4} ${y - 12}L${x + 16} ${y - 22}L${x + 16} ${y + 22}L${x + 4} ${y + 12}Z" fill="${SUB}"/>` + t(x - 18, y + 4, s, { a: 'end', w: 700 });
+  b += sp(40, 40, 'S₁') + sp(40, 150, 'S₂');
+  b += dot(250, 70, RED, 5) + t(262, 74, 'P', { a: 'start', c: RED, w: 700 });
+  b += ln(58, 40, 246, 69, { c: BLUE, sw: 2 }) + ln(58, 150, 246, 72, { c: BLUE, sw: 2 });
+  b += t(150, 44, 'r₁', { c: BLUE, w: 700 }) + t(150, 124, 'r₂', { c: BLUE, w: 700 });
+  b += t(160, 186, '경로차 Δ = |r₁ − r₂|', { size: 12, w: 700 });
+  return svg(290, 196, 62, b);
+};
+F2.line2 = () => {
+  let b = ln(40, 60, 300, 60, { c: SUB, sw: 1.2 });
+  b += `<rect x="18" y="46" width="14" height="28" fill="${INK}"/><path d="M32 46L44 36L44 84L32 74Z" fill="${SUB}"/>` + t(26, 100, 'S₁', { w: 700 });
+  b += `<rect x="308" y="46" width="14" height="28" fill="${INK}"/><path d="M308 46L296 36L296 84L308 74Z" fill="${SUB}"/>` + t(314, 100, 'S₂', { w: 700 });
+  b += ln(170, 52, 170, 68, { sw: 2 }) + t(170, 86, 'O', { w: 700 }) + t(170, 100, '보강', { size: 10, c: BLUE, w: 700 });
+  b += dot(215, 60, RED, 4.5) + t(215, 86, 'x만큼 이동', { size: 10, c: RED, w: 700 });
+  b += ln(172, 34, 213, 34, { m: 'ah', sw: 1.4 }) + t(193, 28, 'x', { it: true, size: 12, w: 700 });
+  b += t(170, 124, 'S₁까지 +x, S₂까지 −x → Δ = 2x', { size: 11, w: 700 });
+  return svg(340, 132, 70, b);
+};
+
+/* 8. 줄의 정상파 */
+F2.strings = () => {
+  let b = '';
+  const L = 200, x0 = 40;
+  [1, 2, 3].forEach((n, i) => {
+    const y0 = 34 + i * 58;
+    b += path([[x0, y0 - 18], [x0, y0 + 18]], { sw: 4 }) + path([[x0 + L, y0 - 18], [x0 + L, y0 + 18]], { sw: 4 });
+    b += path(fn(x => y0 - 16 * Math.sin(n * Math.PI * (x - x0) / L), x0, x0 + L, 120), { sw: 2 });
+    b += path(fn(x => y0 + 16 * Math.sin(n * Math.PI * (x - x0) / L), x0, x0 + L, 120), { sw: 1.4, c: MUTE, d: '4 3' });
+    for (let k = 0; k <= n; k++) b += dot(x0 + L * k / n, y0, RED, 3.6);
+    b += t(x0 + L + 14, y0 - 2, `고리 ${n}개`, { a: 'start', size: 13, w: 700 }) + t(x0 + L + 14, y0 + 15, n === 1 ? 'λ = 2L, f' : n === 2 ? 'λ = L, 2f' : 'λ = 2L/3, 3f', { a: 'start', size: 12.5, c: SUB });
+  });
+  b += ln(x0, 190, x0 + L, 190, { m: 'ah', ms: 'ah', sw: 1.2 }) + t(x0 + L / 2, 204, 'L', { it: true, w: 700 });
+  b += dot(x0 + 6, 214, RED, 3.2) + t(x0 + 14, 218, '= 마디', { a: 'start', size: 10, c: SUB });
+  return svg(330, 222, 74, b);
+};
+
+/* 8. 한쪽 닫힌 관 */
+F2.tubes = () => {
+  let b = '';
+  const L = 180, x0 = 30;
+  [[1, 'L = λ/4 (기본)'], [3, 'L = 3λ/4 (3배 진동)']].forEach(([m, s], i) => {
+    const y0 = 42 + i * 78;
+    b += path([[x0, y0 - 24], [x0, y0 + 24]], { sw: 4 }) + ln(x0, y0 - 24, x0 + L, y0 - 24, { sw: 1.8 }) + ln(x0, y0 + 24, x0 + L, y0 + 24, { sw: 1.8 });
+    b += path(fn(x => y0 - 18 * Math.sin(m * Math.PI / 2 * (x - x0) / L), x0, x0 + L, 100), { sw: 2, c: BLUE });
+    b += path(fn(x => y0 + 18 * Math.sin(m * Math.PI / 2 * (x - x0) / L), x0, x0 + L, 100), { sw: 1.4, c: BLUE, d: '4 3' });
+    b += t(x0 + L + 8, y0 + 4, s, { a: 'start', size: 12, w: 700 });
+  });
+  b += t(x0, 152, '닫힌 끝', { size: 10, c: SUB }) + t(x0, 164, '= 마디', { size: 10, c: RED, w: 700 }) + t(x0 + L, 152, '열린 끝', { size: 10, c: SUB }) + t(x0 + L, 164, '= 배', { size: 10, c: BLUE, w: 700 });
+  return svg(330, 168, 72, b);
+};
+
+document.querySelectorAll('[data-fig]').forEach(el => { el.innerHTML = F2[el.dataset.fig](); });
+window.printReady = Promise.resolve();
+})();
+</script>
+</body>
+</html>

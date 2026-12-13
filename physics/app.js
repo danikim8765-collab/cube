@@ -277,6 +277,7 @@ function home() {
   }
   const pc = n => total ? (n / total * 100).toFixed(1) : 0;
   const mc = byKind('mc').length, sa = byKind('short').length + byKind('essay').length;
+  const link = (href, icon, t, s) => `<a class="row" href="${href}" target="_blank" rel="noopener" style="--c:var(--blue);--s:var(--blueS);color:inherit;text-decoration:none"><span class="ico">${I[icon]}</span><span class="t"><b>${t}</b><span>${s}</span></span>${I.chev}</a>`;
   const row = (r, icon, t, s, badge = '', red = false) => `<button class="row" data-a="go" data-v="${r}" style="--c:var(${red ? '--red' : '--blue'});--s:var(${red ? '--redS' : '--blueS'})"><span class="ico">${I[icon]}</span><span class="t"><b>${t}</b><span>${s}</span></span>${badge}${I.chev}</button>`;
   render(`
     <div class="home-top"><p class="k">${when}</p><h1>${title}</h1></div>
@@ -294,10 +295,15 @@ function home() {
       ${row('blanks', 'blank', '공식 빈칸', `${D.blanks.length}장 · 빈칸 ${byKind('blank').length}개`)}
       ${row('quiz', 'list', '문제 풀기', `강조 문제 ${D.quiz.filter(q => q.orig).length}개 · 변형 문제 ${D.quiz.filter(q => !q.orig).length}개`)}
     </section>
-    <section class="card" style="padding:16px 12px 8px;margin-bottom:12px">
+    <section class="card" style="padding:16px 12px 8px">
       <p class="ct" style="padding-left:8px">점검하기</p>
       ${row('wrong', 'redo', '오답 노트', '틀린 문제와 헷갈림 표시한 문제', wn ? `<span class="badge">${wn}</span>` : '', true)}
       ${row('mock', 'timer', '모의고사', '시험처럼 한 번에 풀고 점수 보기')}
+    </section>
+    <section class="card" style="padding:16px 12px 8px;margin-bottom:12px">
+      <p class="ct" style="padding-left:8px">종이로 공부하기</p>
+      ${link('learn.html', 'book', '개념 학습지', '개념이 안 잡혔다면 여기부터 · A4 18쪽')}
+      ${link('print.html', 'list', '문제 프린트', '강조 30문제와 변형 60문제 · A4 41쪽')}
     </section>`, '', true);
   H.go = v => { location.hash = v; };
   H.move = async () => {
