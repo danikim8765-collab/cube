@@ -50,6 +50,10 @@
 - 종이로 풀기: `site/print.html` (웹: https://danikim8765-collab.github.io/cube/physics/print.html)
   - A4 43쪽: 앞쪽 공식 요약과 개념 체크(OX·공식 빈칸), 그다음 문제, 맨 뒤 정답과 해설
   - `node scripts/make_print.js`를 실행하면 `output/역학과에너지-복습프린트.pdf`가 만들어진다.
+- 강조 문제 풀이 노트: `site/solve.html` (웹: https://danikim8765-collab.github.io/cube/physics/solve.html)
+  - 앱의 '강조 문제 풀이'를 종이로 옮긴 것. 시험장에 전자기기를 못 가져갈 때 자습실에서 읽는다.
+  - A4 79쪽: 1~2쪽 생각 흐름 한눈에(문제마다 단계 순서, 정답, 쪽 번호) → 30문제 [문제 → 생각 흐름 → 232단계 질문·답·풀이 → 기억할 것] → 실전 팁 66개
+  - `node scripts/make_print.js solve` → `output/역학과에너지-강조문제풀이노트.pdf` (두 번 찍어서 표에 쪽 번호를 넣는다, pdftotext 필요)
 - 로컬: `site/` 폴더에서 `python3 -m http.server`를 실행한 뒤 브라우저로 연다.
 
 ## 폴더
@@ -58,7 +62,7 @@
 |---|---|
 | `input/` | 2단원·3단원 연습문제 PDF, 강조 번호 칠판 사진 (저장소에는 올리지 않음, `.gitignore`) |
 | `scripts/deploy_pages.sh` | `site/`를 GitHub Pages의 `physics/`로 올린다 |
-| `scripts/make_print.js` | `site/print.html`(기본)이나 `site/learn.html`(`learn`)을 A4 PDF로 만든다 (Playwright) |
+| `scripts/make_print.js` | `site/print.html`(기본), `site/learn.html`(`learn`), `site/solve.html`(`solve`)을 A4 PDF로 만든다 (Playwright) |
 | `scripts/crop_figs.py` | PDF에서 강조 문제의 그림을 찾아 `site/img/`로 잘라 낸다 (pdfplumber, pdftoppm) |
 | `site/index.html` | 화면과 테마 |
 | `site/app.js` | 채점과 화면 흐름 (국어 앱 기반, 그림·⑮번까지 선택지·강조/변형 구분 추가) |

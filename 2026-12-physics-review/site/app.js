@@ -312,6 +312,7 @@ function home() {
     <section class="card" style="padding:16px 12px 8px;margin-bottom:12px">
       <p class="ct" style="padding-left:8px">종이로 공부하기</p>
       ${link('learn.html', 'book', '개념 학습지', '개념이 안 잡혔다면 여기부터 · A4 18쪽')}
+      ${link('solve.html', 'stairs', '강조 문제 풀이 노트', '30문제 단계별 풀이와 생각 흐름, 실전 팁 · A4 79쪽')}
       ${link('print.html', 'list', '문제 프린트', '강조 30문제와 변형 60문제 · A4 43쪽')}
     </section>
     </div>`, '', true);
