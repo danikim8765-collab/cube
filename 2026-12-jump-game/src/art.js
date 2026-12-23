@@ -1,0 +1,227 @@
+// 그림: 전부 코드로 찍는 도트. 외부 이미지는 없다.
+const R = (c, x, y, w, h, col) => { c.fillStyle = col; c.fillRect(Math.round(x), Math.round(y), w, h); };
+const rng = s => () => { s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+const cv = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.ceil(w)); c.height = Math.max(1, Math.ceil(h)); return c; };
+function disc(c, x, y, r, col) { for (let i = -r; i <= r; i++) { const w = Math.floor(Math.sqrt(Math.max(0, r * r - i * i + r * 0.6))); R(c, x - w, y + i, 2 * w + 1, 1, col); } }
+function line(c, x0, y0, x1, y1, col, w = 1) { const n = Math.max(1, Math.ceil(Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)))); for (let i = 0; i <= n; i++) R(c, x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n, w, w, col); }
+const hex = s => [1, 3, 5].map(i => parseInt(s.slice(i, i + 2), 16));
+function mix(stops, f) { f = Math.max(0, Math.min(0.9999, f)) * (stops.length - 1); const a = stops[f | 0], b = stops[(f | 0) + 1], k = f % 1; return `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * k))})`; }
+
+const SKY = [
+  ['#060a20', '#0a1c3a', '#0c3d5c', '#157486', '#6fcfbd'],
+  ['#d0607a', '#7c3f86', '#3a357f', '#1e2560', '#0d1238'],
+  ['#26121f', '#43202f', '#69352f', '#97602f', '#e8b45a'],
+  ['#2a1813', '#3c4a2a', '#5fa58a', '#6fb4d8', '#3b479c', '#0c0a2a'],
+].map(a => a.map(hex));
+
+// ---- 주인공 ----
+const SPR = [
+  { cut: [9, 12, 4, 7], pal: { k: '#160f2a', o: '#ea6a4e', O: '#a93a4d', w: '#f5c850', c: '#123a4c', C: '#2f8f98', W: '#ffffff', g: '#6c7da3', y: '#fff6ae', r: '#7d2a44' }, px: `
+.......yy
+.......kk
+....kkkkkkkk
+...koooooooOk
+..kooooooooOOk
+..koowwwwwooOk
+..kowccccCwoOk
+..kowcWWcCwoOk
+..kowcWccCwoOk
+..koowwwwwooOk
+kkkooooooooOOkkk
+kggkoooooooOkggk
+kggkrrrrrrrrkggk
+.kk.koooooOk.kk
+....kkkkkkkk
+....kgk..kgk
+...kgggkkgggk
+...kkkkkkkkkk` },
+  { cut: [13, 4, 10, 12], pal: { k: '#1c1230', w: '#fff4e4', o: '#f0954a', g: '#7fd06a', G: '#3f9a56', t: '#d9694f', T: '#a5433f', p: '#f27b93' }, px: `
+.....gg...gg
+......gGgGg
+.....kkkGkkk
+.....kttttTk
+......kttTk
+..kk..kkkkk.kk
+..kwkkwwwwkkok
+..kwwwwwwwwook
+..kwwwwwwwwook
+..kwwkwwwwkwwk
+..kwwkwwwwkwwk
+..kwwwwwpwwwwk
+...kkwwwwwwkk..k
+...kwwwwwoook.ko
+...kwwwwooookkok
+...kwwkwwwkwwkk
+...kwk.kkk.kwk
+...kkk.....kkk` },
+  { cut: [13, 11, 2, 14], pal: { k: '#1d0f1c', v: '#3f8f8a', V: '#2a6268', h: '#8a4a34', s: '#ffe3cf', p: '#f08a86', w: '#fff7e6', y: '#f3c34f' }, px: `
+.....kkkkkkk
+....kvvvvvvVk
+...kvvvvvvvvVk
+...kwwwwwwwwwk
+...khhssssshhk
+...khsssssssk
+...khsksssksk
+...khsksssksk
+...khpsssspsk
+yy..kssssssk
+y.y..kkkkkk
+.yykkwwwwwwk
+.yyykvvyvvVk
+y.y.kvvyvvVk
+yy.kvvvvvvvVk
+...kwwwwwwwwk
+....kskkksk
+....kkk.kkk` },
+  { cut: [11, 7, 12, 3], pal: { k: '#23110f', n: '#e0a865', N: '#a86a42', g: '#8fdc6c', G: '#3f9d58', p: '#f58d7a', b: '#7a4a38' }, px: `
+....gg....gg
+...gGGg..gGGg
+....gGGggGGg
+......gGGg
+.....kkggkk
+....knnnnnNk
+...knnnnnnnNk
+..knnnnnnnnNNk
+..knnkknnkknNk
+..knnkknnkknNk
+..knpnnnnnnpNk
+..knnnnkknnnNk
+...knnnnnnnNk
+....kNNNNNNk
+.....kkkkkk
+.....kb..bk
+....kbb..bbk
+....kkk..kkk` },
+];
+SPR.forEach(s => { s.rows = s.px.trim().split('\n').map(r => r.padEnd(16, '.')); s.rows[0] = (s.px.split('\n')[1] || '').padEnd(16, '.'); s.cache = {}; });
+// 자세: 줄을 빼면 웅크리고, 줄을 더하면 길어진다. 도트가 뭉개지지 않는다.
+function spriteOf(ch, pose, face) {
+  const s = SPR[ch], key = pose + face; if (s.cache[key]) return s.cache[key];
+  let rows = s.rows.slice();
+  const m = /^c(\d)/.exec(pose); if (m) { const cut = new Set(s.cut.slice(0, +m[1])); rows = rows.filter((_, i) => !cut.has(i)); }
+  if (pose === 'up') rows.splice(s.cut[0], 0, rows[s.cut[0]]);
+  if (pose === 'w1' || pose === 'w2') { const a = pose === 'w1'; rows = rows.map((r, i) => i < 16 ? r : a ? (i === 17 ? '................' : r.slice(0, 8) + '........') : (i === 17 ? '................' : '........' + r.slice(8))); rows[17] = a ? '........' + s.rows[17].slice(8) : s.rows[17].slice(0, 8) + '........'; rows[16] = s.rows[16]; }
+  const c = cv(16, rows.length), g = c.getContext('2d');
+  rows.forEach((r, y) => [...r].forEach((ch2, x) => { if (ch2 !== '.') R(g, face > 0 ? x : 15 - x, y, 1, 1, s.pal[ch2] || '#f0f'); }));
+  let out = c;
+  if (pose === 'lie') { out = cv(rows.length, 16); const q = out.getContext('2d'); q.translate(rows.length, 0); q.rotate(Math.PI / 2); q.drawImage(c, 0, 0); }
+  return s.cache[key] = out;
+}
+
+// ---- 톱니바퀴 ----
+const gearCache = {};
+function gear(r, teeth, col, hi, fr) {
+  const key = [r, teeth, col, fr].join(); if (gearCache[key]) return gearCache[key];
+  const c = cv(2 * r + 1, 2 * r + 1), g = c.getContext('2d'), rot = fr / 8 * 6.2832 / teeth;
+  for (let y = -r; y <= r; y++) for (let x = -r; x <= r; x++) {
+    const d = Math.hypot(x, y), a = Math.atan2(y, x) + rot, out = Math.cos(a * teeth) > 0 ? r : r * 0.82;
+    if (d > out || d < r * 0.2) continue;
+    if (d > r * 0.36 && d < r * 0.62 && Math.abs(Math.sin(a * 2)) > 0.38) continue;
+    R(g, x + r, y + r, 1, 1, d > out - 1.6 && x + y < 0 ? hi : col);
+  }
+  return gearCache[key] = c;
+}
+
+// ---- 발판 ----
+function drawPlat(q, n) {
+  const w = q.w, h = q.h, pad = 8, c = cv(w + pad * 2, h + 34), g = c.getContext('2d'), r = rng(n * 77 + 5); g.translate(pad, 10);
+  const speck = (col, k, y0 = 3) => { for (let i = 0; i < w * h * k; i++) R(g, r() * (w - 2), y0 + r() * (h - y0 - 1), r() < .4 ? 2 : 1, 1, col); };
+  const block = (dark, base, lip, hi) => { R(g, 0, 0, w, h, dark); R(g, 1, 1, w - 2, h - 2, base); R(g, 0, 0, w, 3, lip); R(g, 1, 0, w - 2, 1, hi); };
+  const u = -q.y;
+  if (q.ch === 0) {
+    if (q.k === 'i') { block('#0d3b34', '#1f7a56', '#4fd08a', '#c6ffd0'); for (let x = 2; x < w - 2; x += 4) { const l = 4 + r() * 12; R(g, x, h, 2, l, '#1f7a56'); R(g, x, h, 1, l - 2, '#3aa873'); } for (let x = 5; x < w - 6; x += 11) R(g, x, 5, 5, 1, '#8ff0b4'); }
+    else if (n >= 8 && n <= 13) { block('#2a1a26', '#7a4a3c', '#c98a58', '#f0c288'); R(g, 1, 7, w - 2, 1, '#54303a'); for (let x = 7; x < w; x += 15) { R(g, x, 3, 1, h - 4, '#54303a'); R(g, x + 3, 5, 1, 1, '#f0c288'); } R(g, 3, h, 3, 5, '#54303a'); R(g, w - 7, h, 3, 9, '#54303a'); }
+    else { block('#101a38', '#35557a', '#86b4c4', '#d6f2ea'); speck('#27426a', .06); speck('#5a84a4', .03); for (let i = 0; i < w / 26; i++) { const x = 3 + r() * (w - 10), col = ['#ff7d7d', '#ffb35c', '#c986e8'][r() * 3 | 0]; R(g, x + 1, -5, 1, 5, col); R(g, x - 1, -4, 1, 2, col); R(g, x, -2, 3, 1, col); R(g, x + 3, -6, 1, 4, col); } }
+  } else if (q.ch === 1) {
+    if (q.k === 'l') { R(g, 0, 0, w, 2, '#fff4e4'); R(g, 0, 2, w, 1, '#8d86b8'); R(g, 0, -6, 2, 16, '#aab0d8'); R(g, w - 2, -6, 2, 16, '#aab0d8'); let x = 5; while (x < w - 12) { const cw = 7 + (r() * 5 | 0), ch = 9 + (r() * 9 | 0), col = ['#ff8e8e', '#7fd8e0', '#ffe08a', '#c7a4ff', '#ffffff'][r() * 5 | 0]; R(g, x, 3, cw, ch, col); R(g, x + cw - 2, 3, 2, ch, 'rgba(30,20,70,.28)'); R(g, x + 1, 1, 1, 3, '#e05a6a'); R(g, x + cw - 2, 1, 1, 3, '#e05a6a'); x += cw + 3; } }
+    else if (h > 60) { block('#251d4c', '#6f6aa8', '#c5c8f2', '#ffffff'); for (let y = 8; y < h; y += 14) { R(g, 1, y, w - 2, 2, '#4c4784'); R(g, 2, y, 2, 1, '#c5c8f2'); } }
+    else if (n % 4 === 3 && w < 48 && !q.floor) { h; R(g, 0, 0, w, h + 8, '#2a2450'); R(g, 1, 1, w - 2, h + 6, '#d5daf0'); R(g, 0, 0, w, 2, '#ffffff'); disc(g, w * .38 | 0, 10, 6, '#7780ac'); disc(g, w * .38 | 0, 10, 5, '#39406e'); R(g, (w * .38 | 0) - 5, 10, 11, 1, '#aab0d8'); R(g, w * .38 | 0, 5, 1, 11, '#aab0d8'); for (let y = 5; y < 16; y += 3) R(g, w * .68, y, w * .24, 1, '#8d95c0'); }
+    else { block('#251d4c', '#8a6f9e', '#e8c9c4', '#fff4e4'); for (let y = 4; y < h - 1; y += 4) for (let x = (y / 4 % 2) * 5; x < w - 1; x += 10) R(g, x, y, 1, 3, '#64508a'); if (!q.floor) R(g, 1, h - 2, w - 2, 1, '#4d3a74'); if (r() < .5 && !q.floor) { const x = w - 9; R(g, x, -4, 6, 4, '#d9694f'); R(g, x + 1, -8, 1, 4, '#7fd06a'); R(g, x + 3, -10, 1, 6, '#7fd06a'); R(g, x + 4, -7, 2, 1, '#ff9ab0'); } }
+  } else if (q.ch === 2) {
+    if (q.k === 'c') { R(g, 0, 0, w, h, '#1d0f1c'); R(g, 2, 2, w - 4, h - 4, '#6d3b34'); R(g, 1, 0, w - 2, 1, '#ffe09a'); }
+    else if (q.k === 'm' || q.k === 'p') { R(g, 0, 0, w, h, '#1d0f1c'); R(g, 1, 1, w - 2, h - 2, '#3f8f8a'); R(g, 0, 0, w, 2, '#b8f0d8'); R(g, 1, h - 2, w - 2, 1, '#2a6268'); for (const x of [3, w - 5]) R(g, x, 3, 2, 2, '#f3c34f'); }
+    else { block('#1d0f1c', '#9a5a34', '#f3c34f', '#fff0b8'); R(g, 1, h - 3, w - 2, 1, '#6d3b34'); for (let x = 4; x < w - 3; x += 9) { R(g, x, 5, 2, 2, '#f3c34f'); R(g, x, 7, 2, 1, '#6d3b34'); } }
+  } else {
+    if (q.k === 'k') { R(g, 0, 0, w, 3, '#7a3f1e'); for (let x = 0; x < w; x++) { const e = Math.min(x, w - 1 - x), t = Math.min(7, 2 + e * .7) | 0; R(g, x, 0, 1, t, x % 6 === 3 ? '#d9822f' : '#f2ab3e'); } R(g, 1, 0, w - 2, 1, '#ffe48a'); R(g, 3, 3, w - 6, 1, '#b8601f'); }
+    else if (q.k === 'o' && u < 1500) { for (let x = 0; x < w; x++) { const e = Math.min(x, w - 1 - x), t = Math.min(8, 2 + e * .8) | 0; R(g, x, 0, 1, t, x % 6 === 3 ? '#2f8a4e' : '#4fb862'); } R(g, 1, 0, w - 2, 1, '#d4ff9a'); R(g, 3, 3, w - 6, 1, '#23683f'); }
+    else if (q.k === 'o') { R(g, 0, 1, w, 6, '#c3d2ff'); R(g, 1, 0, w - 2, 1, '#fff'); for (let x = 2; x < w - 5; x += 7) { disc(g, x + 3, 2, 3, '#ffffff'); } R(g, 2, 7, w - 4, 1, '#8d9be0'); }
+    else if (u > 1700 && !q.floor) { block('#1a1040', '#6a56b8', '#b9a6ff', '#ffffff'); speck('#4a3a92', .07); for (let i = 0; i < w / 14; i++) { const x = 3 + r() * (w - 8); R(g, x, h, 3, 3, '#6a56b8'); R(g, x + 1, h + 3, 1, 4, '#b9a6ff'); } }
+    else { block('#24120f', '#855038', '#a8d65a', '#eaff9c'); speck('#643728', .07, 4); speck('#a86e4a', .03, 4); for (let x = 1; x < w - 2; x += 3 + (r() * 4 | 0)) R(g, x, 3, 2, 1 + r() * 3 | 0, '#6fae4a'); }
+  }
+  if (q.goal) { // 꼭대기 표시
+    const x = (w >> 1);
+    if (q.ch === 0) { disc(g, x, -4, 4, '#ff6a5e'); R(g, x - 4, -5, 9, 2, '#fff'); R(g, x, -10, 1, 3, '#160f2a'); }
+    if (q.ch === 1) { R(g, x - 7, -2, 15, 2, '#d9694f'); R(g, x - 6, -3, 13, 1, '#ffb08a'); }
+    if (q.ch === 2) { R(g, x - 1, -8, 3, 8, '#f3c34f'); disc(g, x, -8, 2, '#fff0b8'); R(g, x - 5, -6, 11, 2, '#c98a2f'); }
+    if (q.ch === 3) { R(g, x, -8, 1, 8, '#8fdc6c'); R(g, x - 3, -10, 7, 3, '#ffd0f0'); R(g, x - 1, -10, 3, 5, '#fff'); }
+  }
+  return { c, ox: -pad, oy: -10 };
+}
+// 간판은 켜짐/꺼짐이 있어 따로 그린다
+function drawSign(q, n, on) {
+  const c = cv(q.w + 8, 26), g = c.getContext('2d'), r = rng(n * 31); g.translate(4, 4); const col = ['#ff5fa2', '#5fe3ff', '#ffd84f', '#8dff9a'][n % 4], w = q.w;
+  if (on) { R(g, -2, -2, w + 4, 14, col + '44'); R(g, 0, 0, w, 10, '#1a1240'); R(g, 0, 0, w, 2, '#fff'); R(g, 0, 8, w, 2, col); R(g, 0, 2, 2, 8, col); R(g, w - 2, 2, 2, 8, col); }
+  else { for (let x = 0; x < w; x += 6) { R(g, x, 0, 3, 1, '#7d78b4'); R(g, x, 9, 3, 1, '#5a5590'); } }
+  for (let x = 5; x < w - 6; x += 6) { const k = r() * 4 | 0, t = on ? col : '#4a4580'; R(g, x, 4, 4, 1, t); if (k & 1) R(g, x, 4, 1, 3, t); if (k & 2) R(g, x + 3, 4, 1, 3, t); if (k !== 3) R(g, x, 6, 4, 1, t); }
+  return { c, ox: -4, oy: -4 };
+}
+
+// ---- 양옆 벽 ----
+const wallCache = {};
+function wallTile(ch) {
+  if (wallCache[ch]) return wallCache[ch];
+  const c = cv(64, 128), g = c.getContext('2d'), r = rng(ch * 99 + 3);
+  if (ch === 0) { R(g, 0, 0, 64, 128, '#0c1531'); for (let i = 0; i < 60; i++) { const w = 6 + r() * 14 | 0; R(g, r() * 64, r() * 128, w, 3, ['#14234a', '#101b3d', '#1b2f5a'][i % 3]); } }
+  if (ch === 1) { R(g, 0, 0, 64, 128, '#241a4a'); for (let y = 0; y < 128; y += 8) { R(g, 0, y, 64, 1, '#1a1238'); for (let x = (y / 8 % 2) * 8; x < 64; x += 16) { R(g, x, y, 1, 8, '#1a1238'); if (r() < .3) R(g, x + 2, y + 2, 12, 5, '#33265e'); } } }
+  if (ch === 2) { R(g, 0, 0, 64, 128, '#2a1420'); for (let y = 0; y < 128; y += 32) { R(g, 0, y, 64, 2, '#180a14'); R(g, 0, y + 2, 64, 1, '#6d3b34'); for (let x = 6; x < 64; x += 20) { R(g, x, y + 14, 4, 4, '#8a5030'); R(g, x, y + 14, 3, 1, '#f3c34f'); } } }
+  if (ch === 3) { R(g, 0, 0, 64, 128, '#241311'); for (let x = 0; x < 64; x += 4) { let y = 0; while (y < 128) { const l = 10 + r() * 30 | 0; R(g, x + (r() < .3 ? 1 : 0), y, 2, l, ['#3a2019', '#2d1815', '#4a2b20'][r() * 3 | 0]); y += l + 3; } } }
+  return wallCache[ch] = c;
+}
+const WALL_EDGE = ['#4f7f9c', '#a996d6', '#f3c34f', '#8fae52'];
+
+// ---- 먼 배경: 챕터 높이에 맞춰 한 번 그려 두고 천천히 움직인다 ----
+function buildLayers(ch, VW, VH, top) {
+  return [0.28, 0.55].map((f, d) => {
+    const LH = VH + Math.ceil(top * f) + 80, c = cv(VW, LH), g = c.getContext('2d'), r = rng(ch * 13 + d + 1), mid = VW / 2, Y = u => LH - u * top * f - VH * 0.45;
+    const rows = fn => { for (let y = 0; y < LH; y += 2) fn(y, 1 - y / LH); };
+    if (ch === 0) {
+      let a = 30, b = 30; const lim = d ? 58 : 100;
+      rows((y, u) => { a += (r() - .5) * 7; b += (r() - .5) * 7; a = Math.max(6, Math.min(lim * (1.1 - u * .8), a)); b = Math.max(6, Math.min(lim * (1.1 - u * .8), b)); R(g, 0, y, mid - 160 + a, 2, d ? 'rgba(4,8,28,.5)' : 'rgba(6,14,40,.35)'); R(g, mid + 160 - b, y, VW, 2, d ? 'rgba(4,8,28,.5)' : 'rgba(6,14,40,.35)'); });
+      if (!d) {
+        const x = mid - 90, y = Y(.27) | 0; // 가라앉은 배
+        for (let i = 0; i < 46; i++) R(g, x + i * .7 + 6, y + i, 170 - i * 1.7, 1, 'rgba(3,8,26,.62)');
+        R(g, x + 48, y - 74, 4, 76, 'rgba(3,8,26,.62)'); R(g, x + 110, y - 52, 4, 54, 'rgba(3,8,26,.62)'); line(g, x + 50, y - 70, x + 112, y - 48, 'rgba(3,8,26,.5)'); R(g, x + 26, y - 54, 48, 3, 'rgba(3,8,26,.62)');
+        for (let i = 0; i < 5; i++) disc(g, x + 38 + i * 24, y + 14, 3, 'rgba(120,220,210,.16)');
+        const wx = mid - 60, wy = Y(.66) | 0; // 고래
+        for (let i = 0; i < 130; i++) { const t = Math.sin(i / 130 * 3.14) ** .6; R(g, wx + i, wy - t * 20, 1, t * 32 | 0, 'rgba(5,40,66,.42)'); }
+        for (let i = 0; i < 22; i++) { R(g, wx + 128 + i, wy - 6 - i * .8, 1, 5, 'rgba(5,40,66,.42)'); R(g, wx + 128 + i, wy - 2 + i * .5, 1, 5, 'rgba(5,40,66,.42)'); } R(g, wx + 22, wy - 1, 3, 2, 'rgba(190,240,230,.4)');
+      } else for (let i = 0; i < 26; i++) { const x = mid - 160 + r() * 320, y0 = LH - r() * LH * .85, l = 50 + r() * 110; for (let k = 0; k < l; k += 2) { const s = Math.sin(k * .07 + i) * 5; R(g, x + s, y0 - k, 2, 2, 'rgba(12,70,66,.45)'); if (k % 12 === 0) R(g, x + s + (k % 24 ? 2 : -4), y0 - k, 4, 2, 'rgba(20,96,80,.45)'); } }
+    } else if (ch === 1) {
+      if (!d) {
+        for (let i = 0; i < 130; i++) R(g, r() * VW, r() * LH * .55, 1, r() < .1 ? 2 : 1, `rgba(255,244,228,${.25 + r() * .6})`);
+        const mx = mid + 62, my = Y(1) - VH * .2 | 0; disc(g, mx, my, 27, 'rgba(255,240,200,.10)'); disc(g, mx, my, 20, '#ffeec2'); disc(g, mx - 6, my - 4, 4, '#ecd3a0'); disc(g, mx + 7, my + 7, 3, '#ecd3a0'); disc(g, mx + 4, my - 9, 2, '#ecd3a0');
+        for (let pass = 0; pass < 2; pass++) for (let x = -10; x < VW; x += 24 + r() * 16) { const w = 22 + r() * 22 | 0, h = VH * (.5 + r() * .5) * (pass ? .8 : 1.25) | 0; R(g, x, LH - h, w, h, pass ? 'rgba(38,20,66,.85)' : 'rgba(84,42,100,.6)'); if (r() < .5) R(g, x + w / 2, LH - h - 9, 1, 9, 'rgba(38,20,66,.85)'); for (let y = LH - h + 5; y < LH; y += 7) for (let k = 4; k < w - 4; k += 6) if (r() < .3) R(g, x + k, y, 2, 3, r() < .75 ? '#ffc76b' : '#9adfff'); }
+      } else {
+        const x0 = mid - 128; const roof = Y(1) + 16 | 0; R(g, x0, roof, 256, LH, 'rgba(28,18,62,.52)'); R(g, x0 - 4, roof, 264, 5, 'rgba(230,200,220,.45)'); R(g, x0 + 24, roof - 30, 30, 22, 'rgba(28,18,62,.7)'); R(g, x0 + 28, roof - 8, 3, 8, 'rgba(28,18,62,.7)'); R(g, x0 + 47, roof - 8, 3, 8, 'rgba(28,18,62,.7)'); R(g, x0 + 206, roof - 46, 2, 46, 'rgba(28,18,62,.8)'); for (let k = 0; k < 4; k++) R(g, x0 + 196 + k * 2, roof - 42 + k * 7, 22 - k * 4, 1, 'rgba(28,18,62,.8)');
+        for (let y = LH - 52, fl = 0; y > roof + 14; y -= 56, fl++) { R(g, x0, y + 40, 256, 3, 'rgba(120,96,160,.35)'); for (let k = 0; k < 4; k++) { const x = x0 + 14 + k * 62, on = r() < .42, col = ['#ffd58a', '#ffb878', '#a8e4ff'][r() * 3 | 0]; R(g, x, y, 40, 28, 'rgba(14,9,40,.6)'); if (on) { g.globalAlpha = .5; R(g, x + 2, y + 2, 36, 24, col); g.globalAlpha = 1; R(g, x + 2, y + 2, 5, 24, 'rgba(150,70,110,.45)'); R(g, x + 33, y + 2, 5, 24, 'rgba(150,70,110,.45)'); if (r() < .4) { disc(g, x + 20, y + 14, 3, 'rgba(40,20,60,.6)'); R(g, x + 16, y + 18, 9, 8, 'rgba(40,20,60,.6)'); } } R(g, x + 19, y + 1, 2, 26, 'rgba(20,12,50,.75)'); for (let b = 0; b < 40; b += 5) R(g, x + b, y + 28, 1, 9, 'rgba(150,130,190,.35)'); R(g, x - 1, y + 28, 42, 1, 'rgba(180,160,214,.45)'); } }
+      }
+    } else if (ch === 2) {
+      if (!d) {
+        for (let y = 0; y < LH; y += 12) for (let x = (y / 12 % 2) * 12; x < VW; x += 24) { R(g, x, y, 23, 11, `rgba(${r() < .5 ? '255,190,130' : '10,4,14'},${.03 + r() * .06})`); }
+        for (let y = LH - VH * .8; y > 40; y -= 190) { const x = mid + (r() < .5 ? -96 : 44); for (let i = 0; i < 84; i++) { const w = i < 24 ? Math.sqrt(Math.max(0, 576 - (24 - i) ** 2)) | 0 : 24; R(g, x + 26 - w, y + i, w * 2, 1, 'rgba(255,214,130,.34)'); } R(g, x + 25, y, 3, 84, 'rgba(40,18,28,.8)'); R(g, x + 2, y + 40, 48, 3, 'rgba(40,18,28,.8)'); for (let i = 0; i < 110; i += 2) R(g, x + 4 - i * .5, y + 86 + i, 46, 2, `rgba(255,214,130,${.09 * (1 - i / 110)})`); }
+        const x = mid, y = Y(1.0) + 6 | 0; disc(g, x, y, 62, '#7a3f2c'); disc(g, x, y, 57, '#ffe9b0'); for (let i = 0; i < 12; i++) { const a = i / 12 * 6.283; disc(g, x + Math.cos(a) * 47, y + Math.sin(a) * 47, i % 3 ? 1 : 3, '#7a3f2c'); } line(g, x, y, x - 12, y - 30, '#43202f', 3); line(g, x, y, x + 32, y - 16, '#43202f', 2);
+      } else for (let i = 0; i < LH / 70; i++) { const rr = 16 + r() * 30 | 0, gx = mid - 150 + r() * 300, gy = r() * LH; g.globalAlpha = .4; g.drawImage(gear(rr, 8 + (rr / 5 | 0), '#2a1420', '#8a5030', 0), gx - rr | 0, gy - rr | 0); g.globalAlpha = 1; if (r() < .6) for (let y = 0; y < 120; y += 5) R(g, gx, gy + rr + y, 2, 3, 'rgba(30,12,22,.55)'); }
+    } else {
+      if (!d) {
+        for (let i = 0; i < 260; i++) { const y = r() ** 1.8 * LH * .5; R(g, r() * VW, y, r() < .12 ? 2 : 1, r() < .12 ? 2 : 1, `rgba(255,255,255,${(1 - y / LH / .5) * .9})`); }
+        const px = mid - 84, py = Y(.93) | 0; disc(g, px, py, 24, '#f08aa8'); disc(g, px + 3, py + 4, 20, '#c45f9a'); for (let i = 0; i < 260; i++) { const a = i / 260 * 6.283, x = Math.cos(a) * 42, y = Math.sin(a) * 8; if (y > 0 || Math.abs(x) > 24) R(g, px + x, py + y + x * .2, 2, 2, '#ffe0a8'); } disc(g, mid + 104, Y(.8) | 0, 9, '#9fd8ff'); disc(g, mid + 107, Y(.8) + 2 | 0, 6, '#6aa6e8');
+        for (let i = 0; i < 20; i++) { const x = r() * VW, y = Y(.4 + r() * .3); for (let k = 0; k < 5; k++) disc(g, x + k * 9, y + Math.sin(k * 2) * 3, 6 + r() * 5 | 0, 'rgba(255,255,255,.2)'); }
+        for (let i = 0; i < 50; i++) R(g, r() * VW, LH - r() * VH * .8, 4 + r() * 14, 2 + r() * 4, r() < .5 ? 'rgba(130,80,50,.35)' : 'rgba(12,5,5,.3)');
+      } else {
+        let wob = 0; rows((y, u) => { wob += (r() - .5) * 2; wob *= .97; const w = 74 * (1 - u) ** .7 + 14, x = mid + wob + Math.sin(u * 9) * 20; R(g, x - w / 2, y, w, 2, 'rgba(52,26,24,.55)'); R(g, x - w / 2, y, w * .22, 2, 'rgba(190,120,80,.22)'); if (r() < .5) R(g, x - w / 2 + r() * w * .9, y, 2, 2, 'rgba(20,8,10,.4)'); });
+        for (let i = 0; i < 46; i++) { const u = .2 + r() * .62, y = LH * (1 - u), s = r() < .5 ? -1 : 1, x = mid + s * (40 + r() * 100); line(g, mid + s * 14, y + 24, x, y, 'rgba(52,26,24,.5)', 3); const col = u < .5 ? 'rgba(40,110,64,.42)' : 'rgba(70,90,150,.32)'; for (let k = 0; k < 5; k++) disc(g, x + (r() - .5) * 34, y + (r() - .5) * 18, 6 + r() * 7 | 0, col); }
+      }
+    }
+    return { c, f, LH };
+  });
+}
