@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>맞수 GP</title>
+<meta name="claude:search" content="노트북 한 대로 둘이 겨루는 2D 탑다운 F1 스타일 레이싱 게임. 한 화면에 보이는 서킷 세 곳에서 WASD와 방향키로 달리며 DRS, ERS, 타이어 마모, 피트스톱 타이밍으로 승부한다. 피트에 들어가면 3D 중계 창이 열리고 실수하면 크루가 허둥댄다. TV 중계 그래픽 느낌. Two-player local racing game.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>/*FONTS*/
+/*CSS*/</style>
+</head>
+<body>
+<canvas id="base" class="layer"></canvas><canvas id="skid" class="layer"></canvas><canvas id="live" class="layer"></canvas>
+<canvas id="gridc" class="layer"></canvas>
+
+<div id="stage" hidden>
+  <div id="top">
+    <div><div id="lap" class="num"></div><div id="tname"></div></div>
+    <div id="order"><div class="pos" id="pos1"></div><div id="gap" class="num"></div><div class="pos" id="pos2"></div><div id="flash" role="status"></div></div>
+    <div class="right"><div id="fast" class="num" hidden></div><button class="tbtn" id="mute"></button><button class="tbtn" id="pauseb">멈춤 Esc</button></div>
+  </div>
+  <div class="hud p0"></div><div class="hud p1"></div>
+  <div id="lights" class="off"><div class="rig"><div><i></i><i></i></div><div><i></i><i></i></div><div><i></i><i></i></div><div><i></i><i></i></div><div><i></i><i></i></div></div><br><p id="lmsg"></p></div>
+  <div id="shout"></div>
+</div>
+
+<main id="menu">
+  <section class="side" data-p="0"></section>
+  <section class="mid">
+    <div><h1>맞수 GP</h1><p>노트북 한 대로 둘이 겨루는 레이스</p></div>
+    <p id="nokey">두 사람이 함께 쓸 키보드가 필요해요. 노트북이나 컴퓨터에서 넓은 창으로 열어주세요.</p>
+    <div class="trks" id="trks"></div>
+    <p id="tnote"></p>
+    <div class="len" id="len"><span>경기 길이</span></div>
+    <button id="go">레이스 시작 <kbd>Enter</kbd></button>
+    <div class="foot"><button id="rulesb">규칙 보기</button><button id="mute2"></button></div>
+  </section>
+  <section class="side" data-p="1"></section>
+</main>
+
+<div class="veil" id="rules" hidden><div class="card" style="padding:26px;max-width:640px">
+  <h2>이것만 알면 돼요</h2>
+  <ul class="rules">
+    <li><b>출발</b><span>빨간불 다섯 개가 모두 꺼지면 출발해요. 꺼지기 전에 가속을 누르면 3초 벌칙이에요. 빨리 반응하면 가속이 붙어요.</span></li>
+    <li><b>타이어</b><span>70% 넘게 닳으면 확 미끄러워져요. 서로 다른 타이어를 두 종류 이상 써야 하고, 안 쓰면 20초 벌칙이에요.</span></li>
+    <li><b>피트</b><span>피트 키를 눌러 두면 다음 피트 입구에서 저절로 들어가요. 입구 전까지는 취소할 수 있어서 속임수로도 쓸 수 있어요.</span></li>
+    <li><b>정차</b><span>들어가는 동안 좌우 키로 타이어를 골라요. 멈추면 흰 막대가 초록 칸에 왔을 때 ERS 키를 눌러요. 놓치면 크루가 허둥대서 2초쯤 늦어요.</span></li>
+    <li><b>DRS</b><span>점선(판정선)을 앞차보다 1초 안으로 지나면 켜져요. 초록 구간에서 뒷날개를 열어 더 빨리 달려요.</span></li>
+    <li><b>ERS</b><span>한 번 누르면 켜지고 다시 누르면 꺼져요. 브레이크를 밟을 때 많이 차고, 뒤차는 조금 더 빨리 차요.</span></li>
+  </ul>
+  <button class="btn main" id="rulesx" style="width:100%;margin-top:14px">알겠어요</button>
+</div></div>
+
+<div class="veil" id="pause" hidden><div class="card sm">
+  <h2>잠깐 멈췄어요</h2>
+  <button class="btn main" id="resume">계속하기 <kbd>Esc</kbd></button><button class="btn" id="restart">처음부터 다시</button><button class="btn" id="tomenu">메뉴로</button>
+</div></div>
+
+<div class="veil" id="result" hidden></div>
+
+<script>/*THREE*/</script>
+<script>
+/*JS*/
+</script>
+</body>
+</html>
