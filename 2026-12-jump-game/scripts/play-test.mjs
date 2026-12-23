@@ -13,6 +13,13 @@ ok('키보드로 모아 점프', chg > 10 && await p.evaluate('me.jumps===1 && m
 await p.keyboard.press('Space'); await p.waitForTimeout(60); ok('공중 물 분사', await p.evaluate('me.sk===0')); await p.keyboard.up('ArrowRight'); await p.waitForTimeout(1500);
 const at = await p.evaluate('[me.x, me.jumps]'); await p.keyboard.press('Escape'); await p.waitForTimeout(80); ok('일시정지', await p.locator('#pause').isVisible()); if (out) await p.screenshot({ path: out + '/pause.png' });
 await p.reload(); await p.waitForTimeout(300); await p.click('#t-go'); await p.waitForTimeout(80); const at2 = await p.evaluate('[me.x, me.jumps]'); ok('새로 고침 후 이어하기', Math.abs(at[0] - at2[0]) < 1 && at[1] === at2[1], JSON.stringify([at, at2]));
+for (const c of [0, 1, 2, 3]) {
+  await p.evaluate(c => play(c), c); await p.keyboard.down('ArrowRight'); await p.keyboard.down('Space'); await p.waitForTimeout(700); await p.keyboard.up('Space'); await p.waitForTimeout(80);
+  const v0 = await p.evaluate('me.vx'); await p.keyboard.up('ArrowRight'); await p.keyboard.down('ArrowLeft'); await p.waitForTimeout(480); const v = await p.evaluate('[me.vx, me.gr]'); await p.keyboard.up('ArrowLeft');
+  ok('공중 방향 전환 ' + (c + 1) + '챕터', v0 > 1 && v[0] < -1 && v[1] < 0, v0.toFixed(1) + ' → ' + v[0].toFixed(1));
+}
+const wall = await p.evaluate(() => { play(1); me.gr = -1; me.x = 300; me.y = -540; me.vx = 2; const go = (i, n) => { for (let k = 0; k < n; k++) step(world, me, { l: 0, r: 1, j: 0, jp: 0, sp: 0, ...i }, []); }; go({}, 8); const c = me.cling > 0; go({ j: 1, jp: 1 }, 1); go({ j: 1 }, 25); go({}, 15); return [c, me.vx]; });
+ok('벽 쪽을 누른 채 벽 점프', wall[0] && wall[1] < -1.5, JSON.stringify(wall));
 for (const m of [0, 1, 2, 3, 4]) {
   const r = replay(solve(m)).rec.map(i => [i.l, i.r, i.j, i.jp, i.sp].map(Number).join('')).join(' ');
   await p.evaluate(() => title()); if (m === 4) ok('네 챕터 완주 후 하드 모드 열림', await p.locator('#ch4').isEnabled());

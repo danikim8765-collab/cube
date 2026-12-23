@@ -8,7 +8,7 @@
 
 | | 키보드 | 폰 |
 |---|---|---|
-| 이동 | ← → (A D) | 왼쪽 버튼 두 개 |
+| 이동, 공중 방향 전환 | ← → (A D) | 왼쪽 버튼 두 개 |
 | 점프 | 스페이스를 눌렀다 놓기 | 점프 버튼을 눌렀다 놓기 |
 | 기술 | 공중에서 점프 (시간 늦추기는 Shift도 됨) | 공중에서 점프 (늦춤 버튼) |
 | 일시정지, 음악 | Esc, M | 오른쪽 위 버튼 |
@@ -20,7 +20,7 @@
 `src/`를 고치고 `python3 scripts/build.py`로 `index.html`을 다시 만든다. `index.html`은 직접 고치지 않는다.
 
 - `src/levels.js`: 맵. `SLIM`이 챕터별 난이도 손잡이(발판 너비 배율)다. 발판 위치를 바꾸면 `src/game.js`의 `MAPV`를 올려 옛 이어하기를 버린다.
-- `src/physics.js`: 점프와 기술. `src/art.js`: 도트 그림. `src/audio.js`: 음악과 효과음. `src/game.js`, `src/page.html`: 화면과 조작.
+- `src/physics.js`: 점프와 기술. `STEER`가 공중에서 꺾이는 세기다. `src/art.js`: 도트 그림. `src/audio.js`: 음악과 효과음. `src/game.js`, `src/page.html`: 화면과 조작.
 - 화면에 새 글자를 쓰면 폰트를 다시 뽑는다: `pip install fonttools brotli`, `npm pack galmuri`로 받은 `Galmuri11.woff2` 경로를 `build.py` 뒤에 붙인다.
 
 ## 검사

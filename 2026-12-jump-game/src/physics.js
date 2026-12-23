@@ -8,10 +8,11 @@ const CH = [
   { g: 0.25, vx: 1.9, v0: 1.8, v1: 7.2, fall: 6 },    // 우주 나무: 위로 갈수록 중력이 약하다
 ];
 const JET = 3.4, CLING = 80, SLOW = 170, SLOWK = 0.15, GLIDE = 80, BUBBLE = 4.7;
+const STEER = 0.16; // 공중 방향 전환 세기. 0이면 뛴 방향 그대로 날아간다
 
 function newPlayer(x, y) {
   return { x, y, vx: 0, vy: 0, gr: 0, face: 1, chg: 0, buf: 0, stun: 0, sk: 1, cling: 0, side: 0,
-    slow: 0, glide: GLIDE, gliding: 0, t: 0, tick: 0, from: y, cr: {}, bb: {}, jumps: 0, falls: 0, done: 0 };
+    slow: 0, glide: GLIDE, gliding: 0, t: 0, tick: 0, from: y, hold: 0, lock: 0, cr: {}, bb: {}, jumps: 0, falls: 0, done: 0 };
 }
 const clonePlayer = p => ({ ...p, cr: { ...p.cr }, bb: { ...p.bb } });
 
@@ -63,12 +64,19 @@ function step(w, p, i, ev) {
     if (p.chg && !i.j) {
       const c = (p.chg - 1) / (CMAX - 1);
       p.vy = -(C.v0 + (C.v1 - C.v0) * c); p.vx = -p.side * C.vx; p.face = -p.side;
-      p.cling = 0; p.chg = 0; p.jumps++; ev.push('jump');
+      p.cling = 0; p.chg = 0; p.hold = p.side; p.jumps++; ev.push('jump');
     } else if (p.chg) p.chg = Math.min(CMAX, p.chg + 1);
     if (p.cling && dir === -p.side && !p.chg) p.cling = 0;
     if (!p.cling) p.chg = 0; else { p.vx = 0; p.vy = 0; return; }
   } else {
     p.vy += g;
+    // 공중 방향 전환. hold: 벽에서 뛴 뒤 벽 쪽 키를 아직 누르고 있으면 무시한다. lock: 벽에 부딪힌 직후 잠깐 무시한다
+    if (dir !== p.hold) p.hold = 0;
+    if (p.lock > 0) p.lock--;
+    else if (dir && !p.hold && p.vx * dir < C.vx) {
+      const flow = w.zones.some(z => z.ax && p.x + PW > z.x && p.x < z.x + z.w && p.y + PH > z.y && p.y < z.y + z.h);
+      p.vx = dir * Math.min(C.vx, p.vx * dir + STEER * (flow ? 0.35 : 1)); // 해류와 바람 속에서는 덜 꺾인다
+    }
     for (const z of w.zones) if (p.x + PW > z.x && p.x < z.x + z.w && p.y + PH > z.y && p.y < z.y + z.h) {
       p.vx = Math.max(-3, Math.min(3, p.vx + z.ax)); p.vy += z.ay;
     }
@@ -94,7 +102,7 @@ function step(w, p, i, ev) {
   if (hit && p.gr < 0 && p.vx * hit > 0) {
     if (ch === 1 && p.sk && dir === hit) { p.sk = 0; p.cling = CLING; p.side = hit; p.face = hit; p.vx = p.vy = 0; p.buf = 0; ev.push('cling'); return; }
     if (Math.abs(p.vx) > 0.6) ev.push('bonk');
-    p.vx *= -0.45;
+    p.vx *= -0.45; p.lock = 10;
   } else if (hit && p.gr >= 0) p.vx = 0;
 
   // 발판에서 걸어 내려감
@@ -123,7 +131,7 @@ function step(w, p, i, ev) {
     }
     if (best >= 0) {
       const q = P[best], drop = top - PH - p.from;
-      p.y = top - PH; p.gr = best; p.vy = 0; p.vx = q.k === 'i' ? p.vx * 0.6 : 0; p.sk = p.slow ? p.sk : 1; p.glide = GLIDE;
+      p.y = top - PH; p.gr = best; p.hold = p.lock = 0; p.vy = 0; p.vx = q.k === 'i' ? p.vx * 0.6 : 0; p.sk = p.slow ? p.sk : 1; p.glide = GLIDE;
       if (q.k === 'k') { const c = p.cr[best]; if (!c || p.tick - c >= 230) p.cr[best] = p.tick; }
       if (drop > STUN_DROP) { p.stun = 45; p.falls++; p.buf = 0; ev.push('splat'); } else ev.push('land');
       if (best === w.goal) p.done = 1;
