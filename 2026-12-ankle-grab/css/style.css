@@ -1,0 +1,115 @@
+/* 메뉴는 1280×720 무대를 화면 크기에 맞춰 통째로 늘린다 */
+:root { --red: #e5392b; --red2: #c42a1e; --blue: #1f5be0; --blue2: #1747b5; --ink: #2a1830; --sun: #ffcf3f; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: var(--ink); color: var(--ink); font: 700 20px/1.5 'Gowun Dodum', 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif; user-select: none; word-break: keep-all; }
+#cv { position: fixed; inset: 0; margin: auto; display: block; }
+#stage { position: fixed; inset: 0; pointer-events: none; }
+#ui { position: absolute; left: 50%; top: 50%; width: 1280px; height: 720px; margin: -360px 0 0 -640px; }
+#ui > * { position: absolute; inset: 0; pointer-events: auto; }
+h1, h2, h3, .big, button, kbd, .fat { font-family: 'Bagel Fat One', 'Jua', sans-serif; font-weight: 400; }
+h1, h2, h3, p { margin: 0; }
+button { font-size: 26px; line-height: 1.2; color: var(--ink); background: #fff; border: 0; border-radius: 14px; padding: 14px 28px; cursor: pointer; box-shadow: 0 6px 0 rgba(42, 24, 48, .32); }
+button:hover, button.on { background: var(--sun); }
+button:active { transform: translateY(4px); box-shadow: 0 2px 0 rgba(42, 24, 48, .32); }
+button:focus-visible { outline: 5px solid var(--ink); outline-offset: 3px; }
+kbd { display: inline-grid; place-items: center; min-width: 46px; height: 46px; padding: 0 10px; font-size: 24px; background: #fff; color: var(--ink); border-radius: 9px; box-shadow: 0 5px 0 rgba(42, 24, 48, .35); }
+.sticker { color: #fff; -webkit-text-stroke: 10px #fff; paint-order: stroke fill; filter: drop-shadow(5px 7px 0 rgba(42, 24, 48, .28)); }
+.half { position: absolute; top: -600px; bottom: -600px; width: 3000px; }
+.half.r { right: 640px; background: var(--red); }
+.half.b { left: 640px; background: var(--blue); }
+.half.r::after, .half.b::after { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, rgba(255, 255, 255, .07) 0 46px, transparent 46px 92px); }
+
+/* 첫 화면 */
+.title .rip { position: absolute; left: 50%; top: -600px; bottom: -600px; width: 34px; margin-left: -17px; background: #fff; clip-path: polygon(20% 0, 90% 2%, 60% 20%, 100% 33%, 55% 48%, 95% 62%, 50% 78%, 85% 100%, 10% 100%, 35% 80%, 0 64%, 40% 47%, 5% 31%, 45% 18%); }
+.title h1 { position: absolute; left: 0; right: 0; top: 62px; text-align: center; font-size: 176px; line-height: 1; letter-spacing: -4px; color: var(--ink); -webkit-text-stroke: 26px #fff; }
+.title .sub { position: absolute; left: 0; right: 0; top: 262px; text-align: center; }
+.title .sub span { font-size: 26px; background: var(--ink); color: #fff; padding: 8px 22px; border-radius: 10px; }
+.title canvas.show { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; pointer-events: none; }
+.title .menu { position: absolute; left: 0; right: 0; bottom: 44px; display: flex; justify-content: center; gap: 18px; }
+.title .menu button:first-child { font-size: 36px; padding: 16px 48px; background: var(--sun); }
+.title .menu button:first-child:hover { background: #fff; }
+
+/* 캐릭터 고르기 */
+.side { position: absolute; top: 0; width: 640px; height: 610px; color: #fff; }
+.side.p1 { left: 0; } .side.p2 { right: 0; }
+.side canvas { position: absolute; top: 60px; width: 300px; height: 300px; }
+.p1 canvas { left: 52px; } .p2 canvas { right: 52px; }
+.side .who { position: absolute; top: 26px; font-size: 30px; }
+.p1 .who { left: 44px; } .p2 .who { right: 44px; }
+.side .info { position: absolute; top: 74px; width: 262px; }
+.p1 .info { left: 356px; } .p2 .info { left: 22px; }
+.side h2 { font-size: 54px; line-height: 1.05; }
+.side .role { font-size: 24px; opacity: .92; margin-bottom: 12px; }
+.bar { display: grid; grid-template-columns: 62px 1fr; align-items: center; gap: 10px; font-size: 19px; line-height: 1.75; }
+.bar i { display: block; height: 14px; border-radius: 7px; background: rgba(255, 255, 255, .28); overflow: hidden; }
+.bar i b { display: block; height: 100%; background: var(--sun); border-radius: 7px; }
+.side .desc { position: absolute; top: 378px; left: 44px; right: 44px; font-size: 21px; line-height: 1.5; background: rgba(42, 24, 48, .26); border-radius: 14px; padding: 14px 20px; }
+.side .desc b { font: 400 25px 'Bagel Fat One', 'Jua', sans-serif; color: var(--sun); }
+.side .pick { position: absolute; top: 534px; left: 0; right: 0; display: flex; justify-content: center; gap: 14px; align-items: center; font-size: 22px; }
+.side .pick button { font-size: 24px; padding: 10px 24px; }
+.side.ready .pick button.go { background: #7ee07a; }
+.roster { position: absolute; left: 0; right: 0; bottom: 14px; display: flex; justify-content: center; gap: 12px; }
+.roster div { position: relative; width: 104px; height: 90px; border-radius: 14px; background: #fff; display: grid; place-items: center; }
+.roster canvas { width: 84px; height: 82px; }
+.roster div::before, .roster div::after { position: absolute; top: -14px; font: 400 17px 'Bagel Fat One', 'Jua', sans-serif; color: #fff; padding: 1px 9px; border-radius: 8px; border: 3px solid #fff; }
+.roster .a::before { content: '홍'; left: -6px; background: var(--red); }
+.roster .b::after { content: '청'; right: -6px; background: var(--blue); }
+.back { position: absolute; left: 24px; bottom: 26px; }
+.back button { font-size: 20px; padding: 10px 18px; }
+
+/* 맵 고르기 */
+.sheet { background: var(--sun); box-shadow: 0 0 0 1200px var(--sun); }
+.sheet > h2 { position: absolute; left: 48px; top: 26px; font-size: 48px; }
+.sheet > .hint { position: absolute; right: 48px; top: 44px; font-size: 20px; }
+.maps { position: absolute; left: 48px; right: 48px; top: 104px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px 22px; }
+.maps button { padding: 9px 9px 10px; height: 246px; text-align: left; display: flex; flex-direction: column; background: #fff; border-radius: 16px; }
+.maps button.on { background: var(--ink); color: #fff; transform: rotate(-1.4deg) scale(1.04); }
+.maps canvas, .maps .rnd { width: 100%; height: 150px; border-radius: 10px; display: block; }
+.maps .rnd { display: grid; place-items: center; font-size: 110px; color: #fff; background: linear-gradient(90deg, var(--red) 50%, var(--blue) 50%); }
+.maps b { font: 400 25px/1.2 'Bagel Fat One', 'Jua', sans-serif; margin: 8px 4px 0; }
+.maps small { font: 700 16px/1.3 'Gowun Dodum', 'Malgun Gothic', sans-serif; margin: 1px 4px 0; }
+.foot { position: absolute; left: 48px; right: 48px; bottom: 24px; display: flex; gap: 14px; align-items: center; }
+.foot button { font-size: 22px; padding: 11px 24px; }
+
+/* 방법, 키 설정 */
+.how { position: absolute; left: 48px; right: 48px; top: 104px; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 26px; font-size: 18px; line-height: 1.36; }
+.how h3 { font-size: 28px; line-height: 1.2; margin-bottom: 6px; }
+.how ul { margin: 0; padding: 0; list-style: none; }
+.how li { padding: 5px 0; border-top: 3px dashed rgba(42, 24, 48, .22); display: grid; grid-template-columns: 54px 1fr; gap: 10px; align-items: center; }
+.how li canvas { width: 50px; height: 50px; }
+.how li b { font: 400 21px 'Bagel Fat One', 'Jua', sans-serif; }
+.how li.t { grid-template-columns: 1fr; }
+.keys { position: absolute; left: 48px; right: 48px; top: 112px; display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+.keys section { border-radius: 20px; padding: 20px 26px; color: #fff; }
+.keys section:nth-child(1) { background: var(--red); } .keys section:nth-child(2) { background: var(--blue); }
+.keys h3 { font-size: 32px; margin-bottom: 8px; }
+.keys .row { display: grid; grid-template-columns: 1fr 190px; align-items: center; padding: 7px 0; font-size: 21px; }
+.keys .row button { font-size: 24px; padding: 8px 10px; }
+.keys .row button.down { background: #7ee07a; }
+.keys .row button.wait { background: var(--sun); }
+.note { position: absolute; left: 48px; right: 48px; top: 552px; font-size: 20px; }
+
+/* 라운드 안내, 결과, 멈춤 */
+.intro { text-align: center; color: #fff; }
+.intro .plate { position: absolute; left: 0; right: 0; top: 118px; }
+.intro .name { font-size: 104px; line-height: 1.1; color: var(--ink); -webkit-text-stroke: 18px #fff; }
+.intro .tip { display: inline-block; font-size: 25px; background: var(--ink); border-radius: 10px; padding: 7px 22px; margin-top: 6px; }
+.intro .n { position: absolute; left: 0; right: 0; top: 296px; font-size: 190px; line-height: 1; color: var(--sun); -webkit-text-stroke: 22px var(--ink); paint-order: stroke fill; }
+.pad { position: absolute; bottom: 86px; width: 350px; border-radius: 18px; padding: 14px 20px; color: #fff; text-align: left; font-size: 20px; }
+.pad.p1 { left: 40px; background: var(--red); } .pad.p2 { right: 40px; background: var(--blue); }
+.pad div { display: flex; align-items: center; gap: 8px; padding: 4px 0; }
+.pad kbd { min-width: 38px; height: 38px; font-size: 20px; box-shadow: 0 4px 0 rgba(42, 24, 48, .35); }
+.shade { background: rgba(42, 24, 48, .62); box-shadow: 0 0 0 1200px rgba(42, 24, 48, .62); display: grid; place-items: center; }
+.card { background: #fff; border-radius: 26px; padding: 22px 48px 30px; text-align: center; min-width: 620px; box-shadow: 0 14px 0 rgba(42, 24, 48, .4); }
+.card h2 { font-size: 62px; line-height: 1.1; }
+.card .score { font: 400 50px/1.1 'Bagel Fat One', 'Jua', sans-serif; margin: 2px 0 6px; }
+.card .btns { display: flex; justify-content: center; gap: 14px; margin-top: 22px; }
+.card button { background: #efe8f4; }
+.card button:first-child, .card button:hover { background: var(--sun); }
+.card canvas.w { width: 150px; height: 145px; margin: -14px auto -6px; display: block; }
+.card table { margin: 4px auto 0; border-collapse: collapse; font-size: 20px; line-height: 1.35; }
+.card td, .card th { padding: 4px 26px; border-top: 3px dashed #ddd2e4; font-weight: 700; }
+.card tr:first-child > * { border: 0; font: 400 25px 'Bagel Fat One', 'Jua', sans-serif; }
+.card td:first-child, .card th:first-child { text-align: left; }
+.cr { color: var(--red); } .cb { color: var(--blue); }
+@media (prefers-reduced-motion: no-preference) { .pop { animation: pop .32s cubic-bezier(.2, 1.7, .4, 1); } @keyframes pop { from { transform: scale(.4); opacity: 0; } } }
