@@ -42,7 +42,7 @@ class Sound {
       for (const [o, r] of e.os) o.frequency.setTargetAtTime(f * r, t, .012);
       e.f.frequency.setTargetAtTime(500 + e.rpm * (c.thr ? 3000 : 1000) + (c.ersOn ? 1200 : 0), t, .03);
       e.g.gain.setTargetAtTime(active ? (c.thr ? .17 : .085) * (c.mode === 'cool' ? .5 : 1) : 0, t, .05);
-      e.sg.gain.setTargetAtTime(active && !c.off ? Math.max(c.slide * .22, c.brk && v > 180 ? .06 : 0) : 0, t, .04);
+      e.sg.gain.setTargetAtTime(active && !c.off ? Math.max(Math.min(1, c.slide) * .3, c.brk && v > 180 ? .06 : 0) : 0, t, .04);
     });
     if (!active) this.eng.forEach(e => { e.g.gain.setTargetAtTime(0, t, .05); e.sg.gain.setTargetAtTime(0, t, .05); });
     this.crowd.gain.setTargetAtTime(active ? .028 + (this.cheer = Math.max(0, (this.cheer || 0) - dt * .35)) * .17 : 0, t, .15);
@@ -60,8 +60,9 @@ class Sound {
       case 'unbox': this.tone(560, .12, { type: 'triangle', v: .2, pan: p }); break;
       case 'worn': this.tone(300, .12, { v: .1, pan: p }); this.tone(300, .12, { v: .1, at: .18, pan: p }); break;
       case 'sel': this.tone(920, .05, { type: 'triangle', v: .2, pan: p }); break;
-      case 'bump': this.noise(.18, { f: 320, q: .7, v: Math.min(.7, .2 + e.v / 260), type: 'lowpass' }); break;
-      case 'wall': this.noise(.24, { f: 420, q: .7, v: .45, type: 'lowpass', pan: p }); break;
+      case 'derail': this.noise(.7, { f: 1900, to: 700, q: 6, v: .5, pan: p }); this.noise(.9, { f: 500, to: 160, q: .7, v: .4, type: 'lowpass', at: .12, pan: p }); this.tone(620, .8, { type: 'sine', v: .14, to: 180, at: .1, pan: p }); break;
+      case 'crash': this.noise(.3, { f: 420, q: .7, v: .65, type: 'lowpass', pan: p }); this.noise(.12, { f: 2600, q: 2, v: .25, pan: p }); break;
+      case 'back': this.tone(520, .07, { type: 'triangle', v: .22, pan: p }); this.tone(780, .1, { type: 'triangle', v: .22, at: .08, pan: p }); break;
       case 'pitStop': this.gun(p); this.gun(p, .05); this.noise(.12, { f: 260, v: .35, type: 'lowpass', pan: p }); break;
       case 'pitHit':
         if (e.result === 'perfect') { [784, 1047, 1319].forEach((f, i) => this.tone(f, .12, { type: 'triangle', v: .24, at: i * .07, pan: p })); this.gun(p, .3); this.cheer = .8; }

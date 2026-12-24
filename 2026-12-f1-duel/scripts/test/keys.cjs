@@ -14,13 +14,16 @@ const { chromium } = require('playwright'); const path = require('path'); const 
   await p.waitForFunction(() => G.race.phase === 'race', null, { timeout: 25000 });
   await k.down('KeyW'); await k.down('ArrowUp'); await p.waitForFunction(() => G.race.cars.every(c => c.v > 120), null, { timeout: 15000 });
   ok('둘이 동시에 가속', true); ok('출발 반응 시간 기록', await ev(() => G.race.cars[0].react > 0));
+  await k.up('ArrowUp'); await p.waitForFunction(() => G.race.cars[1].v < 60, null, { timeout: 15000 }); ok('떼면 멈춘다', true); await k.down('ArrowUp');
   await k.press('Space'); await k.press('Enter'); await p.waitForTimeout(150); ok('Space와 Enter로 ERS', await ev(() => G.race.cars.every(c => c.ersOn || c.ers < .5)));
   await k.press('KeyQ'); await k.press('Period'); await p.waitForTimeout(150); ok('Q와 .로 피트 예약', await ev(() => G.race.cars.every(c => c.box)));
   await k.press('Period'); await p.waitForTimeout(150); ok('다시 누르면 취소', await ev(() => G.race.cars[0].box && !G.race.cars[1].box));
+  await k.press('KeyQ'); await p.waitForFunction(() => G.race.cars[0].falls > 0, null, { timeout: 40000 }); ok('계속 누르면 코너에서 탈선', true);
+  await p.waitForFunction(() => G.race.cars[0].mode === 'off'); await p.waitForFunction(() => G.race.cars[0].mode === 'race', null, { timeout: 20000 }); ok('스턴이 풀리고 다시 달린다', true);
   await k.press('Escape'); await p.waitForTimeout(100); const a = await ev(() => G.race.time); await p.waitForTimeout(300); ok('Esc로 멈춤', a === await ev(() => G.race.time)); await p.screenshot({ path: out + '/k_pause.png' }); await k.press('Escape');
   await k.up('KeyW'); await k.up('ArrowUp');
   // 두 대를 피트 입구 앞에 세워 동시에 들여보낸다
-  await ev(() => { const r = G.race, tr = r.track; r.cars.forEach((c, i) => { const s = tr.pit.from - 60 - i * 70, q = tr.at(s, 0); Object.assign(c, { x: q.x, y: q.y, a: q.a, vx: q.tx * 200, vy: q.ty * 200, s, prog: s, idx: Math.round(s / tr.h) % tr.N, box: true, lap: 1, mode: 'race' }); c.used = ['S']; c.tyre.comp = 'S'; }); });
+await ev(() => { const r = G.race, tr = r.track; r.cars.forEach((c, i) => { const s = tr.pit.from - 60 - i * 70; Object.assign(c, { s, prog: s, oldProg: s, v: 150, box: true, lap: 1, mode: 'race', off: null, slide: 0 }); c.used = ['S']; c.tyre.comp = 'S'; }); });
   await k.down('KeyW'); await k.down('ArrowUp');
   await p.waitForFunction(() => G.race.cars.every(c => c.pit), null, { timeout: 15000 }); ok('동시 피트인', true);
   const s0 = await ev(() => G.race.cars.map(c => c.pit.sel).join()); await k.press('KeyD'); await k.press('ArrowLeft'); await p.waitForTimeout(120); ok('좌우 키로 타이어 고르기', s0 !== await ev(() => G.race.cars.map(c => c.pit?.sel).join()));

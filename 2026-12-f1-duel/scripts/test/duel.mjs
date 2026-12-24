@@ -1,22 +1,13 @@
-import { G } from './load.mjs'; import { run, rng } from './bots.mjs';
-const { TRACK_DEFS, buildTrack } = G;
-const strat = [['M', .42, 'H'], ['H', .55, 'M'], ['S', .3, 'H'], ['H', .66, 'S'], ['S', .4, 'M'], ['M', .56, 'S']];
-const mk = (r, laps, skill) => { const s = strat[Math.floor(r() * strat.length)]; return { start: s[0], stops: [[Math.max(1, Math.round(laps * s[1] + (r() - .5) * 2)), s[2]]], skill, pitErr: r() < .5 ? .05 : .16 }; };
-const avg = a => a.reduce((x, y) => x + y, 0) / a.length;
-const only = process.argv[2], N = +(process.argv[3] || 14), lv = process.argv[4];
-for (const d of TRACK_DEFS.filter(d => !only || d.id === only)) {
-  const tr = buildTrack(d), laps = d.laps[4];
-  for (const [lab, s0, s1] of [['동급', .97, .97], ['1P 약간 우세', .97, .95], ['1P 크게 우세', .97, .91]]) {
-    if (lv && !lab.includes(lv)) continue;
-    const w = [0, 0], lc = [], gap = [], bump = [], drs = [], wall = []; let stuck = 0, late = 0;
-    for (let k = 0; k < N; k++) {
-      const r = rng(k * 77 + 5), { race, log } = run(tr, laps, [mk(r, laps, s0), mk(r, laps, s1)], { seed: k + 1, dt: 1 / 60 });
-      if (!race.over) { stuck++; continue; }
-      w[race.winner]++; lc.push(race.leadChanges); gap.push(Math.abs(race.cars[0].total - race.cars[1].total));
-      bump.push(log.filter(e => e.type === 'bump').length); wall.push(log.filter(e => e.type === 'wall').length);
-      drs.push(log.filter(e => e.type === 'drsOpen').length);
-      if (log.some(e => e.type === 'lead' && e.at > race.firstFinish * .75)) late++;
-    }
-    console.log(d.name, lab, '승', w.join(':'), '선두교체', avg(lc).toFixed(1), '차이', avg(gap).toFixed(1) + 's', '접전(<2s)', gap.filter(g => g < 2).length, '후반역전', late, 'DRS', avg(drs).toFixed(1), '접촉', avg(bump).toFixed(1), '벽', avg(wall).toFixed(1), '미완주', stuck);
+// 승부 균형: 타이어 전략별 기록, 실력이 같을 때와 다를 때의 결과.  node test/duel.mjs [서킷] [판 수]
+import { G, run } from './load.mjs';
+const N = +(process.argv[3] || 24);
+for (const d of G.TRACK_DEFS.filter(d => !process.argv[2] || d.id === process.argv[2])) {
+  const tr = G.buildTrack(d), laps = d.laps[4], q = f => Math.max(1, Math.round(laps * f)), out = [];
+  for (const [n, start, stops] of [['S-M', 'S', [[q(.35), 'M']]], ['S-H', 'S', [[q(.3), 'H']]], ['M-S', 'M', [[q(.55), 'S']]], ['M-H', 'M', [[q(.45), 'H']]], ['H-S', 'H', [[q(.65), 'S']]], ['H-M', 'H', [[q(.55), 'M']]], ['S-M-S', 'S', [[q(.25), 'M'], [q(.7), 'S']]], ['S-S-M', 'S', [[q(.28), 'S'], [q(.6), 'M']]], ['M 그대로', 'M', []], ['H 그대로', 'H', []]]) { const c = run(tr, laps, [{ start, stops, err: 0, lag: 0 }, null], { seed: 5 }).race.cars[0]; out.push(`${n} ${c.total.toFixed(1)}`); }
+  console.log(`${d.name} 전략(초): ${out.join(' | ')}`);
+  for (const [n, a, b] of [['같은 실력', .05, .05], ['조금 차이', .035, .06], ['큰 차이', .03, .11]]) {
+    let w = [0, 0], lc = 0, gap = 0, close = 0, fall = 0, late = 0, bad = 0;
+    for (let k = 0; k < N; k++) { const p = (e, i) => ({ err: e, lag: .1 + e, react: .3, push: .99, start: 'SMH'[(k + i) % 3], stops: [[q([.35, .5, .6][(k + i) % 3]), 'MHS'[(k + i) % 3]]] }), { race: r, log } = run(tr, laps, [p(a, 0), p(b, k % 2)], { seed: k * 11 + 3 }), [x, y] = r.cars; if (!r.over) { bad++; continue; } w[r.winner]++; lc += r.leadChanges; const g = Math.abs(x.total - y.total); gap += g; if (g < 2) close++; fall += x.falls + y.falls; if (log.some(e => e.type === 'lead' && e.at > r.time * .75)) late++; }
+    console.log(`  ${n}: 1P ${w[0]} : 2P ${w[1]}, 선두 교체 ${(lc / N).toFixed(1)}, 평균 차 ${(gap / N).toFixed(1)}초, 2초 안 ${close}, 막판 역전 ${late}, 탈선 ${(fall / N).toFixed(1)}, 미완주 ${bad}`);
   }
 }

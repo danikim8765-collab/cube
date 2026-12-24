@@ -12,13 +12,13 @@ const cfg = { team: ['jebi', 'dongbaek'], tyre: ['M', 'M'], track: 0, len: 4, so
 try { const o = JSON.parse(localStorage.getItem('matsu-gp') || '{}'); if (o.team && o.team[0] !== o.team[1] && o.team.every(t => TEAMS.some(q => q.id === t))) cfg.team = o.team; if (o.tyre && o.tyre.every(t => COMPOUNDS[t])) cfg.tyre = o.tyre; if (TRACK_DEFS[o.track]) cfg.track = o.track; if ([3, 4, 5].includes(o.len)) cfg.len = o.len; if (o.sound === false) cfg.sound = false; } catch (e) { }
 const save = () => { try { localStorage.setItem('matsu-gp', JSON.stringify(cfg)); } catch (e) { } };
 const tracks = TRACK_DEFS.map(buildTrack), sound = new Sound(); sound.on = cfg.sound;
-const view = new View($('base'), $('skid'), $('live'));
+const view = new View($('live')), map = new MiniMap($('map'));
 const G = { screen: 'menu', race: null, paused: false, wins: [0, 0], n: Math.random() < .5 ? 0 : 1, acc: 0, over: 0, cams: [null, null], flow: [] };
 const teams = () => cfg.team.map(teamById);
 
 // ---------- 입력 ----------
 const down = new Set(), tap = new Set();
-const read = () => KEYS.map(K => { const o = {}; for (const k in K) o[k] = K[k].some(c => down.has(c) || tap.has(c)); return o; });
+const read = () => KEYS.map(K => { const o = {}; for (const k in K) o[k] = K[k].some(c => down.has(c) || tap.has(c)); o.go = o.up; return o; });
 const GAMEKEYS = new Set(KEYS.flatMap(K => Object.values(K).flat()));
 addEventListener('keydown', e => {
   if (e.metaKey || e.ctrlKey || e.altKey) return;
@@ -51,7 +51,7 @@ function menuKey(c, typed) {
   const n = { Digit1: 0, Digit2: 1, Digit3: 2 }[c]; if (n !== undefined) { cfg.track = n; save(); drawMenu(); }
   if (!typed && (c === 'Enter' || c === 'NumpadEnter')) startRace();
 }
-function mini(tr) { let d = ''; for (let i = 0; i < tr.N; i += 4) d += (i ? 'L' : 'M') + tr.X[i].toFixed(0) + ' ' + tr.Y[i].toFixed(0); const s = tr.at(0); return `<svg viewBox="0 20 1600 890" aria-hidden="true"><path d="${d}Z" fill="none" stroke="currentColor" stroke-width="74" stroke-linejoin="round"/><path d="M${s.x} ${s.y - 62}V${s.y + 62}" stroke="#e2374a" stroke-width="34"/></svg>`; }
+function mini(tr) { let d = ''; for (let i = 0; i < tr.N; i += 4) d += (i ? 'L' : 'M') + tr.X[i].toFixed(0) + ' ' + tr.Y[i].toFixed(0); const s = tr.at(0); return `<svg viewBox="60 60 2640 1720" aria-hidden="true"><path d="${d}Z" fill="none" stroke="currentColor" stroke-width="120" stroke-linejoin="round"/><path d="M${s.x} ${s.y - 110}V${s.y + 110}" stroke="#e2374a" stroke-width="56"/></svg>`; }
 function drawMenu() {
   document.querySelectorAll('.side').forEach((el, p) => {
     const t = teamById(cfg.team[p]), K = CAP[p];
@@ -59,7 +59,7 @@ function drawMenu() {
       el.innerHTML = `<div class="gridcar"></div>
       <div class="who"><button class="arrow" data-a="-1" aria-label="${p + 1}P 이전 팀">${K.left}</button><div></div><button class="arrow" data-a="1" aria-label="${p + 1}P 다음 팀">${K.right}</button></div>
       <div class="start"><div class="chips">${COMP_KEYS.map(k => `<button class="chip" data-t="${k}" style="--t:${COMPOUNDS[k].color}">${COMPOUNDS[k].name}</button>`).join('')}</div><p></p></div>
-      <div class="keys"><span class="mv">${['up', 'left', 'down', 'right'].map(k => `<kbd>${K[k]}</kbd>`).join('')}</span><span>운전</span><span><kbd>${K.ers}</kbd></span><span>ERS 부스터</span><span><kbd>${K.drs}</kbd></span><span>DRS 날개</span><span><kbd>${K.pit}</kbd></span><span>피트 호출</span></div>`;
+      <div class="keys"><p><kbd>${K.up}</kbd> 누르면 가속, 떼면 브레이크</p><span><kbd>${K.ers}</kbd>ERS</span><span><kbd>${K.drs}</kbd>DRS</span><span><kbd>${K.pit}</kbd>피트</span></div>`;
       el.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.a) nextTeam(p, +b.dataset.a); if (b.dataset.t) { cfg.tyre[p] = b.dataset.t; wob[p] = 1; save(); drawMenu(); } });
     }
     const w = el.querySelector('.who>div'); w.style.cssText = `--c:${t.c};--k:${t.ink}`; w.innerHTML = `<b>${p + 1}P</b>${logoSVG(t, 30, t.ink)}${t.name}`;
@@ -100,9 +100,9 @@ function startRace() {
   if (matchMedia('(max-width:900px)').matches && !matchMedia('(pointer:fine)').matches) return;
   sound.start(); const tr = tracks[cfg.track], T = teams();
   G.race = new Race(tr, { laps: tr.def.laps[cfg.len], start: cfg.tyre, flip: G.n++ % 2 === 1 });
-  G.screen = 'race'; G.paused = false; G.acc = 0; G.last = 0; G.over = 0; G.flow = [[0, 0]]; G.pits = []; down.clear(); tap.clear(); document.activeElement?.blur?.();
+  G.screen = 'race'; G.paused = false; G.acc = 0; G.last = 0; G.over = 0; G.flow = [[0, 0]]; G.leadAt = -9; G.pits = []; down.clear(); tap.clear(); document.activeElement?.blur?.();
   $('menu').hidden = $('gridc').hidden = $('result').hidden = $('pause').hidden = true; $('stage').hidden = false;
-  resize(); view.setRace(tr, T);
+  resize(); view.setRace(tr, T); map.set(tr, T, Math.min(3, Math.max(1, view.k * view.r)));
   $('tname').textContent = tr.name; $('fast').hidden = true; $('flash').className = '';
   buildHud(T);
   [0, 1].forEach(i => {
@@ -112,7 +112,7 @@ function startRace() {
     // 셰이더를 미리 만들어 피트인 순간에 끊기지 않게 한다
     P.render({ stage: 'in', u: 100, t: 0, sel: 'M', from: 'S', wheel: 0, kind: 0 }, 480, .016, 0);
   });
-  $('lights').className = ''; $('lmsg').innerHTML = `가속 키에서 손을 떼고 기다리세요. 불이 모두 꺼지면 <kbd>W</kbd> <kbd>↑</kbd>`;
+  $('lights').className = ''; $('lmsg').innerHTML = `불이 모두 꺼지면 <kbd>W</kbd> <kbd>↑</kbd> 누르기. 코너 앞에서는 떼야 해요`;
 }
 function toMenu() { G.screen = 'menu'; G.race = null; $('stage').hidden = $('result').hidden = $('pause').hidden = true; $('menu').hidden = $('gridc').hidden = false; sound.update(null, false, 0); drawMenu(); }
 
@@ -120,14 +120,15 @@ let H = [];
 function buildHud(T) {
   H = T.map((t, i) => {
     const el = document.querySelector(`.hud.p${i}`), K = CAP[i]; el.style.cssText = `--c:${t.c};--k:${t.ink}`;
-    el.innerHTML = `<header><b class="ps"></b>${logoSVG(t, 26, t.ink)}<span>${t.name}</span><em>${i + 1}P</em></header>
-    <div class="body"><div class="tyre"><svg viewBox="0 0 134 134"><circle cx="67" cy="67" r="63" fill="#1b1b21"/><circle cx="67" cy="67" r="52" fill="none" stroke="#3d3b4a" stroke-width="11"/><circle class="arc" cx="67" cy="67" r="52" fill="none" stroke-width="11" stroke-dasharray="326.7" transform="rotate(-90 67 67)"/><text class="life num" x="67" y="70"></text><text class="cmp" x="67" y="95"></text></svg><div class="stints"></div></div>
+    el.innerHTML = `<div class="toast"></div>
+    <div class="dash"><header><b class="ps"></b>${logoSVG(t, 24, t.ink)}<span>${t.name}</span><em>${i + 1}P</em></header>
+    <div class="body"><div class="tyre"><svg viewBox="0 0 134 134"><circle cx="67" cy="67" r="63" fill="#1b1b21"/><circle cx="67" cy="67" r="52" fill="none" stroke="#3d3b4a" stroke-width="11"/><circle class="arc" cx="67" cy="67" r="52" fill="none" stroke-width="11" stroke-dasharray="326.7" transform="rotate(-90 67 67)"/><text class="life num" x="67" y="70"></text><text class="cmp" x="67" y="95"></text></svg></div>
+    <div class="mid2"><div class="spd num"></div><div class="stints"></div></div>
     <div class="acts"><div class="ers"><div class="lab"><kbd>${K.ers}</kbd>ERS <span class="state"></span><span class="num"></span></div><div class="cells">${'<i></i>'.repeat(12)}</div></div>
-    <div class="act drs"><div class="lab"><kbd>${K.drs}</kbd>DRS</div><span class="state"></span></div><div class="act bx"><div class="lab"><kbd>${K.pit}</kbd>피트</div><span class="state"></span></div></div></div>
-    <div class="radio"><span></span><div class="spd num"></div></div>
-    <div class="pit" hidden><canvas></canvas><div class="cap"></div><div class="time num"></div><div class="pick"><kbd>${K.left}</kbd>${COMP_KEYS.map(k => `<span data-t="${k}" style="--t:${COMPOUNDS[k].color}">${COMPOUNDS[k].name}</span>`).join('')}<kbd>${K.right}</kbd></div><div class="bar"><p>초록 칸에서 <kbd>${K.ers}</kbd></p><div class="trk"><div class="z1"></div><div class="z2"></div><div class="mk"></div></div></div></div>`;
+    <div class="two"><div class="act drs"><div class="lab"><kbd>${K.drs}</kbd>DRS</div><span class="state"></span></div><div class="act bx"><div class="lab"><kbd>${K.pit}</kbd>피트</div><span class="state"></span></div></div></div></div></div>
+    <div class="pit" hidden><canvas></canvas><div class="cap"></div><div class="time num"></div><div class="pick"><kbd>${K.left}</kbd>${COMP_KEYS.map(k => `<span data-t="${k}" style="--t:${COMPOUNDS[k].color}">${COMPOUNDS[k].name}</span>`).join('')}<kbd>${K.right}</kbd></div><div class="bar"><p>흰 막대가 초록 칸에 올 때 <kbd>${K.up}</kbd></p><div class="trk"><div class="z1"></div><div class="z2"></div><div class="mk"></div></div></div></div>`;
     const q = s => el.querySelector(s);
-    return { el, ps: q('.ps'), arc: q('.arc'), life: q('.life'), cmp: q('.cmp'), stints: q('.stints'), ers: q('.ers'), ersN: q('.ers .lab .num'), ersS: q('.ers .state'), cells: [...el.querySelectorAll('.cells i')], drs: q('.drs'), drsS: q('.drs .state'), bx: q('.bx'), bxS: q('.bx .state'), radio: q('.radio'), msg: q('.radio span'), spd: q('.spd'), pit: q('.pit'), cap: q('.cap'), time: q('.time'), pick: q('.pick'), picks: [...el.querySelectorAll('.pick span')], bar: q('.bar'), z1: q('.z1'), z2: q('.z2'), mk: q('.mk'), say: null, c: {} };
+    return { el, ps: q('.ps'), arc: q('.arc'), life: q('.life'), cmp: q('.cmp'), stints: q('.stints'), ers: q('.ers'), ersN: q('.ers .lab .num'), ersS: q('.ers .state'), cells: [...el.querySelectorAll('.cells i')], drs: q('.drs'), drsS: q('.drs .state'), bx: q('.bx'), bxS: q('.bx .state'), msg: q('.toast'), spd: q('.spd'), pit: q('.pit'), cap: q('.cap'), time: q('.time'), pick: q('.pick'), picks: [...el.querySelectorAll('.pick span')], bar: q('.bar'), z1: q('.z1'), z2: q('.z2'), mk: q('.mk'), say: null, c: {} };
   });
 }
 // 바뀐 값만 화면에 쓴다
@@ -145,21 +146,22 @@ function onEvent(e) {
     case 'jump': say(i, '부정 출발이에요. 3초 벌칙', 'warn', 4); break;
     case 'react': say(i, `반응 ${e.t.toFixed(2)}초${e.t < .22 ? ', 완벽한 출발!' : e.t < .34 ? ', 좋은 출발' : ''}`, e.t < .34 ? 'good' : '', 2.4); break;
     case 'ersOut': say(i, 'ERS를 다 썼어요'); break;
-    case 'empty': say(i, 'ERS가 비었어요. 브레이크를 밟으면 차요'); break;
+    case 'empty': say(i, 'ERS가 비었어요. 가속을 떼면 차요'); break;
     case 'noDrs': say(i, '앞차와 1초 안이어야 DRS가 켜져요', '', 1.8); break;
     case 'noPit': say(i, '마지막 바퀴에는 피트에 못 들어가요'); break;
     case 'drsReady': say(i, `DRS를 쓸 수 있어요. ${CAP[i].drs} 키!`, 'good', 2.2); break;
-    case 'worn': say(i, '타이어 한계! 이제 확 미끄러져요', 'warn', 4); break;
+    case 'worn': say(i, '타이어 한계! 코너에서 더 빨리 떼세요', 'warn', 4); break;
     case 'box': say(i, `피트 준비. ${CAP[i].pit} 키로 취소할 수 있어요`); say(o, '상대가 피트를 불렀어요', '', 2.4); break;
     case 'unbox': say(i, '피트를 취소했어요'); say(o, '상대가 피트를 취소했어요', '', 2.4); break;
     case 'pitIn': say(o, '상대가 피트에 들어갔어요. 지금 달려요!', 'good', 3); c.pit.snap = 1; G.pits.push([Math.max(0, c.prog) / r.track.L, i]); break;
     case 'pitGo': flash(T[i], `${i + 1}P 피트스톱 ${e.t.toFixed(1)}초`); break;
     case 'last': say(i, '마지막 바퀴예요!', 'good', 3); if (r.leader === i) flash(null, '마지막 바퀴'); break;
-    case 'lap': { const left = r.laps - c.lap + 1; if (left <= 4 && left > 1 && new Set(c.used).size < 2 && !c.box) say(i, '타이어를 안 바꿨어요. 이대로면 20초 벌칙', 'warn', 4); if (r.leader === i && c.lap > 1) G.flow.push([c.lap - 1, r.gap * (i ? -1 : 1)]); break; }
-    case 'lead': if (!e.pit && r.cars[i].mode === 'race') flash(T[i], `${logoSVG(T[i], 24, T[i].ink)} ${i + 1}P 선두로!`); break;
+    case 'lap': { const left = r.laps - c.lap + 1; if (left <= 4 && left > 1 && new Set(c.used).size < 2 && !c.box && c.mode !== 'pit') say(i, '타이어를 안 바꿨어요. 이대로면 20초 벌칙', 'warn', 4); if (r.leader === i && c.lap > 1) G.flow.push([c.lap - 1, r.gap * (i ? -1 : 1)]); break; }
+    case 'lead': if (!e.pit && r.cars[i].mode === 'race' && r.time - (G.leadAt ?? -9) > 5) G.leadAt = r.time, flash(T[i], `${logoSVG(T[i], 24, T[i].ink)} ${i + 1}P 선두로!`); break;
     case 'fastest': flash(T[i], `${i + 1}P 최고 랩 ${e.t.toFixed(2)}초`, 1.5); break;
-    case 'bump': view.sparks(e.x, e.y, 5 + e.v / 14); break;
-    case 'wall': view.sparks(c.x, c.y, 9); break;
+    case 'derail': say(i, '탈선! 코너에서 너무 빨랐어요', 'warn', 2.2); say(o, '상대가 탈선했어요!', 'good', 2.2); view.cam[i] && (view.cam[i].shake = 1); break;
+    case 'crash': view.sparks(e.x, e.y, 16); view.cam[i] && (view.cam[i].shake = 1); break;
+    case 'back': say(i, `다시 출발! ${CAP[i].up} 키를 누르세요`, 'good', 1.4); break;
     case 'finish': if (r.cars[o].finish === null) { flash(T[i], `${i + 1}P 결승선 통과!`, 3); shout(`${i + 1}P 골인!`, 1.4); } say(i, c.pen ? `완주! 벌칙 ${c.pen}초가 더해져요` : '완주했어요!', c.pen ? 'warn' : 'good', 30); break;
     case 'over': G.over = 2.6; break;
   }
@@ -178,15 +180,16 @@ function hud(dt) {
     put(h, 'ps', L === i ? 1 : 2, v => h.ps.textContent = v);
     put(h, 'life', life, v => { h.life.textContent = v + '%'; h.arc.setAttribute('stroke-dashoffset', 326.7 * (1 - v / 100)); });
     put(h, 'cmp', c.tyre.comp + (life <= 30), () => { h.arc.setAttribute('stroke', co.color); h.cmp.textContent = co.name; h.cmp.setAttribute('fill', co.color); h.life.style.fill = life <= 30 ? '#ff8a80' : '#fff'; });
-    put(h, 'st', c.used.join(), () => { h.stints.innerHTML = (new Set(c.used).size < 2 ? '교체 필수 ' : '교체 완료 ') + c.used.slice(-4).map(k => `<span class="dot" style="--t:${COMPOUNDS[k].color}">${k}</span>`).join(''); });
+    put(h, 'st', c.used.join(), () => { h.stints.innerHTML = (new Set(c.used).size < 2 ? '교체 필수' : '교체 완료') + c.used.slice(-4).map(k => `<span class="dot" style="--t:${COMPOUNDS[k].color}">${k}</span>`).join(''); });
     const e = Math.round(c.ers * 100); put(h, 'ers', e, v => { h.ersN.textContent = v + '%'; h.cells.forEach((el, k) => el.style.setProperty('--f', Math.max(0, Math.min(1, v / 100 * 12 - k)).toFixed(2))); });
     put(h, 'ersOn', c.ersOn, v => { h.ers.className = v ? 'ers on' : 'ers'; h.ersS.textContent = v ? '방출 중' : ''; });
-    put(h, 'drs', c.drs, v => { h.drs.className = 'act drs' + (v === 'open' ? ' on' : v === 'off' ? '' : ' ready'); h.drsS.textContent = { off: '1초 안에 붙기', ready: '지금 누르기!', armed: '구간에서 열려요', open: '열림' }[v]; });
-    const need = c.mode === 'race' && c.tyre.wear > .58; put(h, 'bx', c.box ? 2 : need ? 1 : 0, v => { h.bx.className = 'act bx' + (v === 2 ? ' box' : v ? ' hint' : ''); h.bxS.textContent = v === 2 ? 'BOX! 들어가요' : v ? '교체할 때예요' : '눌러서 예약'; });
+    put(h, 'drs', c.drs, v => { h.drs.className = 'act drs' + (v === 'open' ? ' on' : v === 'off' ? '' : ' ready'); h.drsS.textContent = { off: '1초 안에 붙기', ready: '지금 누르기!', armed: '곧 열려요', open: '열림' }[v]; });
+    const need = c.mode === 'race' && c.tyre.wear > .58; put(h, 'bx', c.box ? 2 : need ? 1 : 0, v => { h.bx.className = 'act bx' + (v === 2 ? ' box' : v ? ' hint' : ''); h.bxS.textContent = v === 2 ? '들어가요' : v ? '교체할 때!' : '눌러서 예약'; });
     if (h.say && (h.say.t -= dt) <= 0) h.say = null;
-    const s = h.say || (c.slip > .4 && c.mode === 'race' ? { text: '슬립스트림을 받는 중', cls: '' } : c.off && c.mode === 'race' ? { text: '트랙을 벗어났어요', cls: 'warn' } : { text: L === i ? '선두를 지키는 중' : r.gap > 2.5 ? '추격 중. ERS가 더 빨리 차요' : '추격 중', cls: '' });
-    put(h, 'msg', s.text + s.cls, () => { h.msg.textContent = r.phase === 'race' ? s.text : h.say ? s.text : '출발을 기다리는 중'; h.radio.className = 'radio ' + s.cls; });
-    put(h, 'spd', Math.round(Math.abs(c.v) * .86 / 2) * 2, v => h.spd.innerHTML = `${v}<small>km/h</small>`);
+    const s = h.say || (c.slip > .4 && c.mode === 'race' ? { text: '슬립스트림', cls: 'dim' } : { text: '', cls: '' });
+    put(h, 'msg', s.text + s.cls, () => { h.msg.textContent = s.text; h.msg.className = 'toast ' + s.cls + (s.text ? ' on' : ''); });
+    put(h, 'spd', Math.round(c.v * KMH / 2) * 2, v => h.spd.innerHTML = `${v}<small>km/h</small>`);
+    put(h, 'dng', c.mode === 'off' ? 2 : c.slide > .08 ? 1 : 0, v => h.spd.className = 'spd num' + (v ? ' hot' : ''));
 
     // 피트 창
     let q = c.pit; if (q) h.q = q; const box = r.track.pit.box[i];
@@ -195,7 +198,7 @@ function hud(dt) {
     if (!show) h.q = null; put(h, 'pit', !!show, v => h.pit.hidden = !v);
     if (show) {
       q = h.q; const stop = q.stage === 'stop';
-      put(h, 'pk', q.stage === 'in', v => h.pick.hidden = !v); put(h, 'br', stop && !q.result, v => { h.bar.hidden = !v; if (v) { h.z1.style.cssText = `left:${(q.zone - .19) * 100}%;width:38%`; h.z2.style.cssText = `left:${(q.zone - .075) * 100}%;width:15%`; } });
+      put(h, 'pk', q.stage === 'in', v => h.pick.hidden = !v); put(h, 'br', stop && !q.result, v => { h.bar.hidden = !v; if (v) { h.z1.style.cssText = `left:${(q.zone - .2) * 100}%;width:40%`; h.z2.style.cssText = `left:${(q.zone - .08) * 100}%;width:16%`; } });
       put(h, 'sel', q.sel + c.used.length + q.stage, () => { const u = new Set(c.used); h.picks.forEach(p => { p.className = (p.dataset.t === q.sel ? 'sel ' : '') + (u.size < 2 && !u.has(p.dataset.t) ? 'need' : ''); }); });
       if (stop && !q.result) h.mk.style.left = q.bar * 100 + '%';
       put(h, 'tm', q.stage === 'in' ? '' : (stop ? q.t : q.need).toFixed(1), v => { h.time.hidden = !v; h.time.textContent = v; });
@@ -213,7 +216,7 @@ function showResult() {
   const plan = c => c.stints.map(s => { const n = (s.to ?? r.laps) - s.from; return `<i style="flex:${Math.max(.3, n).toFixed(2)};--t:${COMPOUNDS[s.comp].color}">${COMPOUNDS[s.comp].name} ${Math.max(1, Math.round(n))}랩</i>`; }).join('');
   $('result').innerHTML = `<div class="card"><div class="win" style="--c:${W.c};--k:${W.ink}">${logoSVG(W, 66, W.ink)}<div><h2>${w + 1}P ${W.name} 승리!</h2><p>${d < .1 ? '사진 판정! ' : ''}${d.toFixed(2)}초 차이, 선두가 ${r.leadChanges}번 바뀌었어요</p></div><div class="tally">오늘 전적<b>${G.wins[0]} : ${G.wins[1]}</b></div></div>
   <div class="res"><table><thead><tr><th></th>${T.map((t, i) => `<th><i class="sw" style="--c:${t.c}"></i>${i + 1}P</th>`).join('')}</tr></thead><tbody>
-  ${row('기록 (벌칙 포함)', c => c.total, x => sec(x, 2))}${row('가장 빠른 랩', c => c.best, x => sec(x, 2))}${row('출발 반응', c => c.jumped ? null : c.react, x => x == null ? '부정 출발' : x.toFixed(2))}${row('피트 정차', c => c.stops.length ? c.stops.map(s => s.t.toFixed(1)).join(', ') + '초' : '안 들어감')}${row('벌칙', pen)}</tbody></table>
+  ${row('기록 (벌칙 포함)', c => c.total, x => sec(x, 2))}${row('가장 빠른 랩', c => c.best, x => sec(x, 2))}${row('출발 반응', c => c.jumped ? null : c.react, x => x == null ? '부정 출발' : x.toFixed(2))}${row('탈선', c => c.falls, x => x + '번')}${row('피트 정차', c => c.stops.length ? c.stops.map(s => s.t.toFixed(1)).join(', ') + '초' : '안 들어감')}${row('벌칙', pen)}</tbody></table>
   <div><h3>타이어 전략</h3><div class="plan"><span>1P</span><div class="run">${plan(a)}</div><span>2P</span><div class="run">${plan(b)}</div></div></div>
   <div><h3>레이스 흐름</h3><canvas id="flow"></canvas></div>
   <div class="row"><button class="btn main" id="again">한 번 더 <kbd>Enter</kbd></button><button class="btn" id="back">메뉴로 <kbd>Esc</kbd></button></div></div></div>`;
@@ -232,8 +235,8 @@ function drawFlow() {
 }
 
 // ---------- 고리 ----------
-function sizeCam(i) { const P = G.cams[i]; if (P) P.size(440, 262, Math.min(2.5, Math.max(1, view.k * (devicePixelRatio || 1)))); }
-function resize() { view.resize(); $('stage').style.transform = `translate(${view.ox}px,${view.oy}px) scale(${view.k})`; if (G.race) { view.clear(0); if (view.track) { view.paint(); } [0, 1].forEach(sizeCam); if (G.screen === 'result') drawFlow(); } }
+function sizeCam(i) { const P = G.cams[i]; if (P) P.size(700, 408, Math.min(1.7, Math.max(.8, view.k * (devicePixelRatio || 1)))); }
+function resize() { view.resize(); $('stage').style.transform = `translate(${view.ox}px,${view.oy}px) scale(${view.k})`; if (G.race) { [0, 1].forEach(sizeCam); if (view.track) map.set(view.track, view.teams, Math.min(3, Math.max(1, view.k * view.r))); if (G.screen === 'result') drawFlow(); } }
 addEventListener('resize', resize);
 
 function frame(ms) {
@@ -242,11 +245,11 @@ function frame(ms) {
   if (G.screen === 'menu') { drawGrid(dt, now); return; }
   const r = G.race; if (!r) return;
   if (G.paused) { sound.update(r, false, dt); return; }
-  G.acc += dt; const inp = G.bot ? G.bot(r) : read();
-  while (G.acc >= 1 / 120) { G.acc -= 1 / 120; r.step(1 / 120, inp); view.fx(r, 1 / 120); }
-  tap.clear();
+  G.acc += dt; const inp = read();
+  let ran = false; while (G.acc >= 1 / 120) { ran = true; G.acc -= 1 / 120; r.step(1 / 120, inp); view.fx(r, 1 / 120); }
+  if (ran) tap.clear();
   for (const e of r.drain()) onEvent(e);
-  view.draw(r, dt, now); hud(dt); sound.update(r, G.screen === 'race', dt);
+  view.draw(r, dt, now, G.acc); map.draw(r, now); hud(dt); sound.update(r, G.screen === 'race', dt);
   if (r.over && G.screen === 'race' && (G.over -= dt) <= 0) showResult();
 }
 
