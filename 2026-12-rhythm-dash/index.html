@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>쿵짝 대시</title>
+<meta name="claude:search" content="쿵짝 대시: 버튼 하나로 하는 횡스크롤 리듬 게임(Geometry Dash 같은 원버튼 플랫포머). 스페이스, 클릭, 터치로 박자에 맞춰 점프하고, 공은 뒤집고, 로켓과 화살은 날려서 가시를 피한다. 쉬움부터 극악까지 다섯 곡, 연습 모드와 시범 보기, 소리 싱크 맞추기가 있다. 원색 포스터 느낌의 배경이 음악에 맞춰 움직인다.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@500;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-view="menu">
+<canvas id="cv" aria-label="게임 화면"></canvas>
+
+<div id="hud">
+  <div id="bar"><i id="fill"></i><b id="mark"></b></div>
+  <span id="pct">0%</span>
+  <span id="tag"></span>
+  <button id="bPause" aria-label="일시정지"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M6 4h4v16H6zM14 4h4v16h-4z" fill="currentColor"/></svg></button>
+</div>
+
+<main id="menu">
+  <header>
+    <h1>쿵짝 대시</h1>
+    <p>버튼은 하나. 스페이스, 클릭, 터치 아무거나 박자에 맞춰 누르세요.</p>
+  </header>
+  <section id="pick">
+    <div id="info"><h2 id="lvName"></h2><p id="lvInfo"></p></div>
+    <div id="cards" role="listbox" aria-label="곡 고르기"></div>
+    <div id="acts">
+      <button id="bPlay" class="go">시작</button>
+      <button id="bPractice">연습</button>
+      <button id="bDemo">시범 보기</button>
+      <button id="bSet">설정</button>
+    </div>
+  </section>
+</main>
+
+<div id="load" class="over"><div class="box"><h2>곡 만드는 중</h2><div class="prog"><i id="loadBar"></i></div></div></div>
+
+<div id="pause" class="over"><div class="box"><h2>잠깐 멈춤</h2><p id="pInfo"></p>
+  <button id="bResume" class="go">이어서</button><button id="bRetry">처음부터</button><button id="bMode">연습으로 바꾸기</button><button id="bQuit">곡 고르기</button></div></div>
+
+<div id="result" class="over"><div class="box wide"><h2 id="rTitle"></h2><div id="rank"></div>
+  <dl id="rStats"></dl>
+  <div id="spread" aria-hidden="true"></div><p id="rTip"></p>
+  <button id="bSync">싱크 맞추기</button><button id="bNext" class="go"></button><button id="bAgain">한 번 더</button><button id="bHome">곡 고르기</button></div></div>
+
+<div id="settings" class="over"><div class="box wide"><h2>설정</h2>
+  <label for="vol">음량 <output id="volO"></output></label><input id="vol" type="range" min="0" max="100" step="5">
+  <label for="off">소리 싱크 <output id="offO"></output></label><input id="off" type="range" min="-150" max="350" step="5">
+  <div class="tap"><button id="bTap">소리에 맞춰 여기를 누르기</button><p id="tapO">무선 이어폰을 쓰면 꼭 맞추세요. 버튼을 누르면 똑딱 소리가 나고, 그 소리에 맞춰 12번 누르면 됩니다.</p></div>
+  <label class="ck"><input id="sGuide" type="checkbox"> 누를 자리를 항상 표시</label>
+  <label class="ck"><input id="sCalm" type="checkbox"> 번쩍임과 흔들림 줄이기</label>
+  <label class="ck"><input id="sLite" type="checkbox"> 가벼운 그래픽(느린 기기용)</label>
+  <button id="bClose" class="go">닫기</button></div></div>
+
+<script src="engine.js"></script><script src="levels.js"></script><script src="music.js"></script><script src="render.js"></script><script src="main.js"></script>
+</body>
+</html>
