@@ -6,13 +6,14 @@ const CH = [
   { g: 0.26, vx: 2.0, v0: 2.0, v1: 7.4, fall: 7 },    // 아파트
   { g: 0.26, vx: 2.0, v0: 2.0, v1: 7.4, fall: 7 },    // 시계탑
   { g: 0.25, vx: 1.9, v0: 1.8, v1: 7.2, fall: 6 },    // 우주 나무: 위로 갈수록 중력이 약하다
+  { g: 0.26, vx: 2.0, v0: 2.0, v1: 7.4, fall: 7 },    // 화산
 ];
-const JET = 3.4, CLING = 80, SLOW = 170, SLOWK = 0.15, GLIDE = 80, BUBBLE = 4.7;
+const JET = 3.4, CLING = 80, SLOW = 170, SLOWK = 0.15, GLIDE = 80, BUBBLE = 4.7, HOP = 5.4;
 const STEER = 0.16; // 공중 방향 전환 세기. 0이면 뛴 방향 그대로 날아간다
 
 function newPlayer(x, y) {
   return { x, y, vx: 0, vy: 0, gr: 0, face: 1, chg: 0, buf: 0, stun: 0, sk: 1, cling: 0, side: 0,
-    slow: 0, glide: GLIDE, gliding: 0, t: 0, tick: 0, from: y, hold: 0, lock: 0, cr: {}, bb: {}, jumps: 0, falls: 0, done: 0 };
+    slow: 0, glide: GLIDE, gliding: 0, t: 0, tick: 0, from: y, hold: 0, lock: 0, who: null, tk: 0, load: 0, ride: 0, free: 0, cd: 0, safe: 0, push: 0, cr: {}, bb: {}, jumps: 0, falls: 0, done: 0 };
 }
 const clonePlayer = p => ({ ...p, cr: { ...p.cr }, bb: { ...p.bb } });
 
@@ -29,17 +30,20 @@ function active(q, n, p, t) {
   return true;
 }
 
+// 간헐천처럼 켜졌다 꺼지는 흐름
+const zoneOn = (z, t) => !z.T || ((t / z.T + z.ph) % 1) < z.on;
+// 맵(ch)이 중력과 점프 힘을, 캐릭터(who)가 기술을 정한다. who가 null이면 그 챕터의 주인공이다
 // i = {l, r, j(점프 누름), jp(이번에 새로 누름), sp(기술 버튼 새로 누름)}. 일어난 일은 ev에 쌓는다.
 function step(w, p, i, ev) {
   p.tick++;
-  const ch = w.chAt(p.y), C = CH[ch], g = w.gAt(p.y, ch), k = p.slow > 0 ? SLOWK : 1;
+  const ch = w.chAt(p.y), who = p.who ?? ch, C = CH[ch], g = w.gAt(p.y, ch), k = p.tk || (p.slow > 0 ? SLOWK : 1);
   const t0 = p.t; p.t += k; if (p.slow > 0) p.slow--;
   if (p.stun > 0) { p.stun--; i = { l: 0, r: 0, j: 0, jp: 0, sp: 0 }; }
   const dir = (i.r ? 1 : 0) - (i.l ? 1 : 0), feet0 = p.y + PH, P = w.plats, near = w.near(p.y);
   if (dir && !p.cling) p.face = dir;
   p.gliding = 0;
   if (p.buf > 0) p.buf--;
-  if (ch === 2 && i.sp && p.sk && !p.slow) { p.sk = 0; p.slow = SLOW; ev.push('slow'); }
+  if (who === 2 && i.sp && p.sk && !p.slow) { p.sk = 0; p.slow = SLOW; ev.push('slow'); }
 
   if (p.gr >= 0) {
     const q = P[p.gr];
@@ -50,7 +54,7 @@ function step(w, p, i, ev) {
       if (i.jp || (p.buf > 0 && i.j)) { p.chg = p.chg || 1; p.buf = 0; }
       if (p.chg && !i.j) {
         const c = (p.chg - 1) / (CMAX - 1);
-        p.vy = -(C.v0 + (C.v1 - C.v0) * c) * (q.k === 'l' ? 1.12 : 1);
+        p.vy = -(C.v0 + (C.v1 - C.v0) * c) * (q.k === 'l' ? 1.12 : 1) * (p.load ? 0.94 : 1);
         p.vx = dir * C.vx; p.gr = -1; p.chg = 0; p.from = p.y; p.jumps++; ev.push('jump');
       } else if (p.chg) {
         p.chg = Math.min(CMAX, p.chg + 1);
@@ -74,18 +78,19 @@ function step(w, p, i, ev) {
     if (dir !== p.hold) p.hold = 0;
     if (p.lock > 0) p.lock--;
     else if (dir && !p.hold && p.vx * dir < C.vx) {
-      const flow = w.zones.some(z => z.ax && p.x + PW > z.x && p.x < z.x + z.w && p.y + PH > z.y && p.y < z.y + z.h);
+      const flow = w.zones.some(z => z.ax && zoneOn(z, p.t) && p.x + PW > z.x && p.x < z.x + z.w && p.y + PH > z.y && p.y < z.y + z.h);
       p.vx = dir * Math.min(C.vx, p.vx * dir + STEER * (flow ? 0.35 : 1)); // 해류와 바람 속에서는 덜 꺾인다
     }
-    for (const z of w.zones) if (p.x + PW > z.x && p.x < z.x + z.w && p.y + PH > z.y && p.y < z.y + z.h) {
-      p.vx = Math.max(-3, Math.min(3, p.vx + z.ax)); p.vy += z.ay;
+    for (const z of w.zones) if (zoneOn(z, p.t) && p.x + PW > z.x && p.x < z.x + z.w && p.y + PH > z.y && p.y < z.y + z.h) {
+      p.vx = Math.max(-3, Math.min(3, p.vx + z.ax)); p.vy += z.ay; if (z.T) p.vy = Math.max(-7, p.vy);
     }
     if (i.jp) {
-      if (ch === 0 && p.sk) { p.sk = 0; p.vy = -JET; p.vx = dir ? dir * 2.1 : p.vx * 0.3; ev.push('jet'); }
-      else if (ch === 2 && p.sk && !p.slow) { p.sk = 0; p.slow = SLOW; ev.push('slow'); }
+      if (who === 0 && p.sk) { p.sk = 0; p.vy = -JET; p.vx = dir ? dir * 2.1 : p.vx * 0.3; ev.push('jet'); }
+      else if (who === 2 && p.sk && !p.slow) { p.sk = 0; p.slow = SLOW; ev.push('slow'); }
+      else if (who === 4 && p.sk) { p.sk = 0; p.vy = -HOP; p.vx = dir ? dir * C.vx : p.vx * 0.4; p.lock = 0; ev.push('hop'); }
       else p.buf = 8;
     }
-    if (ch === 3 && i.j && p.vy > 0 && p.glide > 0) {
+    if (who === 3 && i.j && p.vy > 0 && p.glide > 0) {
       p.glide--; p.gliding = 1; p.buf = 0; p.vy = Math.min(p.vy, 0.7);
       p.vx += Math.max(-0.09, Math.min(0.09, dir * 1.9 - p.vx));
     }
@@ -100,7 +105,7 @@ function step(w, p, i, ev) {
     if (p.x + PW / 2 < q.x + q.w / 2) { p.x = q.x - PW; hit = 1; } else { p.x = q.x + q.w; hit = -1; }
   } }
   if (hit && p.gr < 0 && p.vx * hit > 0) {
-    if (ch === 1 && p.sk && dir === hit) { p.sk = 0; p.cling = CLING; p.side = hit; p.face = hit; p.vx = p.vy = 0; p.buf = 0; ev.push('cling'); return; }
+    if (who === 1 && p.sk && dir === hit) { p.sk = 0; p.cling = CLING; p.side = hit; p.face = hit; p.vx = p.vy = 0; p.buf = 0; ev.push('cling'); return; }
     if (Math.abs(p.vx) > 0.6) ev.push('bonk');
     p.vx *= -0.45; p.lock = 10;
   } else if (hit && p.gr >= 0) p.vx = 0;

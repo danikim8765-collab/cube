@@ -12,6 +12,7 @@ const SKY = [
   ['#d0607a', '#7c3f86', '#3a357f', '#1e2560', '#0d1238'],
   ['#26121f', '#43202f', '#69352f', '#97602f', '#e8b45a'],
   ['#2a1813', '#3c4a2a', '#5fa58a', '#6fb4d8', '#3b479c', '#0c0a2a'],
+  ['#8c2a1c', '#5a1c2a', '#3b2140', '#4d3f70', '#a56f93', '#ffc39a'],
 ].map(a => a.map(hex));
 
 // ---- 주인공 ----
@@ -92,6 +93,25 @@ yy.kvvvvvvvVk
 .....kb..bk
 ....kbb..bbk
 ....kkk..kkk` },
+  { cut: [6, 11, 2, 10], pal: { k: '#1a0f22', g: '#4f6fa8', G: '#30467a', h: '#9cc0e8', y: '#ffdf8a', f: '#ff9a3c', F: '#fff3c0', p: '#ff6a5a' }, px: `
+......kkkk
+.....k....k
+.....k....k
+....kkkkkkkk
+...khgggggGGk
+...kkkkkkkkkk
+...kyyyffyyyk
+..kyyyffffyyyk
+..kyyffFFffyyk
+..kyfkFFFFkfyk
+..kyfkFFFFkfyk
+..kyfpFkkFpfyk
+...kyffFFffyk
+...kkkkkkkkkk
+..khgggggggGGk
+..kkkkkkkkkkkk
+....kk....kk
+...kkk....kkk` },
 ];
 SPR.forEach(s => { s.rows = s.px.trim().split('\n').map(r => r.padEnd(16, '.')); s.rows[0] = (s.px.split('\n')[1] || '').padEnd(16, '.'); s.cache = {}; });
 // 자세: 줄을 빼면 웅크리고, 줄을 더하면 길어진다. 도트가 뭉개지지 않는다.
@@ -128,7 +148,8 @@ function drawPlat(q, n) {
   const speck = (col, k, y0 = 3) => { for (let i = 0; i < w * h * k; i++) R(g, r() * (w - 2), y0 + r() * (h - y0 - 1), r() < .4 ? 2 : 1, 1, col); };
   const block = (dark, base, lip, hi) => { R(g, 0, 0, w, h, dark); R(g, 1, 1, w - 2, h - 2, base); R(g, 0, 0, w, 3, lip); R(g, 1, 0, w - 2, 1, hi); };
   const u = -q.y;
-  if (q.ch === 0) {
+  if (q.duo) { for (let x = 0; x < w; x++) R(g, x, 0, 1, 6, (x >> 2) % 2 ? '#ff8f7a' : '#fff6e6'); R(g, 0, 0, w, 1, '#ffffff'); R(g, 0, 6, w, 2, '#160f2a'); R(g, 0, 0, 1, 8, '#160f2a'); R(g, w - 1, 0, 1, 8, '#160f2a'); }
+  else if (q.ch === 0) {
     if (q.k === 'i') { block('#0d3b34', '#1f7a56', '#4fd08a', '#c6ffd0'); for (let x = 2; x < w - 2; x += 4) { const l = 4 + r() * 12; R(g, x, h, 2, l, '#1f7a56'); R(g, x, h, 1, l - 2, '#3aa873'); } for (let x = 5; x < w - 6; x += 11) R(g, x, 5, 5, 1, '#8ff0b4'); }
     else if (n >= 8 && n <= 13) { block('#2a1a26', '#7a4a3c', '#c98a58', '#f0c288'); R(g, 1, 7, w - 2, 1, '#54303a'); for (let x = 7; x < w; x += 15) { R(g, x, 3, 1, h - 4, '#54303a'); R(g, x + 3, 5, 1, 1, '#f0c288'); } R(g, 3, h, 3, 5, '#54303a'); R(g, w - 7, h, 3, 9, '#54303a'); }
     else { block('#101a38', '#35557a', '#86b4c4', '#d6f2ea'); speck('#27426a', .06); speck('#5a84a4', .03); for (let i = 0; i < w / 26; i++) { const x = 3 + r() * (w - 10), col = ['#ff7d7d', '#ffb35c', '#c986e8'][r() * 3 | 0]; R(g, x + 1, -5, 1, 5, col); R(g, x - 1, -4, 1, 2, col); R(g, x, -2, 3, 1, col); R(g, x + 3, -6, 1, 4, col); } }
@@ -141,6 +162,11 @@ function drawPlat(q, n) {
     if (q.k === 'c') { R(g, 0, 0, w, h, '#1d0f1c'); R(g, 2, 2, w - 4, h - 4, '#6d3b34'); R(g, 1, 0, w - 2, 1, '#ffe09a'); }
     else if (q.k === 'm' || q.k === 'p') { R(g, 0, 0, w, h, '#1d0f1c'); R(g, 1, 1, w - 2, h - 2, '#3f8f8a'); R(g, 0, 0, w, 2, '#b8f0d8'); R(g, 1, h - 2, w - 2, 1, '#2a6268'); for (const x of [3, w - 5]) R(g, x, 3, 2, 2, '#f3c34f'); }
     else { block('#1d0f1c', '#9a5a34', '#f3c34f', '#fff0b8'); R(g, 1, h - 3, w - 2, 1, '#6d3b34'); for (let x = 4; x < w - 3; x += 9) { R(g, x, 5, 2, 2, '#f3c34f'); R(g, x, 7, 2, 1, '#6d3b34'); } }
+  } else if (q.ch === 4) {
+    if (q.k === 'i') { block('#120a20', '#33264f', '#8f7cc4', '#f0e6ff'); for (let x = 4; x < w - 8; x += 12) { line(g, x, 8, x + 5, 3, '#7a66b0'); R(g, x + 7, 5, 2, 1, '#c9b8f4'); } }
+    else if (q.k === 'k') { R(g, 0, 0, w, h, '#2a0f16'); R(g, 1, 1, w - 2, h - 2, '#c8452a'); R(g, 0, 0, w, 2, '#ffd27a'); for (let x = 3; x < w - 3; x += 5) R(g, x, 2, 1 + (r() * 2 | 0), h - 3, '#ff8f3f'); for (let x = 6; x < w - 4; x += 9) R(g, x, 0, 2, h, '#2a0f16'); }
+    else if (q.k === 'm') { R(g, 0, 0, w, h, '#1c1026'); R(g, 1, 1, w - 2, h - 2, '#8a7f96'); R(g, 0, 0, w, 2, '#efe6ea'); for (let x = 4; x < w - 3; x += 6) R(g, x, 4, 2, 1, '#5a5068'); R(g, 3, h, w - 6, 2, '#ff8f3f'); }
+    else { block('#160c1c', '#4a3a50', '#b8a4ae', '#fff0e4'); speck('#33263c', .07); for (let i = 0; i < w / 18; i++) { const x = 3 + r() * (w - 9); R(g, x, 5, 2, 3, '#ff7a35'); R(g, x + 2, 7, 2, 2, '#ffb84f'); R(g, x + 1, 9, 1, h - 10, '#c8452a'); } }
   } else {
     if (q.k === 'k') { R(g, 0, 0, w, 3, '#7a3f1e'); for (let x = 0; x < w; x++) { const e = Math.min(x, w - 1 - x), t = Math.min(7, 2 + e * .7) | 0; R(g, x, 0, 1, t, x % 6 === 3 ? '#d9822f' : '#f2ab3e'); } R(g, 1, 0, w - 2, 1, '#ffe48a'); R(g, 3, 3, w - 6, 1, '#b8601f'); }
     else if (q.k === 'o' && u < 1500) { for (let x = 0; x < w; x++) { const e = Math.min(x, w - 1 - x), t = Math.min(8, 2 + e * .8) | 0; R(g, x, 0, 1, t, x % 6 === 3 ? '#2f8a4e' : '#4fb862'); } R(g, 1, 0, w - 2, 1, '#d4ff9a'); R(g, 3, 3, w - 6, 1, '#23683f'); }
@@ -154,6 +180,7 @@ function drawPlat(q, n) {
     if (q.ch === 1) { R(g, x - 7, -2, 15, 2, '#d9694f'); R(g, x - 6, -3, 13, 1, '#ffb08a'); }
     if (q.ch === 2) { R(g, x - 1, -8, 3, 8, '#f3c34f'); disc(g, x, -8, 2, '#fff0b8'); R(g, x - 5, -6, 11, 2, '#c98a2f'); }
     if (q.ch === 3) { R(g, x, -8, 1, 8, '#8fdc6c'); R(g, x - 3, -10, 7, 3, '#ffd0f0'); R(g, x - 1, -10, 3, 5, '#fff'); }
+    if (q.ch === 4) { R(g, x - 7, -3, 15, 3, '#4f6fa8'); R(g, x - 7, -3, 15, 1, '#9cc0e8'); R(g, x - 5, -6, 2, 3, '#4f6fa8'); R(g, x + 4, -6, 2, 3, '#4f6fa8'); }
   }
   return { c, ox: -pad, oy: -10 };
 }
@@ -175,9 +202,10 @@ function wallTile(ch) {
   if (ch === 1) { R(g, 0, 0, 64, 128, '#241a4a'); for (let y = 0; y < 128; y += 8) { R(g, 0, y, 64, 1, '#1a1238'); for (let x = (y / 8 % 2) * 8; x < 64; x += 16) { R(g, x, y, 1, 8, '#1a1238'); if (r() < .3) R(g, x + 2, y + 2, 12, 5, '#33265e'); } } }
   if (ch === 2) { R(g, 0, 0, 64, 128, '#2a1420'); for (let y = 0; y < 128; y += 32) { R(g, 0, y, 64, 2, '#180a14'); R(g, 0, y + 2, 64, 1, '#6d3b34'); for (let x = 6; x < 64; x += 20) { R(g, x, y + 14, 4, 4, '#8a5030'); R(g, x, y + 14, 3, 1, '#f3c34f'); } } }
   if (ch === 3) { R(g, 0, 0, 64, 128, '#241311'); for (let x = 0; x < 64; x += 4) { let y = 0; while (y < 128) { const l = 10 + r() * 30 | 0; R(g, x + (r() < .3 ? 1 : 0), y, 2, l, ['#3a2019', '#2d1815', '#4a2b20'][r() * 3 | 0]); y += l + 3; } } }
+  if (ch === 4) { R(g, 0, 0, 64, 128, '#1b1024'); for (let x = 0; x < 64; x += 8) { let y = r() * 20 | 0; while (y < 128) { const l = 18 + r() * 26 | 0; R(g, x, y, 7, l, ['#2a1a34', '#231530', '#34213c'][r() * 3 | 0]); if (r() < .22) R(g, x + 7, y, 1, l, '#a83a26'); y += l + 2; } } }
   return wallCache[ch] = c;
 }
-const WALL_EDGE = ['#4f7f9c', '#a996d6', '#f3c34f', '#8fae52'];
+const WALL_EDGE = ['#4f7f9c', '#a996d6', '#f3c34f', '#8fae52', '#ff8f4a'];
 
 // ---- 먼 배경: 챕터 높이에 맞춰 한 번 그려 두고 천천히 움직인다 ----
 function buildLayers(ch, VW, VH, top) {
@@ -211,6 +239,15 @@ function buildLayers(ch, VW, VH, top) {
         for (let y = LH - VH * .8; y > 40; y -= 190) { const x = mid + (r() < .5 ? -96 : 44); for (let i = 0; i < 84; i++) { const w = i < 24 ? Math.sqrt(Math.max(0, 576 - (24 - i) ** 2)) | 0 : 24; R(g, x + 26 - w, y + i, w * 2, 1, 'rgba(255,214,130,.34)'); } R(g, x + 25, y, 3, 84, 'rgba(40,18,28,.8)'); R(g, x + 2, y + 40, 48, 3, 'rgba(40,18,28,.8)'); for (let i = 0; i < 110; i += 2) R(g, x + 4 - i * .5, y + 86 + i, 46, 2, `rgba(255,214,130,${.09 * (1 - i / 110)})`); }
         const x = mid, y = Y(1.0) + 6 | 0; disc(g, x, y, 62, '#7a3f2c'); disc(g, x, y, 57, '#ffe9b0'); for (let i = 0; i < 12; i++) { const a = i / 12 * 6.283; disc(g, x + Math.cos(a) * 47, y + Math.sin(a) * 47, i % 3 ? 1 : 3, '#7a3f2c'); } line(g, x, y, x - 12, y - 30, '#43202f', 3); line(g, x, y, x + 32, y - 16, '#43202f', 2);
       } else for (let i = 0; i < LH / 70; i++) { const rr = 16 + r() * 30 | 0, gx = mid - 150 + r() * 300, gy = r() * LH; g.globalAlpha = .4; g.drawImage(gear(rr, 8 + (rr / 5 | 0), '#2a1420', '#8a5030', 0), gx - rr | 0, gy - rr | 0); g.globalAlpha = 1; if (r() < .6) for (let y = 0; y < 120; y += 5) R(g, gx, gy + rr + y, 2, 3, 'rgba(30,12,22,.55)'); }
+    } else if (ch === 4) {
+      if (!d) {
+        const sy = Y(.97) | 0; disc(g, mid + 54, sy, 30, 'rgba(255,240,200,.25)'); disc(g, mid + 54, sy, 22, '#fff0c0'); // 분화구 위로 뜨는 해
+        for (let i = 0; i < 34; i++) { const x = r() * VW, y = Y(.55 + r() * .45); for (let k = 0; k < 5; k++) disc(g, x + k * 10, y + Math.sin(k * 1.7) * 3, 5 + r() * 7 | 0, 'rgba(90,60,96,.2)'); }
+        for (const [px, u, s] of [[mid - 120, .5, 1.5], [mid + 110, .66, 1.9], [mid - 20, .3, 1.2]]) { const y0 = Y(u) | 0; for (let y = y0; y < LH; y += 2) { const hw = 14 + (y - y0) * s * .42; R(g, px - hw, y, hw * 2, 2, 'rgba(24,12,34,.42)'); R(g, px - hw, y, 5, 2, 'rgba(255,170,120,.14)'); } R(g, px - 12, y0, 24, 3, 'rgba(255,140,70,.8)'); let lx = px; for (let y = y0; y < y0 + 150; y += 2) { lx += (r() - .5) * 4; R(g, lx, y, 4, 2, `rgba(255,120,50,${.6 * (1 - (y - y0) / 150)})`); } }
+        for (let y = LH - VH * .7; y < LH; y += 2) R(g, 0, y, VW, 2, `rgba(255,96,40,${.28 * (y - LH + VH * .7) / VH})`);
+      } else {
+        let x = mid - 170; while (x < mid + 170) { const w = 12 + r() * 12 | 0, e = Math.abs(x - mid) / 170, h = LH * (.08 + .74 * e * e + r() * .12) | 0; R(g, x, LH - h, w - 1, h, 'rgba(26,12,34,.62)'); R(g, x, LH - h, w - 1, 2, 'rgba(220,150,130,.4)'); R(g, x, LH - h, 2, h, 'rgba(160,96,110,.22)'); for (let y = LH - h + 20 + r() * 40; y < LH; y += 34 + r() * 40) R(g, x, y, w - 1, 1, 'rgba(10,4,16,.6)'); if (r() < .3) for (let y = LH - h * .7; y < LH; y += 3) R(g, x + w - 2, y, 1, 3, `rgba(255,120,50,${.25 + r() * .4})`); x += w; }
+      }
     } else {
       if (!d) {
         for (let i = 0; i < 260; i++) { const y = r() ** 1.8 * LH * .5; R(g, r() * VW, y, r() < .12 ? 2 : 1, r() < .12 ? 2 : 1, `rgba(255,255,255,${(1 - y / LH / .5) * .9})`); }

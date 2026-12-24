@@ -6,23 +6,23 @@ let bad = 0; const ok = (n, v, x = '') => { if (!v) bad++; console.log(v ? '통�
 const b = await chromium.launch(), errs = [], watch = p => p.on('pageerror', e => errs.push(e.message));
 const p = await b.newPage({ viewport: { width: 1000, height: 640 } }); watch(p);
 await p.goto(url); await p.waitForTimeout(600); if (out) await p.screenshot({ path: out + '/title.png' });
-ok('하드 모드 잠김', await p.locator('#ch4').isDisabled());
+ok('하드 모드 잠김', await p.locator('#ch5').isDisabled());
 await p.click('#ch0'); await p.waitForTimeout(200); await p.keyboard.down('ArrowRight'); await p.keyboard.down('Space'); await p.waitForTimeout(350);
 const chg = await p.evaluate('me.chg'); await p.keyboard.up('Space'); await p.waitForTimeout(120);
 ok('키보드로 모아 점프', chg > 10 && await p.evaluate('me.jumps===1 && me.vx>1'), '모으기 ' + chg);
 await p.keyboard.press('Space'); await p.waitForTimeout(60); ok('공중 물 분사', await p.evaluate('me.sk===0')); await p.keyboard.up('ArrowRight'); await p.waitForTimeout(1500);
 const at = await p.evaluate('[me.x, me.jumps]'); await p.keyboard.press('Escape'); await p.waitForTimeout(80); ok('일시정지', await p.locator('#pause').isVisible()); if (out) await p.screenshot({ path: out + '/pause.png' });
 await p.reload(); await p.waitForTimeout(300); await p.click('#t-go'); await p.waitForTimeout(80); const at2 = await p.evaluate('[me.x, me.jumps]'); ok('새로 고침 후 이어하기', Math.abs(at[0] - at2[0]) < 1 && at[1] === at2[1], JSON.stringify([at, at2]));
-for (const c of [0, 1, 2, 3]) {
+for (const c of [0, 1, 2, 3, 4]) {
   await p.evaluate(c => play(c), c); await p.keyboard.down('ArrowRight'); await p.keyboard.down('Space'); await p.waitForTimeout(700); await p.keyboard.up('Space'); await p.waitForTimeout(80);
   const v0 = await p.evaluate('me.vx'); await p.keyboard.up('ArrowRight'); await p.keyboard.down('ArrowLeft'); await p.waitForTimeout(480); const v = await p.evaluate('[me.vx, me.gr]'); await p.keyboard.up('ArrowLeft');
   ok('공중 방향 전환 ' + (c + 1) + '챕터', v0 > 1 && v[0] < -1 && v[1] < 0, v0.toFixed(1) + ' → ' + v[0].toFixed(1));
 }
 const wall = await p.evaluate(() => { play(1); me.gr = -1; me.x = 300; me.y = -540; me.vx = 2; const go = (i, n) => { for (let k = 0; k < n; k++) step(world, me, { l: 0, r: 1, j: 0, jp: 0, sp: 0, ...i }, []); }; go({}, 8); const c = me.cling > 0; go({ j: 1, jp: 1 }, 1); go({ j: 1 }, 25); go({}, 15); return [c, me.vx]; });
 ok('벽 쪽을 누른 채 벽 점프', wall[0] && wall[1] < -1.5, JSON.stringify(wall));
-for (const m of [0, 1, 2, 3, 4]) {
+for (const m of [0, 1, 2, 3, 4, 5]) {
   const r = replay(solve(m)).rec.map(i => [i.l, i.r, i.j, i.jp, i.sp].map(Number).join('')).join(' ');
-  await p.evaluate(() => title()); if (m === 4) ok('네 챕터 완주 후 하드 모드 열림', await p.locator('#ch4').isEnabled());
+  await p.evaluate(() => title()); if (m === 5) ok('다섯 챕터 완주 후 하드 모드 열림', await p.locator('#ch5').isEnabled());
   await p.click('#ch' + m);
   const done = await p.evaluate(([m, r]) => { play(m); for (const s of r.split(' ')) { [inp.l, inp.r, inp.j, inp.jp, inp.sp] = [...s].map(Number); if (state !== 'play') break; update(); } return state === 'clear'; }, [m, r]);
   await p.waitForTimeout(1600); ok('페이지에서 완주 ' + m, done && await p.locator('#clear').isVisible(), await p.locator('#c-rec').innerText()); if (out && (m === 3 || m === 1)) await p.screenshot({ path: `${out}/clear${m}.png` });
@@ -37,6 +37,6 @@ for (const [n, vp] of [['phone', { width: 390, height: 844 }], ['land', { width:
   ok('두 손가락 터치 ' + n, v[0] === 1 && v[1] > 1 && v[2] === 1, JSON.stringify(v)); if (out) await q.screenshot({ path: `${out}/${n}.png` });
   ok('가로 넘침 없음 ' + n, await q.evaluate('document.documentElement.scrollWidth <= innerWidth')); await c.close();
 }
-if (out) { await p.evaluate(() => { play(4); const s = world.starts[1], n = world.plats.findIndex(q => q.y === -world.tops[0]); me.gr = n; me.x = 95; me.y = world.plats[n].y - PH; me.from = me.y; camY = camGoal() - 50; $('banner').classList.remove('on'); }); await p.waitForTimeout(120); await p.screenshot({ path: out + '/tower.png' }); }
-const fps = await p.evaluate(() => { play(4); const t = performance.now(); for (let i = 0; i < 120; i++) { update(); render(); } return (performance.now() - t) / 120; }); ok('한 프레임 계산 시간', fps < 12, fps.toFixed(1) + 'ms');
+if (out) { await p.evaluate(() => { play(5); const n = world.plats.findIndex(q => q.y === -world.tops[0]); me.gr = n; me.x = 95; me.y = world.plats[n].y - PH; me.from = me.y; camY = camGoal() - 50; $('banner').classList.remove('on'); }); await p.waitForTimeout(120); await p.screenshot({ path: out + '/tower.png' }); }
+const fps = await p.evaluate(() => { play(5); const t = performance.now(); for (let i = 0; i < 120; i++) { update(); render(); } return (performance.now() - t) / 120; }); ok('한 프레임 계산 시간', fps < 12, fps.toFixed(1) + 'ms');
 ok('오류 없음', !errs.length, errs.join(' / ')); await b.close(); process.exit(bad ? 1 : 0);

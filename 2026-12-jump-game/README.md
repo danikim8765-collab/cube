@@ -13,20 +13,34 @@
 | 기술 | 공중에서 점프 (시간 늦추기는 Shift도 됨) | 공중에서 점프 (늦춤 버튼) |
 | 일시정지, 음악 | Esc, M | 오른쪽 위 버튼 |
 
-챕터 4개(심해, 한밤의 단지, 멈춘 시계탑, 우주로 자라는 나무)는 아무 순서로나 할 수 있고, 다 깨면 하나로 이어진 하드 모드가 열린다.
+챕터 5개(심해, 한밤의 단지, 멈춘 시계탑, 잠든 화산, 우주로 자라는 나무)는 아무 순서로나 할 수 있고, 다 깨면 하나로 이어진 하드 모드가 열린다.
+
+### 둘이서 하기
+
+화면을 둘로 나눠 같은 맵을 오르고, 먼저 정상에 닿으면 이긴다. 캐릭터는 각자 고른다. 폰을 세워서 하면 마주 앉도록 2P 화면이 뒤집힌다.
+
+| | 1P | 2P |
+|---|---|---|
+| 이동 | A D | ← → |
+| 점프, 기술 | W 또는 스페이스 | ↑ |
+| 밀치기 (업고 있으면 던지기) | F | / 또는 오른쪽 Shift |
+| 업기 (업고 있으면 내려놓기) | S | ↓ |
+
+상대 머리 위로 떨어져도 업힌다. 업힌 사람은 점프로 뛰어내릴 수 있다. 빨간 줄무늬 발판은 2P에만 있다.
 
 ## 고치는 법
 
 `src/`를 고치고 `python3 scripts/build.py`로 `index.html`을 다시 만든다. `index.html`은 직접 고치지 않는다.
 
 - `src/levels.js`: 맵. `SLIM`이 챕터별 난이도 손잡이(발판 너비 배율)다. 발판 위치를 바꾸면 `src/game.js`의 `MAPV`를 올려 옛 이어하기를 버린다.
+- `src/levels.js`의 `DUO`: 2P 보조 발판. `src/duo.js`: 밀치기, 업기, 던지기 규칙.
 - `src/physics.js`: 점프와 기술. `STEER`가 공중에서 꺾이는 세기다. `src/art.js`: 도트 그림. `src/audio.js`: 음악과 효과음. `src/game.js`, `src/page.html`: 화면과 조작.
 - 화면에 새 글자를 쓰면 폰트를 다시 뽑는다: `pip install fonttools brotli`, `npm pack galmuri`로 받은 `Galmuri11.woff2` 경로를 `build.py` 뒤에 붙인다.
 
 ## 검사
 
-- `node scripts/check.mjs`: 실제 물리로 모든 챕터와 하드 모드를 끝까지 오를 수 있는지 확인한다. 맵이나 물리를 고치면 꼭 돌린다.
-- `node scripts/play-test.mjs`: 실제 페이지에서 키보드, 터치, 저장, 완주를 확인한다(Playwright 필요).
+- `node scripts/check.mjs`: 실제 물리로 모든 챕터와 하드 모드를 끝까지 오를 수 있는지 확인한다. 맵이나 물리를 고치면 꼭 돌린다. `check.mjs duo`는 2P 맵 5개를 캐릭터 5명 모두로 확인한다.
+- `node scripts/play-test.mjs`: 실제 페이지에서 키보드, 터치, 저장, 완주를 확인한다(Playwright 필요). `duo-test.mjs`는 2P를 확인한다.
 - `node scripts/estimate.mjs 0`: 손이 부정확한 가상의 사람으로 난이도를 비교한다. 실제 사람 기록이 아니다.
 
 폰트는 Galmuri11(SIL OFL 1.1, `src/galmuri-LICENSE.txt`)에서 쓰는 글자만 뽑아 넣었다.

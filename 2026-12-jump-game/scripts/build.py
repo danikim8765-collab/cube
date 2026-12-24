@@ -4,7 +4,7 @@ import base64, pathlib, subprocess, sys
 root = pathlib.Path(__file__).resolve().parent.parent
 src = root / 'src'
 page = (src / 'page.html').read_text()
-code = '\n'.join((src / f'{n}.js').read_text() for n in ['physics', 'levels', 'art', 'audio', 'game'])
+code = '\n'.join((src / f'{n}.js').read_text() for n in ['physics', 'levels', 'duo', 'art', 'audio', 'game'])
 font = src / 'galmuri11-subset.woff2'
 if len(sys.argv) > 1:
     chars = ''.join(sorted(set(page + code) | {chr(c) for c in range(32, 127)}))

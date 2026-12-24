@@ -5,6 +5,7 @@ const SONGS = [
   { bpm: 82, root: 48, scale: [0, 2, 4, 5, 7, 9, 11], lead: '..4.6..5 4-..2... ..3.5..4 2-..1... ..4.6..8 7-6.5... 3.4.5..2 0---....', bass: '0--.0.4. 5--.5.2. 3--.3.0. 4--.4.6. 0--.0.4. 5--.5.7. 1--.1.4. 4--.4.4.', lw: 'triangle', bw: 'triangle', echo: .22, tick: 1 },
   { bpm: 104, root: 50, scale: [0, 2, 3, 5, 7, 8, 11], lead: '7.4.9. 8-.6.. 7.2.4. 3---.. 5.7.9. 11-.9.. 8.6.4. 7---..', bass: '0.4.4. 3.5.5. 0.4.4. 4.6.6. 3.5.5. 0.4.4. 4.6.6. 0.4.0.', lw: 'square', bw: 'triangle', echo: .3, tick: 2 },
   { bpm: 88, root: 53, scale: [0, 2, 4, 6, 7, 9, 11], lead: '4.6.8-.. 9.8.4-.. 3.5.7-.. 8---.... 11.9.8-. 6.8.4-.. 5.6.3-.. 4---....', bass: '0-4-7-4- 5-9-7-4- 1-5-8-5- 4-8-6-4- 0-4-7-4- 5-9-7-4- 3-7-5-3- 4-8-4-1-', lw: 'triangle', bw: 'sine', echo: .4, tick: 0 },
+  { bpm: 112, root: 40, scale: [0, 1, 4, 5, 7, 8, 10], lead: '7..8.7.5 4--..... 5..7.5.4 2--..... 7..8.9.8 7.5.4... 3.4.5.2. 0---....', bass: '0.00.0.0 0.00.3.2 5.55.5.4 3.33.2.1 0.00.0.0 5.55.4.3 1.11.1.1 0.0.0...', lw: 'square', bw: 'triangle', echo: .28, tick: 1 },
 ];
 const Snd = {
   ac: null, music: true, sfx: true, song: -1, step: 0, next: 0,
@@ -51,6 +52,11 @@ const Snd = {
     if (k === 'bonk') sweep(240, 110, .12, 'square', .08);
     if (k === 'splat') { sweep(200, 45, .35, 'sawtooth', .13); this.hiss(o, t, .25, 500, .4); }
     if (k === 'jet') { this.hiss(o, t, .28, 1500, .35); sweep(300, 700, .2, 'sine', .1); }
+    if (k === 'hop') { sweep(330, 900, .15, 'square', .08); this.hiss(o, t, .12, 4200, .2); }
+    if (k === 'swing') this.hiss(o, t, .1, 1200, .15);
+    if (k === 'shove' || k === 'throw') { sweep(k === 'throw' ? 180 : 320, k === 'throw' ? 620 : 90, .18, 'sawtooth', .12); this.hiss(o, t, .1, 800, .35); }
+    if (k === 'lift') sweep(260, 520, .12, 'triangle', .2);
+    if (k === 'drop') sweep(420, 210, .1, 'triangle', .16);
     if (k === 'cling') { this.hiss(o, t, .08, 3200, .3); sweep(620, 480, .07, 'triangle', .1); }
     if (k === 'slow') sweep(900, 160, .5, 'triangle', .16);
     if (k === 'bubble') sweep(340, 980, .14, 'sine', .2);

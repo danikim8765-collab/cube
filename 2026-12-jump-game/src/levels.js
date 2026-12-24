@@ -9,6 +9,7 @@ const O = (x, h, w) => ({ k: 'o', x, y: -h, w, h: 8 });                         
 const M = (x, h, w, dx, dy, T, ph = 0) => ({ k: 'm', x, y: -h, w, h: 8, dx, dy: -dy, T, ph });
 const P = (px, ph0, len, amp, w, T, ph = 0) => ({ k: 'p', px, py: -ph0, len, amp, w, h: 8, T, ph, x: px, y: -ph0 + len });
 const Z = (x, h, w, hh, ax, ay = 0) => ({ x, y: -h - hh, w, h: hh, ax, ay });      // 해류와 바람
+const E = (x, h, w, hh, T, ph = 0) => ({ ...Z(x, h, w, hh, 0, -0.6), T, ph, on: 0.42 });   // 간헐천: 주기마다 위로 뿜는다
 const U = (x, h) => ({ x, y: -h });                                               // 거품
 
 const LEVELS = [
@@ -56,21 +57,43 @@ const LEVELS = [
     zones: [Z(60, 960, 190, 60, 0, -0.05), Z(60, 1640, 130, 90, 0.02, -0.03), Z(110, 2090, 160, 90, -0.025, 0)],
     bubbles: [],
   },
+  { // 5. 화산
+    plats: [
+      S(40, 60, 60), S(190, 130, 50), S(60, 245, 48), K(172, 330, 42), S(270, 425, 46), S(130, 530, 42), S(16, 610, 54),
+      S(96, 800, 40), M(190, 880, 42, 46, 0, 230), I(56, 965, 52), S(246, 1060, 38), K(140, 1150, 38), K(44, 1245, 36), S(0, 1345, 36),
+      M(140, 1430, 38, 0, 40, 200), S(268, 1510, 48), S(166, 1705, 36), I(40, 1790, 44), S(0, 1900, 30), K(112, 1995, 34),
+      K(222, 2090, 34), S(288, 2195, 32), M(160, 2290, 34, 62, 0, 170), S(24, 2390, 34), S(110, 2510, 90),
+    ],
+    zones: [E(26, 610, 34, 120, 240), E(276, 1510, 32, 120, 210, 0.5), E(0, 1900, 30, 60, 220, 0.2)],
+    bubbles: [],
+  },
 ];
-const SLIM = [1, 0.86, 0.62, 0.92]; // 난이도 손잡이: 챕터별 발판 너비 배율. 줄일수록 어렵다
+const SLIM = [1, 0.86, 0.62, 0.92, 0.9]; // 난이도 손잡이: 챕터별 발판 너비 배율. 줄일수록 어렵다
+// 2P 전용 보조 발판: 어느 캐릭터로도 오를 수 있게 막히는 곳에만 놓는다
+const DUO = [
+  [O(166, 1518, 40), O(112, 1630, 34), O(120, 1765, 34), O(206, 1825, 34), O(90, 2168, 34), O(228, 2326, 34)],
+  [O(262, 262, 40), O(10, 535, 36), O(120, 1060, 38), O(16, 1112, 34), O(150, 1562, 36), O(270, 1836, 36), O(262, 2304, 36)],
+  [],
+  [O(100, 1165, 34), O(110, 1672, 34), O(110, 2378, 34)],
+  [O(130, 190, 36), O(210, 480, 36), O(110, 705, 36), O(176, 1012, 36), O(100, 1200, 30), O(80, 1300, 32), O(206, 1590, 36), O(250, 1650, 34), O(92, 1850, 30),
+    O(56, 1952, 30), O(176, 2045, 30), O(262, 2146, 30), O(92, 2345, 32), O(70, 2452, 32)],
+].map(a => a.map(q => ({ ...q, duo: 1 })));
 const GAP = 84; // 하드 모드에서 앞 챕터 꼭대기와 다음 챕터 바닥 사이
 
-// mode 0~3은 챕터 하나, 4는 네 챕터를 이은 하드 모드
-function makeWorld(mode) {
-  const w = { mode, plats: [], zones: [], bubbles: [], starts: [], tops: [], goal: 0 };
+const TOWER = 5, SEQ = [0, 1, 2, 4, 3]; // 하드 모드 번호와 챕터를 잇는 순서(우주가 맨 위)
+
+// mode 0~4는 챕터 하나, 5는 모두 이은 하드 모드. duo는 2P용 맵: 발판이 원래 너비이고, DUO의 보조 발판이 더해진다
+function makeWorld(mode, duo = false) {
+  const w = { mode, duo, plats: [], zones: [], bubbles: [], starts: [], tops: [], goal: 0 };
   let off = 0;
-  (mode < 4 ? [mode] : [0, 1, 2, 3]).forEach((c, n) => {
+  (mode < TOWER ? [mode] : SEQ).forEach((c, n) => {
     const add = (a, o) => a.push({ ...o, y: o.y - off, ch: c, ...(o.k === 'p' ? { py: o.py - off } : {}) });
     w.starts.push({ c, off });
     if (!n) add(w.plats, { ...S(0, 0, W, 60), floor: 1 });
     else { add(w.plats, { ...S(0, 0, 112), floor: 1 }); add(w.plats, { ...S(208, 0, 112), floor: 1 }); }
-    LEVELS[c].plats.forEach((o, n, all) => {
-      const nw = n === all.length - 1 || o.w < 20 ? o.w : Math.max(24, Math.round(o.w * SLIM[c])); // 벽에 붙은 발판은 벽 쪽으로 붙여 줄인다
+    const list = LEVELS[c].plats, all = duo ? [...list.slice(0, -1), ...DUO[c], list.at(-1)] : list;
+    all.forEach((o, n) => {
+      const nw = n === all.length - 1 || o.w < 20 ? o.w : Math.max(24, Math.round(o.w * (duo ? 1 : SLIM[c]))); // 벽에 붙은 발판은 벽 쪽으로 붙여 줄인다
       add(w.plats, { ...o, w: nw, x: o.x <= 0 ? 0 : o.x + o.w >= W ? W - nw : Math.round(o.x + (o.w - nw) / 2) });
     });
     LEVELS[c].zones.forEach(o => add(w.zones, o));
@@ -92,7 +115,7 @@ function makeWorld(mode) {
   w.chAt = y => { let c = w.starts[0].c; for (const s of w.starts) if (-(y + PH) > s.off - 14) c = s.c; return c; };
   w.gAt = (y, c) => {
     if (c !== 3) return CH[c].g;
-    const s = w.starts.at(-1), f = (-(y + PH) - s.off) / 2700;
+    const s = w.starts.find(s => s.c === 3), f = (-(y + PH) - s.off) / 2700;
     return CH[3].g - 0.12 * Math.max(0, Math.min(1, f));
   };
   return w;

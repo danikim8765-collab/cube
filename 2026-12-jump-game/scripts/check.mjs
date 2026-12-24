@@ -1,16 +1,17 @@
 // 등반 검사: 실제 게임 물리로 모든 챕터를 바닥부터 꼭대기까지 오르는 입력을 찾고, 그 입력을 처음부터 다시 재생해 확인한다.
-// 사용법: node scripts/check.mjs [모드 0~4] [--time]
+// 사용법: node scripts/check.mjs [모드 0~5, 5는 하드 모드]
+//         node scripts/check.mjs duo [맵 0~4]   2P 맵을 다섯 캐릭터 모두로 확인
 import fs from 'fs'; import path from 'path'; import { fileURLToPath } from 'url';
 const src = path.join(path.dirname(fileURLToPath(import.meta.url)), '../src');
-const code = ['physics.js', 'levels.js'].map(f => fs.readFileSync(path.join(src, f), 'utf8')).join('\n');
-const G = new Function(code + ';return {W,PW,PH,CMAX,CH,LEVELS,makeWorld,newPlayer,clonePlayer,step,platPos,isSolid}')();
+const code = ['physics.js', 'levels.js', 'duo.js'].map(f => fs.readFileSync(path.join(src, f), 'utf8')).join('\n');
+const G = new Function(code + ';return {W,PW,PH,CMAX,CH,LEVELS,makeWorld,TOWER,newPlayer,step2,clonePlayer,step,platPos,isSolid}')();
 const { PW, PH, CMAX, makeWorld, newPlayer, clonePlayer, step, platPos } = G;
 const I0 = { l: 0, r: 0, j: 0, jp: 0, sp: 0 };
 const D = d => ({ ...I0, l: d < 0 ? 1 : 0, r: d > 0 ? 1 : 0 });
 
 // 행동 = {walk: 걸어갈 틱(부호는 방향), wait, d, c(모으기), s(공중 기술 시점), sd, c2}. 착지할 때까지 흉내 낸다.
 function act(w, p0, a, rec) {
-  const p = clonePlayer(p0), ch = w.chAt(p.y), ev = [];
+  const p = clonePlayer(p0), ch = p.who ?? w.chAt(p.y), ev = [];
   const go = i => { step(w, p, i, ev); if (rec) rec.push(i); };
   for (let n = 0; n < p0.stun; n++) go(I0);
   if (a.gs) go({ ...I0, sp: 1 });
@@ -25,6 +26,7 @@ function act(w, p0, a, rec) {
     if (ch === 0 && a.s && air >= a.s) i = { ...D(a.sd), j: air === a.s ? 1 : 0, jp: air === a.s ? 1 : 0 };
     if (ch === 1) { if (p.cling) { cl++; i = { ...D(p.side), j: cl <= a.c2 ? 1 : 0, jp: cl === 1 ? 1 : 0 }; } else if (cl) i = I0; else if (!a.c2) i = I0; }
     if (ch === 2) i = I0;
+    if (ch === 4 && a.s) i = air < a.s ? D(a.d) : { ...D(a.sd), j: air === a.s ? 1 : 0, jp: air === a.s ? 1 : 0 };
     if (ch === 3) i = a.s && air >= a.s && air < a.s + a.sl ? { ...D(a.sd), j: 1, jp: air === a.s ? 1 : 0 } : I0;
     go(i); air++;
   }
@@ -34,24 +36,25 @@ function act(w, p0, a, rec) {
   return p.gr < 0 ? null : p;
 }
 function* actions(w, p, fine) {
-  const ch = w.chAt(p.y), q = w.plats[p.gr], a = platPos(q, p.t), spd = 1.2;
+  const ch = p.who ?? w.chAt(p.y), q = w.plats[p.gr], a = platPos(q, p.t), spd = 1.2;
   const moving = 'mp'.includes(q.k), L = Math.ceil((p.x - a[0] + 8) / spd), R = Math.ceil((a[0] + q.w - p.x - 4) / spd);
   const walks = q.k === 'k' ? [0, -8, 8, -16, 16] : [0]; 
   if (q.k !== 'k') for (let n = 8; n < 260; n += 8) { if (n <= L) walks.push(-n); if (n <= R) walks.push(n); }
-  const timed = ch === 2 || moving || q.k === 'b' || w.plats.some(o => 'mpb'.includes(o.k) && Math.abs(o.y - q.y) < 170);
+  const timed = w.chAt(p.y) === 2 || moving || w.zones.some(z => z.T && Math.abs(z.y + z.h - q.y) < 60) || q.k === 'b' || w.plats.some(o => 'mpb'.includes(o.k) && Math.abs(o.y - q.y) < 170);
   const waits = timed ? [0, 25, 50, 75, 100, 125, 150, 175, 200, 225] : [0];
   const cs = []; for (let c = 6; c <= CMAX; c += fine ? 1 : 4) cs.push(c); if (!fine) cs.push(CMAX);
   for (const walk of walks) for (const wait of waits) for (const d of [-1, 1, 0]) for (const c of cs) {
     const b = { walk, wait, d, c };
-    if (d || ch === 0 || ch === 3) yield b;
+    if (d || ch === 0 || ch === 3 || ch === 4) yield b;
+    if (ch === 4 && c >= 14) for (const s of [20, 32, 44]) for (const sd of [-1, 1]) yield { ...b, s, sd };
     if (ch === 0) for (const s of [22, 34, 44, 54]) for (const sd of [-1, 1]) yield { ...b, s, sd };
     if (ch === 1 && d) for (const c2 of [16, 26, 38]) yield { ...b, c2 };
     if (ch === 2 && d && c >= 22 && wait % 50 === 0) yield { ...b, gs: 1 };
     if (ch === 3 && c >= 18) for (const s of [26, 44]) for (const sd of [-1, 1]) yield { ...b, s, sd, sl: 90 };
   }
 }
-export function solve(mode) {
-  const w = makeWorld(mode), start = newPlayer(150, -PH), seen = new Map(), key = p => {
+export function solve(mode, who = null) {
+  const w = makeWorld(mode, who !== null), start = { ...newPlayer(150, -PH), who }, seen = new Map(), key = p => {
     const q = w.plats[p.gr]; // 깜빡이는 발판은 켜지고 꺼지는 시점까지 구분한다
     return p.gr + ':' + Math.round((p.x - platPos(q, p.t)[0]) / 14) + (q.k === 'b' ? ':' + Math.floor(((p.t / q.T + q.ph) % 1) * 6) : '');
   };
@@ -79,13 +82,13 @@ function replay(r) {
 }
 export { G, act, actions, replay, I0, D };
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const modes = process.argv[2] ? [+process.argv[2]] : [0, 1, 2, 3, 4];
+  const duo = process.argv[2] === 'duo', arg = process.argv[duo ? 3 : 2], modes = arg ? [+arg] : duo ? [0, 1, 2, 3, 4] : [0, 1, 2, 3, 4, 5];
   let bad = 0;
-  for (const m of modes) {
-    const t = Date.now(), r = solve(m), miss = r.w.plats.map((_, n) => n).filter(n => !r.reached.has(n));
-    if (!r.end) { bad++; console.log(`모드 ${m}: 실패. 높이 ${r.high}/${r.w.height}까지. 못 밟은 발판`, miss.map(n => n + '@' + -r.w.plats[n].y).join(' ')); continue; }
+  for (const m of modes) for (const who of duo ? [0, 1, 2, 3, 4] : [null]) {
+    const t = Date.now(), r = solve(m, who), name = duo ? `2P 맵 ${m} 캐릭터 ${who}` : `모드 ${m}`, miss = r.w.plats.map((_, n) => n).filter(n => !r.reached.has(n));
+    if (!r.end) { bad++; console.log(`${name}: 실패. 높이 ${Math.round(r.high)}/${r.w.height}까지. 못 밟은 발판`, miss.slice(0, 5).map(n => n + '@' + -r.w.plats[n].y).join(' ')); continue; }
     const v = replay(r); if (!v.ok) bad++;
-    console.log(`모드 ${m}: ${v.ok ? '통과' : '재생 실패'} 높이 ${r.w.height}, 점프 ${v.jumps}, 최단 ${(v.ticks / 60).toFixed(0)}초, 건너뛴 발판 ${miss.join(',') || '없음'} (${Date.now() - t}ms)`);
+    console.log(`${name}: ${v.ok ? '통과' : '재생 실패'} 높이 ${r.w.height}, 점프 ${v.jumps}, 최단 ${(v.ticks / 60).toFixed(0)}초, 건너뛴 발판 ${miss.join(',') || '없음'} (${Date.now() - t}ms)`);
   }
   process.exit(bad ? 1 : 0);
 }
