@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>쿵짝 대시</title>
-<meta name="claude:search" content="쿵짝 대시: 버튼 하나로 하는 횡스크롤 리듬 게임(Geometry Dash 같은 원버튼 플랫포머). 스페이스, 클릭, 터치로 박자에 맞춰 점프하고, 공은 뒤집고, 로켓과 화살은 날려서 가시를 피한다. 쉬움부터 극악까지 다섯 곡, 연습 모드와 시범 보기, 소리 싱크 맞추기가 있다. 원색 포스터 느낌의 배경이 음악에 맞춰 움직인다.">
+<meta name="claude:search" content="쿵짝 대시: 버튼 하나로 하는 횡스크롤 리듬 게임(Geometry Dash 같은 원버튼 플랫포머). 스페이스, 클릭, 터치로 박자에 맞춰 점프하고, 공은 뒤집고, 로켓과 화살은 날려서 가시를 피한다. 쉬움부터 극악까지 다섯 곡, 원하는 곳에 체크포인트를 놓는 연습 모드와 시범 보기, 소리 싱크 맞추기가 있다. 원색 포스터 느낌의 배경이 음악에 맞춰 움직인다.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@500;700&display=swap">
@@ -18,6 +18,8 @@
   <span id="tag"></span>
   <button id="bPause" aria-label="일시정지"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M6 4h4v16H6zM14 4h4v16h-4z" fill="currentColor"/></svg></button>
 </div>
+
+<div id="marks"><button id="bMark" tabindex="-1">체크포인트 <kbd>Z</kbd></button><button id="bUnmark" tabindex="-1">지우기 <kbd>X</kbd></button></div>
 
 <main id="menu">
   <header>

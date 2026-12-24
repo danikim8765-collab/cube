@@ -8,6 +8,7 @@
 - 온라인: https://claude.ai/artifact/BtagfXCqSXRyV48KWouo7J (처음에는 나만 볼 수 있음)
 - 로컬: `index.html`을 브라우저로 연다.
 - 조작: 스페이스, 클릭, 터치 중 아무거나. `Esc` 일시정지, `R` 처음부터.
+- 연습 모드: `Z` 지금 위치에 체크포인트 만들기, `X` 지우기. 하나도 안 만들면 자동 체크포인트를 쓴다.
 - 무선 이어폰을 쓰면 설정에서 소리 싱크를 먼저 맞춘다.
 - 기록은 브라우저에 저장된다.
 
@@ -22,5 +23,6 @@
 - `engine.js`: 채보를 지형으로 바꾸는 코드와 물리
 - `music.js`: 음악 합성, `render.js`: 그림과 효과, `main.js`: 진행, 입력, 판정
 - `scripts/verify.js`: 레벨을 깰 수 있는지 봇으로 확인. **레벨을 고치면 꼭 돌린다.**
+- `scripts/marks.js`: 연습 모드 체크포인트(Z, X) 확인
 - `scripts/latency.js`: 누른 뒤 반응하기까지의 시간 재기. 시계나 입력을 고치면 돌린다.
 - `scripts/play.js`: 브라우저에서 실제 키 입력으로 플레이, `scripts/shots.js`: 화면 찍기, `scripts/song.js`: 곡을 WAV로 저장

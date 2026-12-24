@@ -64,6 +64,7 @@ R.fx = function (type, st, p) {
   else if (type === 'section') { R.wave(x, y); flash = .5; cam.shake = .2; }
   else if (type === 'die') { burst(x, y, 70, [255, 255, 255], 17, .34); burst(x, y, 40, A, 12, .3); R.wave(x, y); R.wave(x, y); flash = .8; cam.shake = .7; }
   else if (type === 'win') { for (let i = 0; i < 5; i++) burst(x + i * 2 - 3, y + i, 50, [A, Ed, [255, 255, 255]][i % 3], 18, .32, 6); R.wave(x, y); flash = .9; }
+  else if (type === 'mark') { pops = [{ x: x + .2, y: y + 1.35, t: p.text, c: [255, 255, 255], a: 1.2, big: true }]; burst(x, y, 10, A, 6, .16, 0); }
   else if (type === 'judge') { pops = [{ x: x + .2, y: y + 1.35, t: p.text, c: p.great && lum(Ed) > .6 ? Ed : [255, 255, 255], a: 1, big: p.great }]; if (p.great) burst(x, y, 7, Ed, 7, .13, 0); combo.n = p.combo; combo.t = 1; }
 };
 
@@ -195,7 +196,9 @@ function things(L, G, xa, xb, k, beat) {
   c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round';
   const label = (x, y, t, z) => { const X = sx(x); if (X < -400 || X > W + 400) return; c.font = `${U * z}px ${FONT}`; c.lineWidth = U * .15; c.strokeStyle = INK; c.strokeText(t, X, sy(y)); c.fillStyle = '#fff'; c.fillText(t, X, sy(y)); };
   if (!G.attract) { if (G.attempt) label(L.secs[0].x0 + 5, 4.4, `${G.attempt}번째 도전`, .8); if (L.def.stars < 3) for (const s of L.secs) if (!s.i || L.secs[s.i - 1].m !== s.m) label(s.x0 + (s.i ? 5.5 : 13), R.pathY(L, s.t0 + .3) + (s.m === 'cube' ? 2.6 : .5) + (s.i ? 0 : .5), HINT[s.m], .5); }
-  for (const cp of G.practice ? L.cps : []) { const X = L.X(cp.t); if (X < xa || X > xb) continue; const on = cp.t <= beat, px = sx(X), py = sy(cp.y); c.fillStyle = on ? A : css(pal[3], .8); c.fillRect(px - 2, py - U * 1.9, 4, U * 1.9); poly([[px, py - U * 1.9], [px + U * .7, py - U * 1.6], [px, py - U * 1.3]]); }
+  const own = G.practice && G.marks.length;
+  if (own) for (const m of G.marks) { const X = L.X(m.t); if (X < xa || X > xb) continue; const px = sx(X), py = sy(m.y + .5), h = U * (.42 + .06 * k); c.fillStyle = A; c.strokeStyle = INK; c.lineWidth = U * .09; c.beginPath(); c.moveTo(px, py - h * 1.3); c.lineTo(px + h, py); c.lineTo(px, py + h * 1.3); c.lineTo(px - h, py); c.closePath(); c.fill(); c.stroke(); c.fillStyle = '#fff'; c.beginPath(); c.arc(px, py, h * .3, 0, TAU); c.fill(); }
+  for (const cp of G.practice && !own ? L.cps : []) { const X = L.X(cp.t); if (X < xa || X > xb) continue; const on = cp.t <= beat, px = sx(X), py = sy(cp.y); c.fillStyle = on ? A : css(pal[3], .8); c.fillRect(px - 2, py - U * 1.9, 4, U * 1.9); poly([[px, py - U * 1.9], [px + U * .7, py - U * 1.6], [px, py - U * 1.3]]); }
 }
 function drawTrail(st, x, y, k, dt) {
   if (!st.dead) { const l = trail[trail.length - 1]; if (!l || x - l.x > .16 || (st.mode === 'wave' && l.v !== Math.sign(st.vy))) trail.push({ x, y: y + .5, v: Math.sign(st.vy), m: st.mode }); if (l && x < l.x) trail = []; }

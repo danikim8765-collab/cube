@@ -29,15 +29,17 @@ function syncClock(now) {
 }
 
 /* ---------- 상태 ---------- */
+let marks = []; // 연습에서 직접 만든 체크포인트(시간순)
 let view = 'menu', cur = Math.min(save.last, LV.length - 1), G = null, last = performance.now(), slow = 0;
 const setView = v => { view = v; document.body.dataset.view = v; };
 const spb = () => 60 / G.L.bpm;
 function newRun(o) { // o: {practice, demo, from}
-  const L = lev(cur), st = o.from ? Object.assign({}, o.from, { ev: [] }) : E.newState(L);
-  G = { L, st, beat: st.t, k: 0, q: [], held: new Set(), playing: true, practice: !!o.practice, demo: !!o.demo, guide: o.practice || LV[cur].guide || save.guide, snap: true, jd: new Set(), err: [], score: 0, seen: 0, combo: 0, max: 0, deadAt: 0, from: o.from || null, wait: 0, newBest: false };
+  const old = G && !G.attract ? G.held : null, L = lev(cur), st = o.from ? Object.assign({}, o.from, { ev: [] }) : E.newState(L);
+  G = { L, st, beat: st.t, k: 0, q: [], held: old || new Set(), marks, playing: true, practice: !!o.practice, demo: !!o.demo, guide: o.practice || LV[cur].guide || save.guide, snap: true, jd: new Set(), err: [], score: 0, seen: 0, combo: 0, max: 0, deadAt: 0, from: o.from || null, wait: 0, newBest: false };
   if (!o.demo) { const id = LV[cur].id; save.tries[id] = (save.tries[id] || 0) + 1; G.attempt = save.tries[id]; store(); }
   if (o.from) while (G.k < L.inputs.length && L.inputs[G.k].t < st.t - 1e-9) G.k++;
-  R.reset(); begin(o.from ? .75 : .12);
+  if (o.from && G.held.size && (st.mode === 'ship' || st.mode === 'wave')) st.held = true; // 누른 채로 다시 시작하면 이어서 누른 것으로 친다
+  document.body.dataset.practice = o.practice ? 1 : 0; R.reset(); begin(o.from ? .75 : .12);
   $('tag').textContent = o.demo ? '시범' : o.practice ? '연습' : ''; const b = save[o.practice ? 'prac' : 'best'][LV[cur].id] || 0; $('mark').style.left = b + '%'; $('mark').hidden = !b;
 }
 function begin(lead) { // 지금 박자부터 소리를 튼다
@@ -47,7 +49,7 @@ function begin(lead) { // 지금 박자부터 소리를 튼다
 const lag = () => save.off / 1000 + hw;
 const beatAt = now => G.b0 + (audioTime(now) - G.a0 - lag()) / spb();
 async function start(o) {
-  if (document.activeElement) document.activeElement.blur(); audio(); const d = LV[cur]; save.last = cur; store();
+  if (document.activeElement) document.activeElement.blur(); marks = []; audio(); const d = LV[cur]; save.last = cur; store();
   if (!songs[d.id] && ac) { setView('load'); $('loadBar').style.width = '4%'; const rest = () => new Promise(r => setTimeout(r, 0)); await rest(); await new Promise(requestAnimationFrame);
     const s = await M.render(lev(cur), p => { $('loadBar').style.width = p * 100 + '%'; }, rest); const b = ac.createBuffer(2, s.ch[0].length, s.sr); b.copyToChannel(s.ch[0], 0); b.copyToChannel(s.ch[1], 1); songs[d.id] = b; }
   newRun(o); setView('play');
@@ -81,7 +83,17 @@ function died() {
   stopSong(true); play('die', 0, .9); G.deadAt = performance.now(); if (navigator.vibrate) try { navigator.vibrate(60); } catch (e) {}
   if (G.demo) return; const id = LV[cur].id, k = G.practice ? 'prac' : 'best', p = pct(); if (p > (save[k][id] || 0)) { save[k][id] = p; if (!G.practice && p > 5) { G.newBest = true; $('tag').textContent = `최고 기록 ${p}%`; } } store();
 }
-function again() { let from = null; if (G.practice) for (const c of G.L.cps) if (c.t <= G.st.t) from = c; newRun({ practice: G.practice, demo: G.demo, from }); }
+function again() { let from = null; if (G.practice) { from = markAt(); if (!from) for (const c of G.L.cps) if (c.t <= G.st.t) from = c; } newRun({ practice: G.practice, demo: G.demo, from }); }
+// 직접 만든 체크포인트가 있으면 그곳에서, 없으면 자동 체크포인트에서 다시 시작한다
+const markAt = () => marks.filter(c => c.t <= G.st.t + 1e-9).pop() || null;
+function addMark() {
+  if (view !== 'play' || !G.practice || G.st.dead || G.wonAt || G.wait || G.st.t <= 0 || marks.some(c => Math.abs(c.t - G.st.t) < .05)) return;
+  marks.push(Object.assign({}, G.st, { ev: [], held: false, press: false })); marks.sort((a, b) => a.t - b.t); play('ui'); R.fx('mark', G.st, { text: '체크포인트' });
+}
+function delMark() {
+  if (view !== 'play' || !G.practice || G.wonAt || !marks.length) return; const c = markAt() || marks[marks.length - 1];
+  marks.splice(marks.indexOf(c), 1); play('tick', 0, .6); R.fx('mark', G.st, { text: '지움' });
+}
 function won() {
   play('win', 0, .8); G.wonAt = performance.now(); if (G.demo) return; const id = LV[cur].id; save[G.practice ? 'prac' : 'best'][id] = 100; store();
 }
@@ -105,13 +117,13 @@ function down(id, e) { if (view !== 'play' || !G || G.held.has(id)) return; G.he
 function input(b, d) { const run = G.beat > G.b0 && !G.wait; if (run) advance(b); G.q.push({ b, d }); if (run) advance(Math.max(b, G.st.t) + E.DT * 2.01); }
 function up(id, e) { if (!G || !G.held.delete(id) || G.held.size || G.demo) return; if (G.st.dead || G.wonAt) return; input(beatAt(stamp(e)), 0); }
 function releaseAll() { if (G && G.held.size) { G.held.clear(); G.q.length = 0; E.release(G.st); } }
-const KEYS = new Set(['Space', 'ArrowUp', 'KeyW', 'KeyZ', 'KeyX', 'KeyK', 'KeyL', 'Enter']);
+const KEYS = new Set(['Space', 'ArrowUp', 'KeyW', 'KeyK', 'KeyL', 'Enter']);
 $('cv').addEventListener('pointerdown', e => { e.preventDefault(); if (e.button) return; if (view === 'play') down('p' + e.pointerId, e); });
 for (const n of ['pointerup', 'pointercancel']) addEventListener(n, e => up('p' + e.pointerId, e));
 addEventListener('contextmenu', e => { if (view === 'play') e.preventDefault(); });
 addEventListener('keydown', e => {
   if (e.metaKey || e.ctrlKey || e.altKey) return;
-  if (view === 'play') { if (KEYS.has(e.code)) { e.preventDefault(); if (!e.repeat) down(e.code, e); } else if (e.code === 'Escape' || e.code === 'KeyP') pause(); else if (e.code === 'KeyR' && !G.demo) { stopSong(); newRun({ practice: G.practice }); } }
+  if (view === 'play') { if (KEYS.has(e.code)) { e.preventDefault(); if (!e.repeat) down(e.code, e); } else if (e.code === 'Escape' || e.code === 'KeyP') pause(); else if (e.code === 'KeyZ') { if (!e.repeat) addMark(); } else if (e.code === 'KeyX') { if (!e.repeat) delMark(); } else if (e.code === 'KeyR' && !G.demo) { stopSong(); newRun({ practice: G.practice }); } }
   else if (view === 'pause') { if (e.code === 'Escape' || e.code === 'KeyP') { e.preventDefault(); resume(); } }
   else if (view === 'settings') { if (e.code === 'Escape') closeSet(); else if (e.code === 'Space' && tap && !e.repeat) { e.preventDefault(); tapHit(e); } }
   else if (view === 'menu') { if (e.code === 'ArrowRight' || e.code === 'ArrowLeft') { e.preventDefault(); choose((cur + (e.code === 'ArrowRight' ? 1 : LV.length - 1)) % LV.length); } else if ((e.code === 'Space' || e.code === 'Enter') && (document.activeElement === document.body || document.activeElement.classList.contains('card')) && !e.repeat) { e.preventDefault(); start({}); } }
@@ -146,6 +158,7 @@ function cards() {
 function choose(i) { cur = i; cards(); attract(); const el = $('cards').children[i], r = $('cards'); r.scrollTo({ left: el.offsetLeft - r.offsetLeft - r.clientWidth / 2 + el.clientWidth / 2, behavior: 'smooth' }); }
 $('cards').addEventListener('click', e => { const b = e.target.closest('.card'); if (!b) return; const i = +b.dataset.i; if (i !== cur) { choose(i); $('cards').children[i].focus({ preventScroll: true }); } });
 $('bPlay').onclick = () => start({}); $('bPractice').onclick = () => start({ practice: true }); $('bDemo').onclick = () => start({ demo: true });
+for (const [id, f] of [['bMark', addMark], ['bUnmark', delMark]]) $(id).addEventListener('pointerdown', e => { e.preventDefault(); f(); });
 $('bPause').onclick = pause; $('bResume').onclick = resume; $('bRetry').onclick = () => { start({ practice: G.practice, demo: G.demo }); }; $('bMode').onclick = () => start({ practice: !G.practice }); $('bQuit').onclick = $('bHome').onclick = home;
 let tap = null;
 function apply() { R.calm = save.calm; R.lite = save.lite; setVol(); $('vol').value = save.vol; $('volO').textContent = save.vol + '%'; $('off').value = save.off; $('offO').textContent = (save.off > 0 ? '+' : '') + save.off + 'ms'; $('sGuide').checked = save.guide; $('sCalm').checked = save.calm; $('sLite').checked = save.lite; }
