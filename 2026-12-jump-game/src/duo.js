@@ -2,7 +2,7 @@
 // 입력에 a(밀치기, 업고 있으면 던지기)와 b(업기, 업고 있으면 내려놓기)가 더 있다.
 const boxHit = (w, x, y) => w.near(y).some(n => { const q = w.plats[n]; return isSolid(q) && x + PW > q.x && x < q.x + q.w && y + PH > q.y + 0.01 && y < q.y + q.h; });
 const signOf = (d, f) => d > 0 ? 1 : d < 0 ? -1 : f;
-function climbOn(r) { r.ride = 1; r.chg = r.cling = r.vx = r.vy = r.hold = r.lock = 0; r.gr = -1; r.sk = 1; }
+function climbOn(r) { letLoose(r); r.ride = 1; r.chg = r.cling = r.vx = r.vy = r.hold = r.lock = 0; r.gr = -1; r.sk = 1; }
 function getOff(r, vx, vy) { r.ride = 0; r.free = 30; r.chg = 0; r.vx = vx; r.vy = vy; r.from = r.y; }
 
 function step2(w, ps, ins, evs) {
@@ -16,7 +16,7 @@ function step2(w, ps, ins, evs) {
       if (o.ride) { getOff(o, p.face * 2.2, -6); o.lock = 12; evs[n].push('throw'); }
       else if (close && !o.safe && !o.stun && dx * p.face > -5) {
         const s = signOf(dx, p.face); if (o.gr >= 0) o.from = o.y;
-        o.gr = -1; o.chg = o.cling = o.hold = 0; o.vx = s * 2.6; o.vy = -2; o.lock = 16; o.safe = 80; evs[n].push('shove');
+        letLoose(o); o.gr = -1; o.chg = o.cling = o.hold = 0; o.vx = s * 2.6; o.vy = -2; o.lock = 16; o.safe = 80; evs[n].push('shove');
       } else evs[n].push('swing');
     }
     if (i.b) {
@@ -28,7 +28,7 @@ function step2(w, ps, ins, evs) {
   ps.forEach((r, n) => { // 업힌 사람
     if (!r.ride) return;
     const c = ps[1 - n], i = ins[n], dir = (i.r ? 1 : 0) - (i.l ? 1 : 0), C = CH[w.chAt(r.y)];
-    r.tick = c.tick; r.t = c.t; if (r.slow > 0) r.slow--; r.x = c.x; r.y = c.y - PH; r.from = r.y; r.sk = 1; r.glide = GLIDE; r.gliding = 0;
+    r.tick = c.tick; r.t = c.t; if (r.slow > 0) r.slow--; if (r.rw > 0) r.rw--; r.x = c.x; r.y = c.y - PH; r.from = r.y; r.sk = 1; r.glide = GLIDE; r.gliding = 0;
     if (boxHit(w, r.x, r.y)) { getOff(r, 0, Math.max(0, c.vy)); r.y = c.y; return; } // 천장에 걸리면 떨어진다
     if (c.done) r.done = 1;
     if (r.stun > 0) { r.stun--; return; }
@@ -41,6 +41,7 @@ function step2(w, ps, ins, evs) {
   for (const n of [0, 1]) { // 머리에 올라타기
     const p = ps[n], o = ps[1 - n];
     if (p.gr >= 0 || p.free || p.cling || p.vy - o.vy <= 0 || Math.abs(p.x - o.x) >= PW - 2 || old[n] + PH > old[1 - n] + 5 || p.y + PH < o.y || p.y > o.y || boxHit(w, o.x, o.y - PH)) continue;
+    if (p.slam) { p.slam = 0; p.y = o.y - PH; p.vy = -7.5; p.from = p.y; o.stun = 45; o.chg = 0; letLoose(o); evs[n].push('boing'); return; } // 푸딩은 머리를 찍고 튄다
     const drop = p.y - p.from; climbOn(p); p.x = o.x; p.y = o.y - PH; evs[n].push('land');
     if (drop > STUN_DROP) { p.stun = 30; p.falls++; o.stun = 45; o.chg = 0; evs[n].push('splat'); }
     return;

@@ -1,10 +1,10 @@
 // 등반 검사: 실제 게임 물리로 모든 챕터를 바닥부터 꼭대기까지 오르는 입력을 찾고, 그 입력을 처음부터 다시 재생해 확인한다.
-// 사용법: node scripts/check.mjs [모드 0~5, 5는 하드 모드]
-//         node scripts/check.mjs duo [맵 0~4]   2P 맵을 다섯 캐릭터 모두로 확인
+// 사용법: node scripts/check.mjs [모드 0~10, 5와 10은 하드 모드]
+//         node scripts/check.mjs duo [맵]   2P 맵을 모든 캐릭터 모두로 확인
 import fs from 'fs'; import path from 'path'; import { fileURLToPath } from 'url';
 const src = path.join(path.dirname(fileURLToPath(import.meta.url)), '../src');
 const code = ['physics.js', 'levels.js', 'duo.js'].map(f => fs.readFileSync(path.join(src, f), 'utf8')).join('\n');
-const G = new Function(code + ';return {W,PW,PH,CMAX,CH,LEVELS,makeWorld,TOWER,newPlayer,step2,clonePlayer,step,platPos,isSolid}')();
+const G = new Function(code + ';return {W,PW,PH,CMAX,CH,LEVELS,makeWorld,CHS,TOWERS,DUO,newPlayer,step2,clonePlayer,step,platPos,isSolid}')();
 const { PW, PH, CMAX, makeWorld, newPlayer, clonePlayer, step, platPos } = G;
 const I0 = { l: 0, r: 0, j: 0, jp: 0, sp: 0 };
 const D = d => ({ ...I0, l: d < 0 ? 1 : 0, r: d > 0 ? 1 : 0 });
@@ -26,7 +26,9 @@ function act(w, p0, a, rec) {
     if (ch === 0 && a.s && air >= a.s) i = { ...D(a.sd), j: air === a.s ? 1 : 0, jp: air === a.s ? 1 : 0 };
     if (ch === 1) { if (p.cling) { cl++; i = { ...D(p.side), j: cl <= a.c2 ? 1 : 0, jp: cl === 1 ? 1 : 0 }; } else if (cl) i = I0; else if (!a.c2) i = I0; }
     if (ch === 2) i = I0;
-    if (ch === 4 && a.s) i = air < a.s ? D(a.d) : { ...D(a.sd), j: air === a.s ? 1 : 0, jp: air === a.s ? 1 : 0 };
+    if (ch >= 7 && !a.s) i = I0;
+    if (ch === 6) i = a.s && air >= a.s && air < a.s + a.hl ? { ...D(a.sd), j: 1, jp: air === a.s ? 1 : 0 } : a.s && air >= a.s ? (a.s2 && air >= a.s + a.hl + a.s2 && air < a.s + a.hl + a.s2 + 50 ? { ...D(a.sd), j: 1, jp: air === a.s + a.hl + a.s2 ? 1 : 0 } : D(a.sd)) : I0;
+    if ((ch === 4 || ch >= 8) && a.s) i = air < a.s ? D(a.d) : { ...D(a.sd), j: air === a.s ? 1 : 0, jp: air === a.s ? 1 : 0 };
     if (ch === 3) i = a.s && air >= a.s && air < a.s + a.sl ? { ...D(a.sd), j: 1, jp: air === a.s ? 1 : 0 } : I0;
     go(i); air++;
   }
@@ -45,7 +47,9 @@ function* actions(w, p, fine) {
   const cs = []; for (let c = 6; c <= CMAX; c += fine ? 1 : 4) cs.push(c); if (!fine) cs.push(CMAX);
   for (const walk of walks) for (const wait of waits) for (const d of [-1, 1, 0]) for (const c of cs) {
     const b = { walk, wait, d, c };
-    if (d || ch === 0 || ch === 3 || ch === 4) yield b;
+    if (d || ch === 0 || ch === 3 || ch === 4 || ch >= 8) yield b;
+    if (ch >= 8 && c >= 14) for (const s of [14, 26, 38]) for (const sd of [-1, 1]) yield { ...b, s, sd };
+    if (ch === 6 && c >= 14 && wait % 50 === 0) for (const s of [12, 26]) for (const sd of [-1, 1]) for (const hl of [30, 55, 80]) { yield { ...b, s, sd, hl }; if (c === CMAX) yield { ...b, s, sd, hl, s2: 8 }; }
     if (ch === 4 && c >= 14) for (const s of [20, 32, 44]) for (const sd of [-1, 1]) yield { ...b, s, sd };
     if (ch === 0) for (const s of [22, 34, 44, 54]) for (const sd of [-1, 1]) yield { ...b, s, sd };
     if (ch === 1 && d) for (const c2 of [16, 26, 38]) yield { ...b, c2 };
@@ -82,9 +86,10 @@ function replay(r) {
 }
 export { G, act, actions, replay, I0, D };
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const duo = process.argv[2] === 'duo', arg = process.argv[duo ? 3 : 2], modes = arg ? [+arg] : duo ? [0, 1, 2, 3, 4] : [0, 1, 2, 3, 4, 5];
+  const duo = process.argv[2] === 'duo', arg = process.argv[duo ? 3 : 2], modes = arg ? [+arg] : duo ? G.CHS : [...G.CHS, 5, 10];
   let bad = 0;
-  for (const m of modes) for (const who of duo ? [0, 1, 2, 3, 4] : [null]) {
+  const only = duo && process.argv[4]; // 캐릭터 하나만 볼 때
+  for (const m of modes) for (const who of duo ? (only ? [+only] : G.CHS) : [null]) {
     const t = Date.now(), r = solve(m, who), name = duo ? `2P 맵 ${m} 캐릭터 ${who}` : `모드 ${m}`, miss = r.w.plats.map((_, n) => n).filter(n => !r.reached.has(n));
     if (!r.end) { bad++; console.log(`${name}: 실패. 높이 ${Math.round(r.high)}/${r.w.height}까지. 못 밟은 발판`, miss.slice(0, 5).map(n => n + '@' + -r.w.plats[n].y).join(' ')); continue; }
     const v = replay(r); if (!v.ok) bad++;

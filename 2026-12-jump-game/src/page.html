@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>다시, 위로</title>
-<meta name="claude:search" content="꾹 눌러 힘을 모아 뛰는 세로 등반 점프 게임. 심해, 한밤의 아파트 단지, 시계탑, 화산, 우주로 자라는 나무를 다섯 주인공이 각자의 기술로 오르고, 모두 깨면 하나로 이어진 하드 모드가 열린다. 화면을 둘로 나눠 밀치고 업고 던지며 경주하는 2인용 모드가 있다. 한국어 도트 그래픽 웹 게임으로 키보드와 터치를 지원한다. Korean pixel-art climbing platformer, charge jump game, two-player split screen.">
+<meta name="claude:search" content="꾹 눌러 힘을 모아 뛰는 세로 등반 점프 게임. 심해, 한밤의 아파트 단지, 시계탑, 화산, 우주 나무, 구름 항구, 흑백 극장, 팝업북, 냉장고를 아홉 주인공이 갈고리, 되감기 같은 각자의 기술로 오른다. 여러 챕터를 이은 하드 모드도 있다. 화면을 둘로 나눠 밀치고 업고 던지며 경주하는 2인용 모드가 있다. 한국어 도트 그래픽 웹 게임으로 키보드와 터치를 지원한다. Korean pixel-art climbing platformer, charge jump game, two-player split screen.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <style>
 /*FONT*/
@@ -33,7 +33,11 @@ h1+p{margin:14px 0 0;text-align:center;word-break:keep-all;text-wrap:balance;tex
 .c3{background:#2d6446;box-shadow:inset 0 -4px 0 #1a3b33,inset 0 3px 0 #7ab865}.c3:hover:not(:disabled){background:#387a56}
 .c4{background:#8a3326;box-shadow:inset 0 -4px 0 #4d1a24,inset 0 3px 0 #ff9a5a}.c4:hover:not(:disabled){background:#a3402f}
 .cd{background:#ff6f61;color:#2a0b1e;box-shadow:inset 0 -4px 0 #b43c4c,inset 0 3px 0 #ffb09c}.cd:hover{background:#ff8676!important}.card.cd small{color:#4a1226}
-.c5{grid-column:1/-1}.card small{color:#fff6e6d0}.card:disabled{background:#1a1438;box-shadow:inset 0 -4px 0 #120c2b;cursor:default}.card:disabled b,.card:disabled small{color:#a59fcc}
+.c6{background:#2a6f86;box-shadow:inset 0 -4px 0 #1a4560,inset 0 3px 0 #ffd98f}.c6:hover:not(:disabled){background:#33839c}
+.c7{background:#4a4552;box-shadow:inset 0 -4px 0 #201c28,inset 0 3px 0 #d8d4cc}.c7:hover:not(:disabled){background:#5b5564}
+.c8{background:#8a5a9c;box-shadow:inset 0 -4px 0 #573a72,inset 0 3px 0 #ffc2c8}.c8:hover:not(:disabled){background:#9d6bb0}
+.c9{background:#2f6296;box-shadow:inset 0 -4px 0 #1c3a66,inset 0 3px 0 #d8f2f8}.c9:hover:not(:disabled){background:#3a74ae}
+.card small{color:#fff6e6d0}.card:disabled{background:#1a1438;box-shadow:inset 0 -4px 0 #120c2b;cursor:default}.card:disabled b,.card:disabled small{color:#a59fcc}
 claude-share{--claude-background:#2c2358;--claude-color:#fff6e6;--claude-radius:0;--claude-height:44px}claude-share:not(:defined){display:none}
 .row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}.row>*{flex:1 1 120px}
 .keys{margin:0;font-size:13px;text-align:center;color:var(--dim);word-break:keep-all}
@@ -70,9 +74,9 @@ dt{font-size:13px;color:var(--dim)}dd{margin:0;font-size:22px}
 #pad svg{width:30px;height:30px;fill:var(--ink)}
 body:not(.playing) #hud,body:not(.playing) #banner{display:none}
 .touch .kb,body:not(.touch) .tc{display:none}
-@media(min-width:700px){#cards{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:560px){.duel{gap:8px}.duel section{padding:8px 6px}.who{padding:2px 0 6px;min-height:44px}.whos{gap:3px}.who canvas{height:26px}#pk-map{grid-template-columns:repeat(3,minmax(0,1fr))}#pick .box{padding:14px 10px}.card{padding:8px 8px 10px;gap:8px}.ct b{font-size:16px}.card canvas{height:36px}}
-@media(max-height:560px){h1{font-size:40px;margin:0}h1+p,.keys{display:none}#title{gap:8px}#cards{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.duel p{min-height:0}.who canvas{height:28px}.who{min-height:40px}.card canvas{display:none}.card{min-height:56px}#pad [data-b=j]{width:92px;height:92px}#pad [data-b]{height:70px}#banner{top:8px;padding:6px 12px;width:min(400px,calc(100% - 300px))}#banner b{font-size:16px}#ban-b{display:none}.box{padding:14px;gap:8px}}
+@media(min-width:700px){#cards{grid-template-columns:repeat(4,minmax(0,1fr))}.tower{flex-direction:column;align-items:flex-start;gap:4px;justify-content:center}.tower canvas{height:26px}}
+@media(max-width:560px){.tower,.cd{flex-direction:column;align-items:flex-start;justify-content:center}.card.tower canvas{height:22px}.card.cd canvas{height:30px}.ct{word-break:keep-all}.duel{gap:8px}.duel section{padding:8px 6px}.who{padding:2px 0 6px;min-height:44px}.whos{gap:3px}.who canvas{height:26px}#pk-map{grid-template-columns:repeat(3,minmax(0,1fr))}#pick .box{padding:14px 10px}.card{padding:8px 8px 10px;gap:8px}.ct b{font-size:16px}.card{min-height:56px}.card canvas{height:32px}.tower canvas{height:16px}}
+@media(max-height:560px){h1{font-size:40px;margin:0}h1+p,.keys{display:none}#title{gap:8px}#cards{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.duel p{min-height:0}.who canvas{height:28px}.who{min-height:40px}.card canvas{display:none}.card{min-height:56px}#pad [data-b=j]{width:92px;height:92px}#pad [data-b]{height:70px}#banner{top:8px;padding:6px 12px;width:min(400px,calc(100% - 300px))}#banner b{font-size:16px}#ban-b{display:none}.box{padding:14px;gap:8px}}
 @media(prefers-reduced-motion:reduce){#banner{transition:none}}
 </style>
 </head>
