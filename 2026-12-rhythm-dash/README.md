@@ -22,4 +22,5 @@
 - `engine.js`: 채보를 지형으로 바꾸는 코드와 물리
 - `music.js`: 음악 합성, `render.js`: 그림과 효과, `main.js`: 진행, 입력, 판정
 - `scripts/verify.js`: 레벨을 깰 수 있는지 봇으로 확인. **레벨을 고치면 꼭 돌린다.**
+- `scripts/latency.js`: 누른 뒤 반응하기까지의 시간 재기. 시계나 입력을 고치면 돌린다.
 - `scripts/play.js`: 브라우저에서 실제 키 입력으로 플레이, `scripts/shots.js`: 화면 찍기, `scripts/song.js`: 곡을 WAV로 저장

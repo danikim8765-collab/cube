@@ -16,8 +16,17 @@ function audio() {
 const setVol = () => { if (gain) gain.gain.value = (save.vol / 100) ** 1.6; };
 const play = (k, at = 0, g = 1) => { if (!ac) return; const s = ac.createBufferSource(), v = ac.createGain(); s.buffer = sfx[k]; v.gain.value = g; s.connect(v); v.connect(gain); s.start(at); return s; };
 function stopSong(drop) { if (!src) return; const s = src; src = null; try { if (drop) { s.playbackRate.setTargetAtTime(.25, ac.currentTime, .12); s.g.gain.setTargetAtTime(0, ac.currentTime, .13); s.stop(ac.currentTime + .7); } else s.stop(); } catch (e) {} }
-// 소리 시계는 뚝뚝 끊겨 올라가므로 화면 시계에 부드럽게 맞춘다
-function audioTime(now) { const p = now / 1000; if (!ac) return p; const d = p - ac.currentTime; if (map === null || Math.abs(d - map) > .06) map = d; else map += (d - map) * .03; return p - map; }
+// 게임 시계는 화면 시계로 흐른다. 소리와의 차이(map)와 소리 지연(hw)은 프레임마다 아주 조금씩만 따라가서
+// 기기가 보고하는 값이 흔들려도 게임이 멈칫하거나 거꾸로 가지 않는다.
+let hw = 0, far = 0;
+const hwNow = () => ac && ac.outputLatency > 0 && ac.outputLatency < .5 ? ac.outputLatency : 0;
+const audioTime = now => ac ? now / 1000 - map : now / 1000;
+function syncClock(now) {
+  if (!ac) return; const d = now / 1000 - ac.currentTime, l = hwNow(), creep = (e, r) => Math.max(-.0003, Math.min(.0003, e * r));
+  if (map === null || ac.currentTime < G.a0) { map = d; hw = l; far = 0; return; } // 소리가 나오기 전에는 바로 맞춘다
+  far = Math.abs(d - map) > .12 ? far + 1 : 0; if (far > 15) { map = d; far = 0; return; } // 소리가 정말 끊겼을 때만 건너뛴다
+  map += creep(d - map, .03); hw += creep(l - hw, .01);
+}
 
 /* ---------- 상태 ---------- */
 let view = 'menu', cur = Math.min(save.last, LV.length - 1), G = null, last = performance.now(), slow = 0;
@@ -33,9 +42,9 @@ function newRun(o) { // o: {practice, demo, from}
 }
 function begin(lead) { // 지금 박자부터 소리를 튼다
   const s = songs[LV[cur].id]; G.b0 = G.beat; G.lead = lead;
-  if (ac && s) { stopSong(); src = ac.createBufferSource(); src.g = ac.createGain(); src.buffer = s; src.connect(src.g); src.g.connect(gain); G.a0 = ac.currentTime + lead; src.start(G.a0, G.beat * spb()); map = null; } else G.a0 = performance.now() / 1000 + lead;
+  if (ac && s) { stopSong(); src = ac.createBufferSource(); src.g = ac.createGain(); src.buffer = s; src.connect(src.g); src.g.connect(gain); G.a0 = ac.currentTime + lead; src.start(G.a0, G.beat * spb()); map = null; syncClock(performance.now()); } else G.a0 = performance.now() / 1000 + lead;
 }
-const lag = () => save.off / 1000 + (ac && ac.outputLatency > 0 && ac.outputLatency < .5 ? ac.outputLatency : 0);
+const lag = () => save.off / 1000 + hw;
 const beatAt = now => G.b0 + (audioTime(now) - G.a0 - lag()) / spb();
 async function start(o) {
   if (document.activeElement) document.activeElement.blur(); audio(); const d = LV[cur]; save.last = cur; store();
@@ -91,8 +100,10 @@ function resume() { audio(); G.beat = G.st.t; begin(.9); setView('play'); }
 
 /* ---------- 입력 ---------- */
 const stamp = e => { const n = performance.now(), t = e.timeStamp; return t > 0 && t <= n + 5 && n - t < 150 ? t : n; };
-function down(id, e) { if (view !== 'play' || !G || G.held.has(id)) return; G.held.add(id); if (G.demo || G.st.dead || G.wonAt) return; G.q.push({ b: beatAt(stamp(e)), d: 1 }); }
-function up(id, e) { if (!G || !G.held.delete(id) || G.held.size || G.demo) return; G.q.push({ b: e ? beatAt(stamp(e)) : G.st.t, d: 0 }); }
+function down(id, e) { if (view !== 'play' || !G || G.held.has(id)) return; G.held.add(id); if (G.demo || G.st.dead || G.wonAt) return; input(beatAt(stamp(e)), 1); }
+// 다음 프레임을 기다리지 않고 누른 즉시 물리에 반영한다
+function input(b, d) { const run = G.beat > G.b0 && !G.wait; if (run) advance(b); G.q.push({ b, d }); if (run) advance(Math.max(b, G.st.t) + E.DT * 2.01); }
+function up(id, e) { if (!G || !G.held.delete(id) || G.held.size || G.demo) return; if (G.st.dead || G.wonAt) return; input(beatAt(stamp(e)), 0); }
 function releaseAll() { if (G && G.held.size) { G.held.clear(); G.q.length = 0; E.release(G.st); } }
 const KEYS = new Set(['Space', 'ArrowUp', 'KeyW', 'KeyZ', 'KeyX', 'KeyK', 'KeyL', 'Enter']);
 $('cv').addEventListener('pointerdown', e => { e.preventDefault(); if (e.button) return; if (view === 'play') down('p' + e.pointerId, e); });
@@ -113,6 +124,7 @@ function frame(now) {
   requestAnimationFrame(frame); const raw = (now - last) / 1000, dt = Math.min(.05, Math.max(.001, raw)); last = now; if (!G) return;
   if (view === 'menu' || view === 'settings') { G.beat += dt / spb(); if (G.st.won || G.st.dead) attract(); advance(G.beat); }
   else if (view === 'play') {
+    syncClock(now);
     if (raw > .6 && !G.st.dead) return pause();
     if (G.st.dead) { if (now - G.deadAt > (G.newBest ? 1150 : 750)) again(); }
     else if (G.wonAt) { G.beat += dt / spb(); if (now - G.wonAt > 1700) return result(); }
@@ -121,8 +133,8 @@ function frame(now) {
   } else if (view !== 'pause' && view !== 'result') return;
   if (view === 'pause') return;
   if (an && src) { an.getByteFrequencyData(spec); G.spec = spec; } else G.spec = null;
-  R.draw(G, dt);
-  if (raw > .026 && raw < .3) { if (++slow > 80) { slow = 0; if (!R.slower() && !R.lite) R.lite = true; } } else slow = Math.max(0, slow - .5);
+  const late = R.draw(G, dt) === false;
+  if (late || (raw > .024 && raw < .3)) { if (++slow > 24) { slow = 0; if (!R.slower() && !R.lite) R.lite = true; } } else slow = Math.max(0, slow - .5);
 }
 
 /* ---------- 메뉴와 설정 ---------- */
@@ -144,7 +156,7 @@ function endTap() { if (tap) { tap.s.forEach(s => { try { s.stop(); } catch (e) 
 function closeSet() { endTap(); setView('menu'); }
 $('bClose').onclick = closeSet;
 function tapHit(e) {
-  const hw = ac.outputLatency > 0 && ac.outputLatency < .5 ? ac.outputLatency : 0, t = stamp(e) / 1000 - (performance.now() / 1000 - ac.currentTime), d = t - tap.t0 - hw, n = Math.round((d - .1) / .5); if (n < 2) return; tap.d.push((d - n * .5) * 1000);
+  const hw = hwNow(), t = stamp(e) / 1000 - (performance.now() / 1000 - ac.currentTime), d = t - tap.t0 - hw, n = Math.round((d - .1) / .5); if (n < 2) return; tap.d.push((d - n * .5) * 1000);
   $('bTap').textContent = `${tap.d.length} / 12`; if (tap.d.length < 12) return;
   const s = tap.d.slice(2).sort((a, b) => a - b), m = (s[4] + s[5]) / 2, sp = s[8] - s[1]; endTap();
   if (sp > 120) { $('tapO').textContent = '누른 간격이 들쭉날쭉해서 재지 못했어요. 소리에 익숙해진 뒤 한 번 더 해보세요.'; return; }

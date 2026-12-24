@@ -21,7 +21,7 @@ const VS = 'attribute vec2 p;varying vec2 v;void main(){v=p*.5+.5;gl_Position=ve
 const FB = 'precision mediump float;varying vec2 v;uniform sampler2D s;uniform vec2 d;uniform float th;void main(){vec3 a=vec3(0.);for(int i=-4;i<=4;i++){float f=float(i);vec3 k=texture2D(s,v+d*f).rgb;if(th>0.){float l=max(k.r,max(k.g,k.b))*.5+dot(k,vec3(.3,.59,.11))*.5;k*=smoothstep(th,1.,l);}a+=k*exp(-f*f*.12);}gl_FragColor=vec4(a/4.75,1.);}';
 const FC = 'precision highp float;varying vec2 v;uniform sampler2D s,b;uniform vec3 w[4];uniform float ca,bl,asp;void main(){vec2 u=v;for(int i=0;i<4;i++){float a=w[i].z;if(a<1.){vec2 d=(v-w[i].xy)*vec2(asp,1.);float r=length(d)+1e-4,q=r-a*1.5;float k=max(0.,.1-abs(q))*(1.-a)*.55;u-=d/r*k/vec2(asp,1.);}}vec2 o=(v-.5)*ca;vec3 k=vec3(texture2D(s,u+o).r,texture2D(s,u).g,texture2D(s,u-o).b);k+=texture2D(b,u).rgb*bl;float g=length((v-.5)*vec2(1.,.85));k*=1.-smoothstep(.42,.95,g)*.5;gl_FragColor=vec4(k,1.);}';
 function initGL(cv) {
-  gl = cv.getContext('webgl', { alpha: false, antialias: false, depth: false, powerPreference: 'high-performance' }); if (!gl) return false;
+  const o = { alpha: false, antialias: false, depth: false, powerPreference: 'high-performance' }; gl = cv.getContext('webgl2', o) || cv.getContext('webgl', o); if (!gl) return false;
   const prog = f => { const p = gl.createProgram(); for (const [t, q] of [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, f]]) { const s = gl.createShader(t); gl.shaderSource(s, q); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(s)); gl.attachShader(p, s); } gl.bindAttribLocation(p, 0, 'p'); gl.linkProgram(p); return p; };
   const loc = (p, ...n) => Object.fromEntries(n.map(k => [k, gl.getUniformLocation(p, k)]));
   const tex = () => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); for (const [k, q] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, q); return t; };
@@ -43,7 +43,7 @@ function post(ca, bl) {
 
 R.init = function (cv) { out = cv; try { if (!initGL(cv)) gl = null; } catch (e) { gl = null; } if (!gl) { const o2 = cv.getContext('2d'); if (o2) R.blit = () => o2.drawImage(src, 0, 0); else { const n = cv.cloneNode(); cv.replaceWith(n); out = n; const o = n.getContext('2d'); R.blit = () => o.drawImage(src, 0, 0); } } R.resize(); };
 R.resize = function () {
-  W = Math.max(50, innerWidth); H = Math.max(50, innerHeight); dpr = Math.min(devicePixelRatio || 1, Math.sqrt(2.2e6 / (W * H)), 2) * scale;
+  W = Math.max(50, innerWidth); H = Math.max(50, innerHeight); dpr = Math.min(devicePixelRatio || 1, Math.sqrt(1.5e6 / (W * H)), 1.75) * scale;
   U = Math.min(W / 14.5, H / 9.2); src.width = out.width = Math.round(W * dpr); src.height = out.height = Math.round(H * dpr); R.W = W; R.H = H; if (R.onsize) R.onsize(); if (gl) sizeGL();
 };
 R.slower = function () { if (scale > .55) { scale *= .75; R.resize(); return true; } return false; };
@@ -120,7 +120,15 @@ function hero(st, X, Y, k) {
 }
 
 /* ---------- 한 장면 ---------- */
+// 그래픽카드에 그릴 화면이 쌓이면 그만큼 늦게 보인다. 두 장 넘게 밀리면 이번 장은 건너뛴다
+let fences = [], carry = 0;
+function backlog() { if (!gl || !gl.fenceSync) return false; fences = fences.filter(f => { const done = gl.getSyncParameter(f, gl.SYNC_STATUS) === gl.SIGNALED; if (done) gl.deleteSync(f); return !done; }); return fences.length >= 2; }
 R.draw = function (G, dt) {
+  if (backlog() && carry < .1) { carry += dt; return false; }
+  dt = Math.min(.1, dt + carry); carry = 0; paint(G, dt);
+  if (gl && gl.fenceSync) { fences.push(gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0)); gl.flush(); if (fences.length > 4) gl.deleteSync(fences.shift()); }
+};
+function paint(G, dt) {
   H = G.attract && R.menuH ? R.menuH : R.H; U = Math.min(W / 14.5, H / (G.attract ? 7.6 : 9.2)); // 메뉴에서는 패널 위쪽만 화면으로 쓴다
   const { L, st } = G, beat = R.beat = G.beat, sec = L.secs[st.sec], e = sec.mu.e, k = Math.exp(-4.2 * (((beat % 1) + 1) % 1)) * (G.playing ? 1 : .8);
   spec = G.spec;
@@ -158,7 +166,7 @@ R.draw = function (G, dt) {
   for (const w of waves) { w.a += dt * 1.9; } waves = waves.filter(w => w.a < 1);
   if (gl && R.post && !R.lite) { const dark = 1 - lum(mix(pal[0], pal[1], .5)); post((R.calm ? 0 : .004 * k * e + cam.shake * .05), .12 + .75 * dark * dark); }
   else { for (const w of waves) { c.strokeStyle = css(pal[3], (1 - w.a) * .8); c.lineWidth = 10 * (1 - w.a); c.beginPath(); c.arc(w.x * W, (1 - w.y) * H, w.a * H * 1.4, 0, TAU); c.stroke(); } if (gl) { const o = waves; waves = []; post(0, 0); waves = o; } else R.blit(); }
-};
+}
 
 function gridIn(x0, x1, yTop, yBot, k) { c.strokeStyle = css(pal[3], .1 + .12 * k); c.lineWidth = 1.5; c.beginPath(); for (let i = Math.ceil(x0); i < x1; i++) { const X = sx(i); c.moveTo(X, yTop); c.lineTo(X, yBot); } const st = U, f = wrap(sy(0), st); for (let Y = f + Math.ceil((yTop - f) / st) * st; Y < yBot; Y += st) { c.moveTo(sx(x0), Y); c.lineTo(sx(x1), Y); } c.stroke(); }
 function terrain(L, xa, xb, bot, topY, k, beat) {
