@@ -40,6 +40,15 @@ for (const d of LV.filter(l => l.id === only)) {
   }
   const pass = [1, .95, .9, .8, .7][d.stars - 1]; // 로켓은 어려운 레벨일수록 봇도 가끔 죽는 게 정상
   if (fly / flown < pass) bad++;
+  // 로켓: 벽에 붙기만 해서는 안 죽고, 가시 구간에서는 죽고, 벽에 붙어 끝까지 갈 수는 없다
+  for (const s of L.secs) if (s.m === 'ship') for (const up of [0, 1]) {
+    const go2 = (t0, strip) => { const keep = L.cell.h; if (strip) L.cell.h = []; const p = E.newState(L); Object.assign(p, { i: Math.round(t0 * 128), t: t0, sec: s.i, mode: 'ship', y: up ? s.F + E.SHIPH - 1 : s.F, held: !!up, press: false }); while (!p.dead && p.t < s.t1 - .05) { E.step(L, p); p.ev.length = 0; } L.cell.h = keep; return p; };
+    const free0 = go2(s.t0 + .1, true), z = s.zap[0], hug = go2(s.t0 + .1, false);
+    if (!(free0.why === 'zap' && Math.abs(free0.t - z.t0) < .05)) { bad++; console.log('!! 벽 규칙 이상', up, free0.why, free0.t); }
+    for (const z of s.zap) if (!go2(z.t1 + .1, false).dead && z !== s.zap[s.zap.length - 1]) { bad++; console.log('!! 벽에 붙어 통과됨'); }
+    if (hug.why !== 'bar' && hug.why !== 'saw' && hug.why !== 'zap') bad++; s.hug = (s.hug || []).concat(`${hug.why}@${(hug.t - s.t0).toFixed(1)}`);
+  }
+  const sh = L.secs.find(s => s.m === 'ship'); console.log(`  로켓: 장애물 ${L.hz.length}개, 벽에 붙어 가면 ${sh.hug.join(' ')}`);
   for (const c of L.cps) if (!E.run(L, L.inputs, { from: c }).won) { bad++; console.log('!! 체크포인트에서 못 깸', c.t); }
   // 탭을 하나씩 빼면 죽어야 한다
   const taps = L.inputs.filter(q => q.d && free(q.t)); let need = 0; const loose = [];

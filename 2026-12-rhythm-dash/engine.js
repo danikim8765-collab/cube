@@ -10,6 +10,7 @@ const ORB = .75;                         // 구슬 반응 반폭
 const BUF = .12;                         // 착지 전 입력을 기억하는 최소 시간(박)
 const BALLH = 5;                         // 공 모드 통로 높이
 const SHIP = { a: 13, v: 6 };
+const SHIPH = 8, ZAP = .6;               // 로켓 통로 높이, 바닥/천장 가시 높이
 const snap = .3;
 
 function rng(seed) { let s = seed >>> 0; return () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -18,7 +19,7 @@ function phys(sec) { const T = sec.air || .85, g = 8 * JH / (T * T), v = g * T /
 
 function compile(def) {
   const R = rng(def.seed), W = def.win / 1000 * def.bpm / 60;
-  const L = { def, bpm: def.bpm, W, secs: [], plats: [], spikes: [], orbs: [], pads: [], notes: [], inputs: [], tunnels: [], cps: [] };
+  const L = { def, bpm: def.bpm, W, secs: [], plats: [], spikes: [], orbs: [], pads: [], notes: [], inputs: [], hz: [], cps: [] };
   let t = 0, x = 0;
   for (const d of def.secs) {
     const s = Object.assign({}, d, { t0: t, t1: t + d.bars * 4, x0: x, s: d.s || 5, i: L.secs.length });
@@ -47,10 +48,11 @@ function compile(def) {
   if (st.prev.m === 'cube') L.plats.push({ x0: st.px, x1: x + 60, y: st.floor });
   L.inputs.sort((a, b) => a.t - b.t || a.d - b.d);
   // 칸별 색인
-  const N = Math.ceil(L.xEnd) + 80; L.cell = { p: [], s: [], o: [], d: [] };
+  const N = Math.ceil(L.xEnd) + 80; L.cell = { p: [], s: [], o: [], d: [], h: [] };
   const put = (arr, o, a, b) => { for (let c = Math.max(0, Math.floor(a) + 40); c <= Math.min(N, Math.floor(b) + 40); c++) (arr[c] = arr[c] || []).push(o); };
   L.plats.forEach(p => put(L.cell.p, p, p.x0 - 1, p.x1 + 1));
   L.spikes.forEach(p => put(L.cell.s, p, p.x - 1, p.x + 1));
+  L.hz.forEach(p => put(L.cell.h, p, p.x - 2, p.x + 2));
   L.orbs.forEach((p, i) => { p.i = i; put(L.cell.o, p, p.x - 2, p.x + 2); });
   L.pads.forEach((p, i) => { p.i = i; put(L.cell.d, p, p.x - 1, p.x + 1); });
   L.at = (k, x) => L.cell[k][Math.floor(x) + 40] || [];
@@ -153,29 +155,40 @@ function ball(L, s, taps, st) {
   st.y = side ? F + BALLH - 1 : F; st.floor = F;
 }
 
-/* ---------- 로켓 (누르면 상승) ---------- */
-function ship(L, s, st, R) {
-  const n = s.bars * 32, y0 = st.y, amp = s.amp ?? 2.2, sg = SUB / 8, f1 = (R() - .5) * 2;
-  s.y0 = y0 + 1.2; s.acc = SHIP.a * Math.min(1, 125 / L.bpm);
-  const goal = t => { const u = t - s.t0, k = Math.min(1, u / 4); return s.y0 + k * amp * (Math.sin(u * Math.PI / 4 * (s.freq || 1) + f1) * .75 + Math.sin(u * Math.PI / 2 * (s.freq || 1)) * .35); };
-  // 목표 곡선을 1/8박마다 판단하며 따라간다
-  const seq = []; { let y = y0, v = 0;
-    for (let k = 0; k < n; k++) {
-      const tt = s.t0 + k / 8 + .12, gv = (goal(tt + .1) - goal(tt - .1)) / .2, h = goal(tt) - y - v * .12 + .3 * (gv - v) > 0 ? 1 : 0;
-      for (let q = 0; q < sg; q++) { v = Math.max(-SHIP.v, Math.min(SHIP.v, v + (h ? 1 : -1) * s.acc * DT)); y += v * DT; }
-      seq.push({ y, h, g: goal(s.t0 + (k + 1) / 8) });
-    } }
-  // 궤적을 다시 돌려 벽 꼭짓점을 만든다
-  let y = y0; const kn = []; const mar = s.gap ?? 2;
-  const knot = (tt, y) => { const u = tt - s.t0, r = s.t1 - tt, on = Math.abs(tt - Math.round(tt)) < .01, w = mar + (on ? 0 : (s.teeth ?? .8)) + Math.max(0, 2 - u) * 2.2 + Math.max(0, 1 - r) * 2; kn.push({ x: s.x0 + u * s.s, a: y + .5 + w, b: y + .5 - w }); };
-  for (let k = 0; k <= s.bars * 8; k++) knot(s.t0 + k / 2, k < 4 ? y0 + (goal(s.t0 + 2) - y0) * k / 4 : goal(s.t0 + k / 2));
-  seq.forEach((b, k) => {
-    const tt = s.t0 + k / 8, pv = k ? seq[k - 1].h : 0;
-    if (b.h !== pv) L.inputs.push({ t: tt, d: b.h });
-    y = b.y;
-  });
-  if (seq[n - 1].h) L.inputs.push({ t: s.t1, d: 0 });
-  s.kn = kn; L.tunnels.push(s); st.y = y; st.floor = Math.floor(y) - 2;
+/* ---------- 로켓 (누르면 상승) ----------
+   평평한 통로. 바닥과 천장은 닿으면 미끄러지고, 가시가 깔린 구간(zap)에서만 죽는다.
+   공중에는 톱날(saw)과 기둥(bar)을 박자마다 놓는다. gap은 길 한가운데에서 장애물까지의 거리다. */
+function ship(L, s, st, R0) {
+  R0(); const R = rng(L.def.seed * 31 + s.i); // 로켓 배치를 바꿔도 다른 구간은 그대로 있도록 난수를 따로 쓴다
+  const X = tt => s.x0 + (tt - s.t0) * s.s, y0 = st.y, H = SHIPH, F = Math.round(y0 - 3.5), g = s.gap ?? 2, D = L.def.stars, ev = s.every || 2;
+  s.F = F; s.acc = SHIP.a * Math.min(1, 125 / L.bpm);
+  s.zap = (s.zaps || []).map(z => ({ t0: s.t0 + z[0] * 4, t1: s.t0 + z[1] * 4, x0: X(s.t0 + z[0] * 4), x1: X(s.t0 + z[1] * 4) }));
+  const pad = t => s.zap.some(z => t > z.t0 - 1 && t < z.t1 + 1) ? ZAP : 0;
+  const saw = (t, c, r) => L.hz.push({ k: 'saw', x: X(t), y: F + c, r }), bar = (t, a, b) => L.hz.push({ k: 'bar', x: X(t), a: F + a, b: F + b, up: a <= 0 });
+  // way: 지나갈 높이(통로 바닥 기준). 장애물 앞에서는 수평이 되도록 부드럽게 잇는다
+  const way = [{ t: s.t0, c: y0 + .5 - F }], kinds = D < 2 ? ['bar', 'saw', 'bar', 'bar'] : D < 3 ? ['bar', 'bar', 'saw', 'duo'] : ['bar', 'gate', 'saw', 'bar', 'duo', 'gate']; let up = R() < .5, k = 0;
+  for (let t = s.t0 + (s.first || 4); t <= s.t1 - 1.5; t += ev, k++) {
+    const q = pad(t), top = H - q - 2 * g, kind = kinds[k % kinds.length]; let c; // c는 위로 지나가는 경우의 높이, up이 아니면 뒤집는다
+    const put = up ? v => v : v => H - v;
+    if (kind === 'bar') { const h = Math.min(top, 2.4 + R() * 1.6); c = h + g; up ? bar(t, 0, h) : bar(t, H - h, H); }
+    else if (kind === 'saw') { const r = .95, m = Math.max(r + .3, Math.min(top - r, 2.2 + R())); c = m + r + g; saw(t, put(m), r); }
+    else { c = Math.max(q + g + .3, Math.min(H - q - g - .3, H / 2 + .4 + R() * 1.6)); const v = put(c); if (kind === 'gate') { bar(t, 0, v - g); bar(t, v + g, H); } else for (const d of [-1, 1]) { const r = .8; saw(t, v + d * (g + r), r); } }
+    way.push({ t, c: put(c) }); up = !up;
+  }
+  way.push({ t: s.t1 + 1, c: H / 2 });
+  const goal = t => { let i = 0; while (i < way.length - 2 && way[i + 1].t < t) i++; const a = way[i], b = way[i + 1], u = Math.max(0, Math.min(1, (t - a.t) / (b.t - a.t))); return F - .5 + a.c + (b.c - a.c) * (1 - Math.cos(u * Math.PI)) / 2; };
+  for (let i = 1; i < way.length - 2; i++) if (R() < [0, .35, .6, .8, 1][D - 1]) { // 장애물 사이에 떠 있는 작은 톱날
+    const t = (way[i].t + way[i + 1].t) / 2, c = goal(t) + .5 - F, r = .5, d = g + .35 + r, q = pad(t) + .2, o = [c + d, c - d].filter(v => v > r + q && v < H - r - q); if (o.length) saw(t, o[Math.floor(R() * o.length)], r);
+  }
+  // 목표 곡선을 1/8박마다 판단하며 따라간 것이 정답 입력이 된다
+  let y = y0, v = 0, was = 0;
+  for (let k = 0; k < s.bars * 32; k++) {
+    const t0 = s.t0 + k / 8, tt = t0 + .12, gv = (goal(tt + .1) - goal(tt - .1)) / .2, h = goal(tt) - y - v * .12 + .3 * (gv - v) > 0 ? 1 : 0;
+    if (h !== was) { L.inputs.push({ t: t0, d: h }); was = h; }
+    for (let q = 0; q < SUB / 8; q++) { v = Math.max(-SHIP.v, Math.min(SHIP.v, v + (h ? 1 : -1) * s.acc * DT)); y += v * DT; }
+  }
+  if (was) L.inputs.push({ t: s.t1, d: 0 });
+  s.kn = [{ x: s.x0, a: F + H, b: F }, { x: s.x1, a: F + H, b: F }]; st.y = y; st.floor = Math.floor(y) - 2;
 }
 
 /* ---------- 화살 (누르면 대각선 위, 떼면 아래) ---------- */
@@ -192,7 +205,7 @@ function wave(L, s, st) {
     go(s.wv[k++ % s.wv.length] / 4);
   }
   if (up) L.inputs.push({ t: s.t1, d: 0 });
-  s.kn = kn; L.tunnels.push(s); st.y = y; st.floor = Math.floor(y) - 2;
+  s.kn = kn; st.y = y; st.floor = Math.floor(y) - 2;
 }
 
 /* ---------- 물리 ---------- */
@@ -234,7 +247,14 @@ function step(L, st) {
     if (st.y >= hi && st.g < 0) { if (!st.ground) st.ev.push('land'); st.y = hi; st.vy = 0; st.ground = true; }
   } else if (st.mode === 'ship') {
     st.vy = Math.max(-SHIP.v, Math.min(SHIP.v, st.vy + (st.held ? 1 : -1) * s.acc * DT)); st.y += st.vy * DT;
-    for (const dx of [-.35, 0, .35]) { const w = wall(s, x + dx); if (st.y + .8 > w.a || st.y + .2 < w.b) die('wall'); }
+    const lo = s.F, hi = s.F + SHIPH - 1, was = st.ground; st.ground = false;
+    if (st.y <= lo) { st.y = lo; st.vy = Math.max(0, st.vy); st.ground = true; } // 벽에 닿으면 미끄러진다
+    if (st.y >= hi) { st.y = hi; st.vy = Math.min(0, st.vy); st.ground = true; }
+    if (st.ground && !was) st.ev.push('graze');
+    for (const z of s.zap) if (x > z.x0 && x < z.x1 && (st.y < lo + ZAP - .2 || st.y > hi - ZAP + .2)) die('zap');
+    for (const q of L.at('h', x)) { const dx = Math.max(0, Math.abs(q.x - x) - .35);
+      if (q.k === 'bar') { if (dx < .42 && st.y + .8 > q.a && st.y + .2 < q.b) die('bar'); }
+      else { const dy = Math.max(0, Math.abs(q.y - st.y - .5) - .3); if (dx * dx + dy * dy < (q.r * .86) ** 2) die('saw'); } }
   } else {
     st.vy = (st.held ? 1 : -1) * s.sl; st.y += st.vy * DT;
     const w = wall(s, x); if (st.y + .68 > w.a || st.y + .32 < w.b) die('wall');
@@ -273,6 +293,6 @@ function trace(L) {
   L.ok = end.won; L.failAt = end.dead ? { t: end.t, why: end.why, mode: end.mode, sec: end.sec } : null;
 }
 
-const api = { compile, newState, press, release, step, run, wall, rng, SUB, DT, BALLH };
+const api = { compile, newState, press, release, step, run, wall, rng, SUB, DT, BALLH, SHIPH, ZAP };
 if (typeof module !== 'undefined') module.exports = api; else root.Engine = api;
 })(typeof window !== 'undefined' ? window : globalThis);

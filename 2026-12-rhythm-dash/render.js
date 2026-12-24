@@ -57,6 +57,7 @@ R.wave = (x, y) => { if (waves.length > 5) waves.shift(); waves.push({ x: sx(x) 
 R.fx = function (type, st, p) {
   const x = st.x || 0, y = st.y + .5, A = pal ? pal[5] : [255, 255, 255], Ed = pal ? pal[3] : A;
   if (type === 'jump') { burst(x - .3, st.y, 9, Ed, 5, .16); squash = -.25; }
+  else if (type === 'graze') burst(x, st.held ? st.y + 1 : st.y, 8, Ed, 5, .14);
   else if (type === 'land') { burst(x, st.mode === 'ball' && st.g < 0 ? st.y + 1 : st.y, 6, Ed, 4, .14); squash = .28; }
   else if (type === 'orb' || type === 'pad') { burst(x, y, 26, A, 11, .24); R.wave(x, y); flash = Math.max(flash, .18); cam.shake = Math.max(cam.shake, .12); squash = -.35; }
   else if (type === 'flip') { burst(x, y, 12, A, 8, .18); cam.shake = Math.max(cam.shake, .06); }
@@ -139,7 +140,7 @@ function paint(G, dt) {
   if (!st.dead) st.x = x; else camX = st.x;
   // 카메라
   if (st.ground) cam.ref = st.y; let ty;
-  if (sec.m === 'cube') ty = Math.max((cam.ref ?? st.y) * .75 + y * .25 + 1.7, y - 1.6); else if (sec.m === 'ball') ty = sec.F + 3; else { ty = 0; for (const d of [0, 2, 4, 6]) { const w = E.wall(sec, x + d); ty += (w.a + w.b) / 8; } ty += .4; }
+  if (sec.m === 'cube') ty = Math.max((cam.ref ?? st.y) * .75 + y * .25 + 1.7, y - 1.6); else if (sec.m === 'ball') ty = sec.F + 3; else if (sec.m === 'ship') ty = sec.F + E.SHIPH / 2 - .7; else { ty = 0; for (const d of [0, 2, 4, 6]) { const w = E.wall(sec, x + d); ty += (w.a + w.b) / 8; } ty += .4; }
   if (G.snap) { cam.y = ty; cam.ref = st.y; G.snap = false; } cam.y += (ty - cam.y) * (1 - Math.exp(-dt * 6));
   const wob = R.calm ? 0 : 1; cam.shake *= Math.exp(-dt * 6); flash *= Math.exp(-dt * 5); squash *= Math.exp(-dt * 11);
   cam.zoom = 1 + (.022 * k * e) * wob; const tl = e >= .95 && G.playing ? Math.sin(beat * Math.PI / 8) * .022 * wob : 0; cam.tilt += (tl - cam.tilt) * (1 - Math.exp(-dt * 3));
@@ -151,6 +152,7 @@ function paint(G, dt) {
   const xa = x - PX() / U - 2, xb = x + (W - PX()) / U + 2, bot = H + U * 2, topY = -U * 2;
   terrain(L, xa, xb, bot, topY, k, beat);
   things(L, G, xa, xb, k, beat);
+  if (sec.m === 'ship' && st.ground && !st.dead && Math.random() < dt * 30) burst(x - .3, st.y > sec.F + 1 ? st.y + 1 : st.y, 2, pal[3], 4, .12, 4); // 벽에 긁히는 불꽃
   drawTrail(st, x, y, k, dt);
   // 파티클
   for (const p of parts) { p.l -= dt * p.d; p.vy -= p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; if (p.l > 0) { const q = p.s * U * p.l; c.fillStyle = css(p.c, Math.min(1, p.l * 1.6)); const X = sx(p.x), Y = sy(p.y), a = p.r + p.l * 5, co = Math.cos(a) * q, si = Math.sin(a) * q; c.beginPath(); c.moveTo(X + co, Y + si); c.lineTo(X - si, Y + co); c.lineTo(X - co, Y - si); c.lineTo(X + si, Y - co); c.fill(); } }
@@ -185,6 +187,11 @@ R.pathY = (L, t) => { const k = clamp(t * 16 - 1, 0, L.path.length - 1.001), f =
 function things(L, G, xa, xb, k, beat) {
   const A = css(pal[5]), Ed = css(pal[3]);
   for (const q of L.spikes) { if (q.x < xa || q.x > xb) continue; const X = sx(q.x), Y = sy(q.y), h = U * (.92 + .16 * k) * q.d, w = U * .47; c.beginPath(); c.moveTo(X - w, Y); c.lineTo(X, Y - h); c.lineTo(X + w, Y); c.closePath(); c.fillStyle = css(pal[4]); c.fill(); c.strokeStyle = Ed; c.lineWidth = Math.max(2, U * .065); c.stroke(); c.fillStyle = A; c.beginPath(); c.moveTo(X - w * .32, Y - h * .16); c.lineTo(X, Y - h * .56); c.lineTo(X + w * .32, Y - h * .16); c.fill(); }
+  for (const s of L.secs) for (const z of s.zap || []) { if (z.x1 < xa || z.x0 > xb) continue; const n = Math.round((z.x1 - z.x0) * 1.5), q = (z.x1 - z.x0) / n; // 닿으면 죽는 바닥과 천장
+    for (const [y, d] of [[s.F, 1], [s.F + E.SHIPH, -1]]) { const Y = sy(y), h = U * (E.ZAP + .1 + .1 * k) * d; c.beginPath(); c.moveTo(sx(z.x0), Y); for (let i = 0; i < n; i++) { c.lineTo(sx(z.x0 + (i + .5) * q), Y - h); c.lineTo(sx(z.x0 + (i + 1) * q), Y); } c.closePath(); c.fillStyle = css(pal[4]); c.fill(); c.strokeStyle = A; c.lineWidth = Math.max(2, U * .06); c.lineJoin = 'round'; c.stroke(); } }
+  for (const q of L.hz) { if (q.x < xa || q.x > xb) continue; const X = sx(q.x); c.lineJoin = 'round'; c.fillStyle = css(pal[4]); c.strokeStyle = Ed; c.lineWidth = Math.max(2, U * .07);
+    if (q.k === 'bar') { const w = U * .5, tip = sy(q.up ? q.b : q.a), root = sy(q.up ? q.a : q.b), d = q.up ? 1 : -1, h = U * .45; c.beginPath(); c.moveTo(X - w, root); c.lineTo(X - w, tip + h * d); c.lineTo(X - w, tip + h * d); c.lineTo(X, tip); c.lineTo(X + w, tip + h * d); c.lineTo(X + w, root); c.closePath(); c.fill(); c.stroke(); c.fillStyle = A; for (let y = tip + d * U * .75; (root - y) * d > U * .2; y += d * U * .7) { c.beginPath(); c.moveTo(X - w * .55, y + d * U * .22); c.lineTo(X, y); c.lineTo(X + w * .55, y + d * U * .22); c.lineTo(X + w * .55, y + d * U * .4); c.lineTo(X, y + d * U * .18); c.lineTo(X - w * .55, y + d * U * .4); c.closePath(); c.fill(); } }
+    else { const Y = sy(q.y), r = U * q.r * (1 + .06 * k), n = Math.round(7 + q.r * 5), o = beat * 2.4; c.beginPath(); for (let i = 0; i < n; i++) { const a = o + i / n * TAU, b = a + TAU / n * .72; c.lineTo(X + Math.cos(a) * r * .78, Y + Math.sin(a) * r * .78); c.lineTo(X + Math.cos(b) * r * 1.06, Y + Math.sin(b) * r * 1.06); } c.closePath(); c.fill(); c.stroke(); c.fillStyle = A; c.beginPath(); c.arc(X, Y, r * .42, 0, TAU); c.fill(); c.fillStyle = css(pal[4]); c.beginPath(); c.arc(X, Y, r * .16, 0, TAU); c.fill(); } }
   for (const s of L.secs) { if (!s.i || s.x0 < xa || s.x0 > xb || L.secs[s.i - 1].m === s.m) continue; const X = sx(s.x0), Y = sy(R.pathY(L, s.t0) + .5); for (let i = 0; i < 3; i++) { c.strokeStyle = i & 1 ? Ed : A; c.lineWidth = U * (.2 - i * .04); c.beginPath(); c.ellipse(X, Y, U * (.5 + i * .16 + .1 * k), U * (1.7 + i * .22 + .15 * k), 0, beat * 2 + i * 2, beat * 2 + i * 2 + 4.4); c.stroke(); } }
   for (const q of L.pads) { if (q.x < xa || q.x > xb) continue; const X = sx(q.x), Y = sy(q.y); c.fillStyle = A; c.beginPath(); c.ellipse(X, Y, U * .5, U * (.2 + .12 * k), 0, Math.PI, TAU); c.fill(); c.strokeStyle = Ed; c.lineWidth = 3; c.stroke(); for (let i = 0; i < 3; i++) { const u = (beat * 1.5 + i / 3) % 1; c.fillStyle = css(pal[5], 1 - u); c.fillRect(X - U * .3 + i * U * .25, Y - U * (.3 + u * 1.4), U * .09, U * .3); } }
   const ring = (X, Y, d, r, col) => { if (d > 0 && d < 1.1) { c.strokeStyle = col; c.globalAlpha = Math.min(1, (1.1 - d) * 2); c.lineWidth = Math.max(2, U * .06); c.beginPath(); c.arc(X, Y, U * (r + d * 1.3), 0, TAU); c.stroke(); c.globalAlpha = 1; } };

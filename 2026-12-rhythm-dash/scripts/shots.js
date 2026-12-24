@@ -7,7 +7,7 @@ const { chromium } = require('playwright'), path = require('path'), out = proces
     (async () => { const p = await page(1100, 640); await p.screenshot({ path: `${out}/menu.png` }); await p.click('#bSet'); await p.waitForTimeout(300); await p.screenshot({ path: `${out}/settings.png` }); })(),
     (async () => { const p = await page(390, 780); await p.screenshot({ path: `${out}/phone.png` }); await p.click('#bPlay'); await p.waitForTimeout(4500); await p.screenshot({ path: `${out}/phone-play.png` }); })(),
   ]);
-  const jobs = [[0, 1], [1, 1], [2, 0], [2, 3], [3, 1], [3, 5], [4, 1], [4, 3], [4, 7]]; // [곡, 섹션] 시범 플레이 장면을 세 탭이 나눠 찍는다
+  const jobs = process.argv[3] === 'ship' ? [[0, 3], [1, 2], [2, 4], [3, 4], [4, 4]] : [[0, 1], [1, 1], [2, 0], [2, 3], [3, 1], [3, 5], [4, 1], [4, 3], [4, 7]]; // [곡, 섹션] 시범 플레이 장면을 세 탭이 나눠 찍는다
   await Promise.all([0, 1, 2].map(async () => { const p = await page(1000, 580); let q; while ((q = jobs.shift())) {
     await p.evaluate(([i, j]) => { document.querySelectorAll('.card')[i].click(); const L = __game.lev(i), c = L.cps.filter(c => c.t < L.secs[j].t0 + 9).pop(); __game.start({ demo: true, from: c }); }, q); await p.waitForTimeout(4200); await p.screenshot({ path: `${out}/play-${q[0]}-${q[1]}.png` }); await p.evaluate(() => { document.getElementById('bPause').click(); document.getElementById('bQuit').click(); }); } }));
   console.log(errs.length ? errs : '오류 없음'); await b.close();
