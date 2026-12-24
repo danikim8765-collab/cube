@@ -69,20 +69,20 @@
 
   const cards = {};
   function maps() {
-    st.screen = 'maps'; let cur = st.map < 0 ? 7 : st.map; const L = G.LEVELS;
-    show(`<div class="sheet"><h2>어디서 싸울까?</h2><p class="hint">아무나 방향키로 고르고 점프 키로 결정</p><div class="maps">${L.map((l, i) => `<button data-a="m${i}"><canvas width="540" height="300"></canvas><b>${l.name}</b><small>${l.desc}</small></button>`).join('')}<button data-a="m7"><span class="rnd fat">?</span><b>랜덤</b><small>판마다 새 맵이 걸린다</small></button></div><div class="foot"><button data-a="back">캐릭터 다시 고르기</button></div></div>`, {
+    st.screen = 'maps'; const L = G.LEVELS, NM = L.length; let cur = st.map < 0 ? NM : st.map;
+    show(`<div class="sheet"><h2>어디서 싸울까?</h2><p class="hint">아무나 방향키로 고르고 점프 키로 결정</p><div class="maps">${L.map((l, i) => `<button data-a="m${i}"><canvas width="540" height="300"></canvas><b>${l.name}</b><small>${l.desc}</small></button>`).join('')}<button data-a="m${NM}"><span class="rnd fat">?</span><b>랜덤</b><small>판마다 새 맵이 걸린다</small></button></div><div class="foot"><button data-a="back">캐릭터 다시 고르기</button></div></div>`, {
       act(a) { if (a === 'back') pick(); else go(+a[1]); },
-      key(a) { if (a.k === 'esc') return pick(); const o = cur; if (a.k === 'l') cur = (cur + 7) % 8; if (a.k === 'r') cur = (cur + 1) % 8; if (a.k === 'h') cur = (cur + 4) % 8; if (a.k === 'j' || a.k === 'ok') return go(cur); if (o !== cur) { AU.play('ui'); mark(); } }
+      key(a) { if (a.k === 'esc') return pick(); const o = cur; if (a.k === 'l') cur = (cur + NM) % (NM + 1); if (a.k === 'r') cur = (cur + 1) % (NM + 1); if (a.k === 'h') cur = cur + 5 <= NM ? cur + 5 : cur % 5; if (a.k === 'j' || a.k === 'ok') return go(cur); if (o !== cur) { AU.play('ui'); mark(); } }
     });
     const bs = [...ui.querySelectorAll('.maps button')]; const mark = () => bs.forEach((b, i) => b.classList.toggle('on', i === cur)); mark(); bs.forEach((b, i) => { b.onmouseenter = () => { cur = i; mark(); }; });
-    bs.slice(0, 7).forEach((b, i) => { const c = b.querySelector('canvas'); const d = () => c.getContext('2d').drawImage(cards[i] || (cards[i] = G.Renderer.card(L[i], 1080, 600, [0.26, 0.66, 0.11, 0.42, 0.2, 0.36, 0.12][i])), 0, 0, 540, 300); if (cards[i]) d(); else setTimeout(() => { if (st.screen === 'maps') d(); }, 30 + i * 20); });
-    function go(m) { st.map = m === 7 ? -1 : m; startMatch(); }
+    bs.slice(0, NM).forEach((b, i) => { const c = b.querySelector('canvas'); const d = () => c.getContext('2d').drawImage(cards[i] || (cards[i] = G.Renderer.card(L[i], 1080, 600, [0.26, 0.66, 0.11, 0.42, 0.2, 0.36, 0.12, 0.09][i])), 0, 0, 540, 300); if (cards[i]) d(); else setTimeout(() => { if (st.screen === 'maps') d(); }, 30 + i * 20); });
+    function go(m) { st.map = m === NM ? -1 : m; startMatch(); }
   }
 
   function how() {
     st.screen = 'how'; const li = (id, n, d) => `<li><canvas width="100" height="100" data-i="${id}"></canvas><span><b>${n}</b><br>${d}</span></li>`, K = G.KEYS.map(k => { const o = {}; for (const a in k) o[a] = G.keyLabel(k[a]); return o; });
-    show(`<div class="sheet"><h2>하는 법</h2><div class="how"><div><h3>기본</h3><ul><li class="t">먼저 골문에 들어가면 한 판 승. 두 판 먼저 이기면 끝.</li><li class="t">죽으면 출발점에서 바로 부활한다.</li><li class="t"><span><b>손 (${K[0].h} / ${K[1].h})</b><br>상대, 폭탄, 몬스터를 잡고 한 번 더 누르면 던진다. 점프 키를 누른 채 던지면 위로 간다. 레버와 버튼도 이 키다.</span></li><li class="t"><span><b>기술 (${K[0].s} / ${K[1].s})</b><br>아이템이 있으면 아이템, 없으면 캐릭터 기술.</span></li><li class="t"><span><b>잡혔다면</b><br>아무 키나 연타하면 빠져나온다.</span></li><li class="t">머리를 밟으면 잠깐 굳고, 몸으로 막고 밀 수 있다.</li></ul></div>
-      <div><h3>맵에 있는 것</h3><ul>${li('station', '원격 버튼', '멀리 있는 상대 앞 함정을 작동시킨다. 함정이 없으면 바위가 떨어진다.')}${li('lever', '레버', '근처 다리를 없애거나 바위를 떨어뜨린다.')}${li('bomb', '폭탄', '잡으면 심지가 탄다. 2.6초 안에 던져라.')}${li('mon', '몬스터', '닿으면 죽는다. 뒤에서 잡거나 밟은 뒤 잡아서 던진다.')}${li('cannon', '사람 대포', '내가 타면 앞으로, 상대를 던져 넣으면 뒤로 쏜다.')}${li('rock', '바위', '떨어진 뒤 뒤쪽으로 굴러간다.')}</ul></div>
+    show(`<div class="sheet"><h2>하는 법</h2><div class="how"><div><h3>기본</h3><ul><li class="t">먼저 골문에 들어가면 한 판 승. 두 판 먼저 이기면 끝.</li><li class="t">죽으면 마지막으로 지나온 깃발에서 바로 부활한다.</li><li class="t"><span><b>손 (${K[0].h} / ${K[1].h})</b><br>상대, 폭탄, 몬스터를 잡고 한 번 더 누르면 던진다. 점프 키를 누른 채 던지면 위로 간다. 레버와 버튼도 이 키다.</span></li><li class="t"><span><b>기술 (${K[0].s} / ${K[1].s})</b><br>아이템이 있으면 아이템, 없으면 캐릭터 기술.</span></li><li class="t"><span><b>잡혔다면</b><br>아무 키나 연타하면 빠져나온다.</span></li><li class="t">머리를 밟으면 잠깐 굳고, 몸으로 막고 밀 수 있다.</li>${li('sw_on', 'ON/OFF 스위치', '머리로 받거나 뭘 던져 맞히면 온 맵의 블록이 바뀐다. 이것도 ' + G.USES + '번씩.')}</ul></div>
+      <div><h3>맵에 있는 것</h3><ul>${li('station', '원격 버튼', '멀리 있는 상대 앞에 함정이나 바위를 터뜨린다. 버튼 하나에 한 사람당 ' + G.USES + '번뿐.')}${li('lever', '레버', '근처 다리를 없애거나 바위를 떨어뜨린다.')}${li('bomb', '폭탄', '잡으면 심지가 탄다. 2.6초 안에 던져라.')}${li('mon', '몬스터', '닿으면 죽는다. 뒤에서 잡거나 밟은 뒤 잡아서 던진다.')}${li('cannon', '사람 대포', '내가 타면 앞으로, 상대를 던져 넣으면 뒤로 쏜다.')}${li('rock', '바위', '떨어진 뒤 뒤쪽으로 굴러간다.')}</ul></div>
       <div><h3>상자에서 나오는 것</h3><ul>${Object.keys(G.ITEMS).map(k => li('item.' + k, G.ITEMS[k].name, G.ITEMS[k].tip + '.')).join('')}</ul></div></div><div class="foot"><button data-a="home">뒤로</button><button data-a="play">캐릭터 고르기</button></div></div>`, { act: menuAct, key(a) { if (a.k === 'esc') title(); else if (a.k === 'j' || a.k === 'ok') pick(); } });
     ui.querySelectorAll('[data-i]').forEach(c => { const p = c.dataset.i.split('.'), s = p[1] ? G.ART.item[p[1]] : G.ART[p[0]], g = c.getContext('2d'), z = Math.min(100 / s.w, 100 / s.h) * 1.12; g.translate(50, 50); g.scale(z, z); g.drawImage(s.c, -s.w / 2, -s.h / 2, s.w, s.h); });
   }
@@ -113,9 +113,10 @@
       R.onEvent(e); AU.play(e.e, e);
       if (e.e === 'die') {
         const p = st.w.players[e.i], c = G.CHARS[p.ci].name, by = e.by >= 0 && e.by !== e.i; st.feed.push({ s: `${T[e.i].name} ${JOSA[e.why] || '꽥'}`, c: T[e.i].light, by: by ? e.by : -1, t: 2.6 }); if (st.feed.length > 3) st.feed.shift();
-        if (e.near) { const m = Math.max(1, Math.round(e.left / 32)); st.banner = { s: `골까지 ${m}m 남기고!`, sub: by ? `${josa(G.CHARS[st.w.players[e.by].ci].name, '이', '가')} ${josa(c, '을', '를')} 보냈다. 처음부터 다시` : `${c}, 처음부터 다시`, t: 2.6, T: 2.6, c: T[e.i].light }; st.slow = 0.9; AU.play('near'); }
-        else if (e.s > st.w.lvl.len * 0.35) R.text(`-${Math.round(e.s / 32)}m`, e.x, e.y - 30, '#fff', 30);
+        if (e.near) { const bk = e.ck ? '깃발부터 다시' : '처음부터 다시', m = Math.max(1, Math.round(e.left / 32)); st.banner = { s: `골까지 ${m}m 남기고!`, sub: by ? `${josa(G.CHARS[st.w.players[e.by].ci].name, '이', '가')} ${josa(c, '을', '를')} 보냈다. ${bk}` : `${c}, ${bk}`, t: 2.6, T: 2.6, c: T[e.i].light }; st.slow = 0.9; AU.play('near'); }
+        else if (e.lose > 25 * 32) R.text(`-${Math.round(e.lose / 32)}m`, e.x, e.y - 30, '#fff', 30);
       } else if (e.e === 'betray') st.banner = { s: '배신의 시간!', sub: '이제 혼자 가도 된다', t: 2.4, T: 2.4, c: '#ffd447' };
+      else if (e.e === 'onoff') st.w.players.forEach(p => { if (!(p.dead > 0)) R.text(e.on ? 'ON!' : 'OFF!', p.x + 11, p.y - 34, e.on ? '#ffab4a' : '#b79bff', 26); });
       else if (e.e === 'flip') R.text('뒤집혔다!', e.x, e.y, '#ffd447', 26);
     }
   }

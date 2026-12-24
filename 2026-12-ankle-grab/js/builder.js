@@ -2,7 +2,7 @@
 // 좌표 단위는 타일(32px). this.y는 바닥 윗면이 있는 행.
 (function (G) {
   'use strict';
-  const T = 32, { SOLID, ONEWAY, SPU, SPD, LAVA } = G.TILE;
+  const T = 32, { SOLID, ONEWAY, SPU, SPD, LAVA, ONB, OFFB } = G.TILE;
 
   class Builder {
     constructor(opt) {
@@ -57,7 +57,7 @@
     put(k, b, o) {
       const x = this.at(b) * T + T / 2, y = this.y * T; o = o || {};
       if (k === 'lever') { const i = this.ent('lever', x - 10, y - 26, 20, 26, { link: -1 }); if (o.next) this.wantLink.push(i); else this.ents[i].link = this.trap; }
-      else if (k === 'station') this.ent('station', x - 14, y - 40, 28, 40);
+      else if (k === 'station') this.ent('station', x - 14, y - 40, 28, 40, { dir: this.d });
       else if (k === 'bomb') this.ent('bspot', x - 12, y - 24, 24, 24);
       else if (k === 'box') this.ent('box', x - 13, y - 26 - (o.h || 0) * T, 26, 26);
       else if (k === 'mon') this.ent('mon', x - 14, y - 24, 28, 24, { st: 'walk', dir: -this.d, hx: x - 14, hy: y - 24, range: (o.r || 3) * T, gr: false });
@@ -101,6 +101,11 @@
     bond(n, dist) { this.go(3); this.gap(n, 'lava'); const e = this.ent('bond', this.left(n) * T, this.y * T, n * T, 14, { on: false }); this.coop.gates.push({ k: 'bond', ent: e, dist: dist * T, pt: this.coop.points.length }); this.go(5); return this.point(2); }
     lift(h) { this.go(3); this.y++; this.go(5); this.y--; this.movers.push({ x0: this.left(5) * T, y0: this.y * T, dx: 0, dy: -h * T, w: 5 * T, per: 1, ph: 0, lift: 1 }); this.coop.gates.push({ k: 'lift', ent: -1, mv: this.movers.length - 1, pt: this.coop.points.length }); this.route.pop(); this.mark(this.at(2), this.y); this.y -= h; this.mark(this.at(2), this.y); this.go(5); return this.point(2); }
 
+    // ── ON/OFF ── A는 ON일 때만, B는 OFF일 때만 있는 블록
+    strip(s, kind) { return this.each(s.length, (x, i) => { if (kind) this.pitCol(x, kind); if (s[i] !== '.') this.set(x, this.y, s[i] === 'A' ? ONB : OFFB); }); }
+    osw(b, h) { const x = this.at(b), y = this.y - (h || 4); this.set(x, y, SOLID); this.ent('osw', x * T, y * T, T, T); return this; } // 머리로 받는 스위치
+    wall(c) { this.go(6); const L = i => this.at(6 - i), t = c === 'A' ? ONB : OFFB; for (let i = 0; i < 6; i++) for (let h = 1; h <= (i < 2 ? 2 : i === 3 || i === 4 ? 5 : 0); h++) this.set(L(i), this.y - h, t); return this; } // 디딤대 딸린 5칸 벽
+
     // ── 뒤집힌 방: 바닥과 천장이 짝으로 깔린 복도 ──
     room(n, o) { // o.f / o.c: 바닥/천장에 붙는 것 'sp' 가시, 'gap' 구멍, 숫자면 그 높이의 벽
       o = o || {}; const H = 9;
@@ -142,7 +147,7 @@
       const lvl = {
         id: o.id, name: o.name, desc: o.desc, tip: o.tip, theme: o.theme, w, h, grid, start: this.start, goal: gp, dir0: o.dir || 1, route: R, len: s,
         ents: this.ents, movers: this.movers, saws: this.saws, timed: this.timedL, springs: this.springs, signs: this.signs,
-        ice: !!o.ice, wind: !!o.wind, dark: !!o.dark, gravity: !!o.gravity, rise: o.rise ? Object.assign({}, o.rise) : null, chase: o.chase ? Object.assign({}, o.chase) : null, coop: this.coop, sol: [], traps: [],
+        ice: !!o.ice, wind: !!o.wind, dark: !!o.dark, gravity: !!o.gravity, rise: o.rise ? Object.assign({}, o.rise) : null, chase: o.chase ? Object.assign({}, o.chase) : null, coop: this.coop, sol: [], traps: [], checks: [], sw: [],
         progress(x, y, hint) {
           let bd = 1e18, bs = 0;
           for (let i = 1; i < R.length; i++) {
@@ -158,7 +163,8 @@
       this.ents.forEach((e, i) => {
         if (e.k === 'bridge' || e.k === 'crumble' || e.k === 'door' || e.k === 'bond') lvl.sol.push(i);
         if (e.k === 'bridge' || e.k === 'pop' || e.k === 'boulder') lvl.traps.push(i);
-        const yy = e.k === 'boulder' ? e.y + 150 : e.y - 14; e.s = lvl.progress(e.x + e.w / 2, yy);
+        if (e.k === 'station') lvl.checks.push(i); if (e.k === 'osw') lvl.sw.push(i);
+        const yy = e.k === 'boulder' ? e.y + 150 : e.k === 'station' ? e.y + 26 : e.y - 14; e.s = lvl.progress(e.x + e.w / 2, yy);
       });
       if (lvl.rise) lvl.rise.y0 = this.start.y + (o.rise.below || 9) * T;
       if (lvl.chase) { lvl.chase.safe = (o.chase.safeCol + ox) * T; lvl.chase.x0 = lvl.chase.safe - 260; }

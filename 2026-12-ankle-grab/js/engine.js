@@ -2,9 +2,9 @@
 (function (G) {
   'use strict';
   const T = 32, DT = 1 / 60;
-  const SOLID = 1, ONEWAY = 2, SPU = 3, SPD = 4, LAVA = 5;
+  const SOLID = 1, ONEWAY = 2, SPU = 3, SPD = 4, LAVA = 5, ONB = 6, OFFB = 7; // ONB는 ON일 때만, OFFB는 OFF일 때만 단단하다
   G.T = T; G.DT = DT;
-  G.TILE = { SOLID, ONEWAY, SPU, SPD, LAVA };
+  G.TILE = { SOLID, ONEWAY, SPU, SPD, LAVA, ONB, OFFB };
   const GRAV_UP = 2050, GRAV_DN = 2450, GRAV_CUT = 4300, FALL = 780;
   const PW = 22, PH = 28, GW = 36, GH = 50;
   const TRAPS = { bridge: 1, pop: 1, boulder: 1 };
@@ -37,7 +37,7 @@
       pl: false, pr: false, pj: false, ph: false, ps: false,
       dead: 0, inv: 0, stun: 0, tumble: 0, shot: 0, frozen: 0, rev: 0, giant: 0, big: false, shield: 0, phase: 0, dash: 0, cd: 0, imm: 0, hcd: 0, pushed: 0,
       hk: 0, hi: -1, holdT: 0, heldBy: -1, esc: 0, can: -1, ex: -1, ex0: 0, ey0: 0, ex1: 0, ey1: 0,
-      hook: 0, on: -1, ride: -1, item: '', hit: -1, hitT: 0, s: 0, best: 0,
+      hook: 0, on: -1, ride: -1, item: '', hit: -1, hitT: 0, s: 0, best: 0, ck: -1,
       deaths: 0, near: 0, kills: 0, throws: 0, traps: 0, lost: 0
     };
   }
@@ -49,9 +49,11 @@
       this.lvl = lvl; this.t = 0; this.g = 1; this.rng = (seed || 1) >>> 0; this.ev = [];
       this.margin = opt.margin || 0; this.win = -1; this.flipCd = 0; this.wind = 0; this.swapBy = -1; this.swapT = 0;
       this.ents = lvl.ents.map(e => Object.assign({}, e));
+      for (const e of this.ents) if (e.k === 'station' || e.k === 'osw' || (e.k === 'lever' && e.link >= 0 && this.ents[e.link].k === 'boulder')) e.n0 = e.n1 = G.USES;
+      this.on = opt.on !== false; this.onT = 0; this.onBy = -1;
       this.proj = [];
       this.mv = lvl.movers.map(m => { const p = moverPos(m, 0, {}); return { x: p.x, y: p.y, px: p.x, py: p.y, w: m.w, k: 0 }; });
-      this.lavaY = lvl.rise ? lvl.rise.y0 : 1e9; this.drain = 0;
+      this.lavaY = this.drainTo = lvl.rise ? lvl.rise.y0 : 1e9; this.drain = 0;
       this.lavaX = lvl.chase ? lvl.chase.x0 : -1e9;
       this.betray = !!opt.betray; this.cp = 0; this.latched = lvl.coop ? lvl.coop.gates.map(() => false) : null;
       this.swapSide = opt.swapSide ? 1 : 0;
@@ -72,10 +74,35 @@
     char(p) { return G.CHARS[p.ci]; }
     emit(e, x, y, o) { this.ev.push(Object.assign({ e, x, y }, o)); }
     place(p) {
-      const st = this.lvl.start, k = this.players ? this.players.length : p.i;
-      p.x = st.x + (((p.i + this.swapSide) & 1) ? 44 : 0) - PW / 2; p.y = st.y - PH; p.w = PW; p.h = PH; p.big = false;
-      p.vx = p.vy = 0; p.face = this.lvl.dir0 || 1; void k;
-      p.s = this.lvl.progress(cx(p), cy(p), 0);
+      const l = this.lvl, st = l.start, c = this.saved(p), side = (p.i + this.swapSide) & 1; p.w = PW; p.h = PH; p.big = false; p.vx = p.vy = 0;
+      if (c) { p.x = c.x + c.w / 2 + (side ? 18 : -18) - PW / 2; p.y = c.y + c.h - PH; p.s = l.progress(cx(p), cy(p), c.s); }
+      else { p.x = st.x + (side ? 44 : 0) - PW / 2; p.y = st.y - PH; p.s = l.progress(cx(p), cy(p), 0); }
+      p.face = c ? c.dir : l.dir0 || 1;
+    }
+    // ── 체크포인트: 원격 버튼마다 하나 ──
+    saved(p) { return p.ck >= 0 && !(this.lvl.coop && !this.betray) ? this.ents[p.ck] : null; } // 협동 구간에서는 출발점의 합류 대포가 그 일을 한다
+    stepCheck(p) {
+      if (!p.gr) return; const l = this.lvl, E = this.ents, now = p.ck >= 0 ? E[p.ck].s : -1;
+      for (const i of l.checks) {
+        const e = E[i]; if (e.s <= now) continue;
+        if (!l.gravity && abs(p.y + p.h - e.y - e.h) > 3 * T) continue;
+        if (abs(cx(p) - cx(e)) < 44 || (p.s >= e.s && p.s < e.s + 8 * T)) { p.ck = i; if (i !== l.checks[0]) this.emit('check', cx(e), e.y, { i: p.i }); return; }
+      }
+    }
+    left(e, p) { const n = p.i ? e.n1 : e.n0; return n === undefined ? 99 : n; }
+    spend(e, i) { if (i >= 0 && e.n0 !== undefined) { if (i) e.n1--; else e.n0--; } }
+    // ── ON/OFF 스위치 ──
+    bump(o, by) { // o가 스위치에 부딪혔나
+      if (!this.lvl.sw.length || this.onT > 0 || this.flipCd > 0) return; let b = null, bd = 40;
+      for (const i of this.lvl.sw) { const e = this.ents[i], d = abs(cx(o) - cx(e)); if (hitR(o, e.x - 5, e.y - 5, e.w + 10, e.h + 10) && d < bd) { bd = d; b = e; } }
+      if (!b) return; if (by >= 0 && this.left(b, this.players[by]) <= 0) { b.cd = 0.2; this.emit('empty', cx(b), b.y, { i: by }); return; }
+      this.spend(b, by); b.cd = 0.2; this.onT = 0.4; this.onBy = by; this.emit('swhit', cx(b), b.y, { i: by, on: !this.on });
+    }
+    toggle() {
+      this.on = !this.on; this.onT = 0; this.flipCd = 0.3; const by = this.onBy;
+      for (const q of this.players) { if (by !== q.i) this.credit(q, by); if (this.free(q) && this.solidAt(q.x, q.y, q.w, q.h)) this.unstick(q); }
+      for (const e of this.ents) if ((e.k === 'mon' || e.k === 'bomb' || e.k === 'fake' || e.k === 'boulder') && e.st !== 'gone' && e.st !== 'held' && this.solidAt(e.x, e.y, e.w, e.h)) this.unstick(e);
+      this.emit('onoff', 0, 0, { on: this.on, i: by });
     }
 
     // ── 충돌 ──────────────────────────────────────────
@@ -83,7 +110,8 @@
       const l = this.lvl;
       if (c < 0 || c >= l.w) return SOLID;
       if (r < 0 || r >= l.h) return 0;
-      return l.grid[r * l.w + c];
+      const t = l.grid[r * l.w + c];
+      return t < ONB ? t : (t === ONB) === this.on ? SOLID : 0;
     }
     solidAt(x, y, w, h) {
       const c0 = Math.floor(x / T), c1 = Math.floor((x + w - 0.01) / T), r0 = Math.floor(y / T), r1 = Math.floor((y + h - 0.01) / T);
@@ -174,10 +202,10 @@
       if (p.heldBy >= 0) { const h = this.players[p.heldBy]; h.hk = 0; h.hi = -1; p.heldBy = -1; }
       if (p.can >= 0) { this.ents[p.can].load = -1; p.can = -1; }
       this.dropHold(p);
-      const left = this.lvl.len - p.s, near = left < this.lvl.len * NEAR_GOAL && p.s > this.lvl.len * 0.5;
-      p.deaths++; p.lost += p.s; if (near) p.near++;
+      const left = this.lvl.len - p.s, near = left < this.lvl.len * NEAR_GOAL && p.s > this.lvl.len * 0.5, sv = this.saved(p), lose = max(0, p.s - (sv ? sv.s : 0));
+      p.deaths++; p.lost += lose; if (near) p.near++;
       if (by >= 0 && by !== p.i) this.players[by].kills++;
-      this.emit('die', cx(p), cy(p), { i: p.i, why, by, near, left, s: p.s });
+      this.emit('die', cx(p), cy(p), { i: p.i, why, by, near, left, lose, ck: !!sv && p.ck !== this.lvl.checks[0] });
       p.dead = 0.8; p.vx = p.vy = 0; p.item = ''; p.giant = p.rev = p.frozen = p.stun = p.tumble = p.shot = p.phase = p.dash = p.hook = p.buf = 0;
       if (this.char(p).boom) this.boom(cx(p), cy(p), 96, p.i);
       return true;
@@ -186,9 +214,11 @@
       p.dead = 0; this.place(p); p.inv = 1.5; p.gr = false; p.coy = 0; p.hitT = 0; p.imm = 0; p.on = p.ride = -1; p.cd = 0; p.hcd = 0; p.shield = 0;
       this.emit('spawn', cx(p), cy(p), { i: p.i });
       const l = this.lvl;
-      if (l.rise) this.drain = 1;
+      if (l.rise) { // 살아난 자리와 상대 중 아래쪽 사람 밑까지만 빠진다
+        const q = this.other(p), low = max(p.y + p.h, q && !(q.dead > 0) ? q.y + q.h : -1e9); this.drainTo = min(l.rise.y0, low + l.rise.y0 - l.start.y); if (this.lavaY < this.drainTo) this.drain = 1;
+      }
       if (l.chase) {
-        if (this.betray) this.lavaX = l.chase.x0;
+        if (this.betray) this.lavaX = min(this.lavaX, max(l.chase.x0, p.x - 620));
         else { const q = this.rejoin(p); this.lavaX = min(this.lavaX, q.x - 620); }
       }
     }
@@ -221,7 +251,7 @@
     ready(e) { return TRAPS[e.k] && e.st === 'idle' && !(e.cd > 0); }
     // 상대 앞 13칸 안에 쓸 함정이 있으면 그 번호, 없으면 -1 (그때는 하늘에서 바위를 떨어뜨린다)
     pickTrap(p) {
-      const q = this.other(p); if (!q) return -1;
+      const q = this.other(p); if (!q || q.dead > 0 || q.ex >= 0) return -1;
       let bi = -1, bv = 1e9; const E = this.ents;
       for (const i of this.lvl.traps) {
         const e = E[i]; if (!this.ready(e)) continue;
@@ -267,7 +297,7 @@
         else if ((e.k === 'lever' || e.k === 'station') && e.cd <= 0) { t = 'l'; if (!q && e.k === 'station') continue; }
         else if (e.k === 'gsw' && this.flipCd <= 0) { t = 'g'; r = 34; }
         else if (e.k === 'cannon' && e.load < 0 && e.cd <= 0) { t = 'c'; r = 36; }
-        if (t && this.near(p, e, r)) { const d = abs(cx(p) - e.x - e.w / 2) + abs(cy(p) - e.y - e.h / 2); if (d < bd) { bd = d; best = { t, i, k: e.k }; } }
+        if (t && this.near(p, e, r)) { const no = t === 'l' && this.left(e, p) <= 0, d = abs(cx(p) - e.x - e.w / 2) + abs(cy(p) - e.y - e.h / 2) + (no ? 1000 : 0); if (d < bd) { bd = d; best = { t, i, k: e.k, no }; } }
       }
       return best;
     }
@@ -290,9 +320,10 @@
         if (k < 0) k = this.ents.push(b) - 1; else this.ents[k] = b;
         p.hk = 2; p.hi = k; this.emit('fuse', cx(p), p.y, { i: p.i });
       } else if (h.t === 'e') { e.st = 'held'; e.by = p.i; p.hk = 2; p.hi = h.i; this.emit('grab', cx(e), cy(e), { i: p.i }); }
+      else if (h.no) this.emit('empty', cx(e), e.y, { i: p.i });
       else if (h.t === 'l') {
         const tr = e.k === 'lever' ? e.link : this.pickTrap(p);
-        if (tr >= 0 ? this.fire(tr, p.i, e.k === 'lever') : e.k === 'station' && this.skyRock(p)) { e.cd = e.k === 'lever' ? 2.2 : 3.2; this.emit('lever', cx(e), cy(e), { i: p.i, k: e.k }); }
+        if (tr >= 0 ? this.fire(tr, p.i, e.k === 'lever') : e.k === 'station' && this.skyRock(p)) { this.spend(e, p.i); e.cd = e.k === 'lever' ? 2.2 : 3.2; this.emit('lever', cx(e), cy(e), { i: p.i, k: e.k }); }
         else this.emit('nope', cx(e), e.y, { i: p.i });
       } else if (h.t === 'g') this.flip(p.i, e);
       else if (h.t === 'c') { this.loadCannon(e, h.i, p, 0); }
@@ -404,7 +435,7 @@
       this.carry(p);
       if (p.gr) { p.coy = 0.09; p.dj = 1; p.clT = 0; p.wj = 0; }
       const mx = c.run * (p.hk ? (p.hk === 1 ? 0.8 : 0.95) : 1);
-      let tgt = (ctrl ? dir : 0) * mx + (lvl.wind ? this.wind * (p.gr ? 45 : 75) : 0), acc;
+      let tgt = (ctrl ? dir : 0) * mx + (lvl.wind && !(p.inv > 0) ? this.wind * (p.gr ? 45 : 75) : 0), acc;
       const ice = lvl.ice;
       if (p.frozen > 0) { acc = p.gr ? 160 : 60; tgt = 0; }
       else if (p.tumble > 0 || p.stun > 0) acc = p.gr ? 1300 : 70;
@@ -439,6 +470,7 @@
       const hx = this.moveX(p, p.vx * DT);
       if (hx) { if (p.tumble > 0 && abs(vx0) > 380) { p.vx = -vx0 * 0.35; p.shot = 0; this.emit('slam', cx(p) + hx * 12, cy(p), { i: p.i }); } else p.vx = 0; }
       const ly = this.moveY(p, p.vy * DT);
+      if (ly === 2 || (p.tumble > 0 && (hx || ly))) this.bump(p, p.tumble > 0 && p.hitT > 0 ? p.hit : p.i); // 머리로 받거나, 던져져서 부딪히거나
       if (ly === 1) {
         if (!wasG) this.emit('land', cx(p), g > 0 ? p.y + p.h : p.y, { i: p.i, v: abs(vy0) });
         p.gr = true; p.vy = 0; p.hop = false; if (p.shot > 0) { p.shot = 0; p.tumble = min(p.tumble, 0.15); }
@@ -587,8 +619,8 @@
     }
     phys(e, bounce) {
       const g = this.g; e.vy += GRAV_UP * g * DT; if (abs(e.vy) > 900) e.vy = 900 * sign(e.vy);
-      if (this.moveX(e, e.vx * DT)) e.vx *= -(bounce || 0.2);
-      const r = this.moveY(e, e.vy * DT);
+      const v = Math.hypot(e.vx, e.vy), hx = this.moveX(e, e.vx * DT); if (hx) e.vx *= -(bounce || 0.2);
+      const r = this.moveY(e, e.vy * DT); if ((hx || r) && v > 150) this.bump(e, e.by);
       if (r) { e.vy = abs(e.vy) > 160 ? -e.vy * bounce : 0; if (r === 1) e.vx = appr(e.vx, 0, 700 * DT); }
       return r;
     }
@@ -705,7 +737,7 @@
       }
       if (l.rise) {
         const low = max(...P.map(p => p.dead > 0 ? -1e9 : p.y + p.h));
-        if (this.drain > 0) { this.lavaY += 2600 * DT; if (this.lavaY >= l.rise.y0) { this.lavaY = l.rise.y0; this.drain = 0; } }
+        if (this.drain > 0) { this.lavaY += 2600 * DT; if (this.lavaY >= this.drainTo) { this.lavaY = this.drainTo; this.drain = 0; } }
         else this.lavaY -= (low > 0 && this.lavaY - low > 420 ? l.rise.fast : l.rise.v) * DT;
       }
       if (l.chase) {
@@ -713,6 +745,7 @@
         if (rear < 1e9) this.lavaX += (rear - this.lavaX > 700 ? l.chase.fast : l.chase.v) * DT;
       }
       if (l.coop) this.stepCoop();
+      if (this.onT > 0) { this.onT -= DT; if (this.onT <= 0) this.toggle(); }
       for (const p of P) this.stepPlayer(p, inp[p.i]);
       this.pair();
       for (const p of P) if (p.hk === 1) { const q = P[p.hi]; q.x = cx(p) - q.w / 2; q.y = this.g > 0 ? p.y - q.h : p.y + p.h; q.vx = p.vx; q.vy = 0; q.gr = false; q.ride = q.on = -1; }
@@ -733,7 +766,7 @@
       }
       for (const p of P) {
         this.hazards(p);
-        if (!(p.dead > 0) && p.ex < 0) { p.s = l.progress(cx(p), cy(p), p.s); if (p.s > p.best) p.best = p.s; }
+        if (!(p.dead > 0) && p.ex < 0) { p.s = l.progress(cx(p), cy(p), p.s); if (p.s > p.best) p.best = p.s; this.stepCheck(p); }
       }
       for (const p of P) if (this.win < 0 && this.free(p) && hitR(p, l.goal.x - 22, l.goal.y - 84, 44, 84)) { this.win = p.i; this.emit('win', l.goal.x, l.goal.y, { i: p.i }); }
     }

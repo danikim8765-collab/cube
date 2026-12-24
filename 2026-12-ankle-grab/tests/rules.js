@@ -43,6 +43,23 @@ for (const l of G.LEVELS) { // 앞선 사람이 어디 있든 출발점 버튼�
 }
 { const w = mk('tower'), [a, b] = w.players, st = E(w, 'station'); put(a, st.x + 4, gy(w)); put(b, 14 * T, 14 * T); b.s = w.lvl.progress(b.x + 11, b.y + 14); let d = 0; run(w, 12, i => i % 20 === 0 ? 'h' : '', '', w => { d = b.deaths; return d > 0; }); ok(d > 0, '꼭대기에서 가만히 있으면 출발점 버튼에 맞는다'); }
 
+console.log('체크포인트와 횟수 제한');
+for (const l of G.LEVELS) { // 깃발마다: 밟으면 저장되고, 죽으면 거기서 살아나고, 가만히 서 있어도 안 죽는가. 위치는 두 사람 다, 중력은 양쪽 다
+  let bad = ''; const s = l.checks.map(i => l.ents[i].s); if (s.some((v, i) => i && v <= s[i - 1])) bad = '순서'; const gap = Math.max(...s.concat(l.len).map((v, i, a) => i ? v - a[i - 1] : 0)) / T;
+  for (const c of l.checks.slice(1)) for (const me of [0, 1]) for (const v of l.gravity ? [1, -1] : l.sw.length ? [1, 0] : [1]) {
+    const w = new G.World(l, [0, 0], 3, { betray: true, on: v !== 0 }), p = w.players[me], o = w.players[1 - me], e = w.ents[c]; o.inv = 1e9; if (l.gravity) w.g = v; w.lavaY = 1e9;
+    put(p, e.x + 4, e.y + e.h); p.s = l.progress(p.x + 11, p.y + 14, e.s); p.gr = v > 0; run(w, v < 0 ? 1.5 : 0.02); if (p.ck !== c) { bad = bad || `저장 안 됨 ${(e.s / T) | 0}칸`; continue; }
+    p.inv = 0; w.kill(p, 'spike', -1); const d = p.deaths; run(w, 0.9); if (p.dead > 0 || Math.abs(p.s - e.s) > 4 * T) bad = bad || `엉뚱한 자리 ${(e.s / T) | 0}칸 → ${(p.s / T) | 0}칸`; run(w, l.wind ? 2.5 : 8); // 얼음 맵은 바람이 밀어서 오래 서 있을 수 없다
+    if (p.deaths > d) bad = bad || `살아난 자리에서 죽음 ${(e.s / T) | 0}칸`; }
+  ok(!bad && gap < 92, `${l.name}: 깃발 ${s.length}개가 모두 안전한 부활 자리`, bad || '제일 먼 간격 ' + gap.toFixed(0) + '칸'); }
+{ let worst = 0; for (const l of G.LEVELS) { const w = new G.World(l, [0, 0], 3, { betray: true }), [a, b] = w.players, st = E(w, 'station'); let used = 0; for (let t = 0; t < 3600; t++) { a.inv = b.inv = 9; b.s = l.len * 0.5; const q = l.route.find(r => r.s >= b.s); b.x = q.x; b.y = q.y - 14; b.vx = b.vy = 0; w.lavaY = 1e9; put(a, st.x + 4, st.y + 40); w.step([I(t % 6 < 3 ? 'h' : ''), I('')]); used += w.ev.filter(e => e.e === 'lever' && e.k === 'station').length; } worst = Math.max(worst, used); if (used !== G.USES) worst = 99; } ok(worst === G.USES, '한 버튼을 1분 내내 눌러도 3번뿐 (모든 맵)', worst + '번'); }
+{ const w = mk('tower'), [a, b] = w.players, st = E(w, 'station'); for (let t = 0; t < 900; t++) { put(a, st.x + 4, gy(w)); b.inv = 9; b.s = 60 * T; w.step([I(t % 6 < 3 ? 'h' : ''), I('')]); } ok(st.n0 === 0 && st.n1 === 3, '한 명이 다 써도 상대 몫은 남는다', `홍 ${st.n0}, 청 ${st.n1}`); const d = a.deaths; a.inv = 0; w.kill(a, 'spike'); run(w, 1); ok(a.deaths > d && st.n0 === 0, '죽었다 살아나도 횟수는 안 찬다'); const u = E(w, 'station', 1); put(a, u.x + 4, u.y + 40); a.s = u.s; a.hcd = 0; b.dead = 0; w.step([I(''), I('')]); w.step([I('h'), I('')]); ok(u.n0 === 2, '다음 버튼에서는 새로 3번'); }
+
+console.log('ON/OFF 스위치');
+{ const w = mk('onoff'), [a, b] = w.players, e = E(w, 'osw'), fl = e.y + 4 * T; put(a, e.x + 5, fl); const t = run(w, 1, 'j', '', w => !w.on); ok(t < 1, '머리로 받으면 바뀐다', t.toFixed(2) + 's'); ok(e.n0 === 2, '횟수가 준다'); let n = 0; for (let i = 0; i < 1800; i++) { const o = w.on; w.step([I(i % 60 < 20 ? 'j' : ''), I('')]); if (o !== w.on) n++; } ok(n === 2 && e.n0 === 0, '제자리에서 30초 뛰어도 모두 3번뿐', n + 1 + '번'); void b; }
+{ const w = mk('onoff'), l = w.lvl, [a, b] = w.players, e = E(w, 'osw'); let c = 0; while (l.grid.findIndex((t, i) => t === 6 && i % l.w === c) < 0) c++; const r = l.grid.findIndex((t, i) => t === 6 && i % l.w === c) / l.w | 0; put(b, (c + 1) * T + 5, r * T); run(w, 0.2); ok(b.gr, 'ON 블록 위에 선다'); put(a, e.x + 5, e.y + 4 * T); run(w, 3, 'j', '', w => b.deaths > 0); ok(b.deaths === 1 && a.kills === 1, '상대가 스위치를 받으면 발밑이 사라져 죽고, 그 사람 점수'); }
+{ const w = mk('onoff'), [a, b] = w.players, e = E(w, 'osw'); put(a, e.x - 60, e.y + 4 * T); put(b, e.x - 40, e.y + 4 * T); a.face = 1; w.step([I('h'), I('')]); b.esc = -5; w.step([I('r'), I('')]); run(w, 0.1, 'r'); w.step([I('jh'), I('')]); const t = run(w, 1.2, '', '', w => !w.on); ok(t < 1.2, '사람을 던져 맞혀도 바뀐다', t.toFixed(2) + 's'); }
+
 console.log('아이템');
 const item = (it, o = {}) => { const w = mk(o.m || 'ice', 'base', 'base'), [a, b] = w.players; put(a, 3 * T, gy(w)); put(b, 3 * T + (o.d || 200), gy(w)); a.item = it; w.step([I('s'), I('')]); return w; };
 { const w = item('hook'), b = w.players[1]; run(w, 1); ok(Math.abs(b.x - w.players[0].x) < 90, '갈고리: 끌려온다', ((b.x - w.players[0].x) / T).toFixed(1) + '칸 앞'); }

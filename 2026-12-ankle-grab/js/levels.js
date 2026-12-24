@@ -1,4 +1,4 @@
-// 맵 7개. 숫자는 타일 수. 제작 도구 설명은 builder.js.
+// 맵 8개. 숫자는 타일 수. 제작 도구 설명은 builder.js.
 // 규칙: 점프가 제일 낮은 자석도 깰 수 있게 턱은 3칸 이하, 틈은 4칸 이하. (tests/solve.js가 전 캐릭터로 확인)
 (function (G) {
   'use strict';
@@ -11,13 +11,13 @@
     // 1층 →
     b.go(6).start_().put('station', 1).go(5).put('box', 2).sp(1).go(6).put('mon', 3).to(20).sp(3).go(4).put('bomb', 2).pop(2).to(35).climb('steps');
     // 2층 ←
-    b.go(4).tsp(2, 2.6, 0.9).go(3).put('box', 2, { h: 2 }).to(24).gap(3).go(3).put('lever', 2, { next: 1 }).bridge(5).go(3).put('mon', 1, { r: 2 }).to(8).climb('lift');
+    b.go(4).tsp(2, 2.6, 0.9).go(3).put('box', 2, { h: 2 }).to(24).put('station', 3).gap(3).go(3).put('lever', 2, { next: 1 }).bridge(5).go(3).put('mon', 1, { r: 2 }).to(8).climb('lift');
     // 3층 →
     b.go(3).put('station', 2).pop(3).go(5).put('saw', 2, { h: 0.6, dx: 1.5, per: 3 }).to(20).gap(3).go(6).put('boulder', 1, { h: 7.9 }).put('lever', 4).sp(2).to(35).climb('steps');
     // 4층 ←
-    b.go(3).put('cannon', 1, { vx: 920, vy: 780 }).go(4).put('box', 2).sp(2).to(24).gap(3).go(4).crumble(4).go(3).put('bomb', 2).to(8).climb('spring');
+    b.go(3).put('cannon', 1, { vx: 920, vy: 780 }).go(4).put('box', 2).sp(2).to(24).gap(3).go(4).put('station', 2).crumble(4).go(3).put('bomb', 2).to(8).climb('spring');
     // 5층 →
-    b.go(3).put('station', 2).tsp(2, 2.4, 0.9).go(3).tsp(2, 2.4, 0.9, 1.2).to(20).gap(3).go(3).put('box', 2).put('lever', 1, { next: 1 }).bridge(5).to(35).climb('steps');
+    b.go(3).put('station', 3).tsp(2, 2.4, 0.9).go(3).tsp(2, 2.4, 0.9, 1.2).to(20).gap(3).go(3).put('box', 2).put('lever', 1, { next: 1 }).bridge(5).to(35).climb('steps');
     // 6층 ←
     b.go(4).put('mon', 2, { r: 2 }).go(4).put('saw', 1, { h: 2, dy: 1.8, per: 2.8 }).to(24).gap(3).go(3).pop(3).go(3).put('bomb', 1).put('station', 3).to(8).climb('lift');
     // 7층 → 마지막: 통로 위에 놓인 다리
@@ -57,7 +57,7 @@
     b.go(3).put('station', 2).gap(3, L).go(4).put('boulder', 2, { h: 8 }).go(2).sp(2).go(4).put('box', 2).tsp(2, 2.4, 0.9).go(2).bond(12, 14);
     b.go(3).put('saw', 1, { h: 2, dy: 1.8, per: 2.8 }).go(4).put('box', 1).twin(true);
     // 여기부터 혼자 갈 수 있는 배신 구간
-    b.go(3).put('box', 1).pop(3).go(3).put('lever', 2, { next: 1 }).bridge(5, L).go(3).put('cannon', 1, { vx: 480, vy: 600 }).go(4).down(3).go(8).put('station', 2).sp(2).go(4).put('boulder', 1, { h: 9 });
+    b.go(4).put('station', 3).put('box', 1).pop(3).go(3).put('lever', 2, { next: 1 }).bridge(5, L).go(3).put('cannon', 1, { vx: 480, vy: 600 }).go(4).down(3).go(8).put('station', 2).sp(2).go(4).put('boulder', 1, { h: 9 });
     b.gap(3, L).go(3).put('bomb', 2).tsp(2, 2.4, 0.9).go(3).put('box', 1).down(2).go(3).pop(3).go(2).put('lever', 1, { next: 1 }).bridge(6, L).go(3).put('cannon', 1, { vx: 480, vy: 540 }).sp(2).go(4).up(2).go(4).put('mon', 2, { r: 1 }).gap(3, L).go(3).put('box', 1).jet(2.6, 1, 0).go(2).jet(2.6, 1, 0.6).go(4).put('station', 1);
     b.crumble(5, L).go(4).put('boulder', 1, { h: 8 }).sp(2).go(4).put('lever', 1, { next: 1 }).bridge(5, L).go(3).pop(3).go(8).goal(4);
     return b.build();
@@ -71,15 +71,15 @@
     b.turn().hop(1, -3, 3, o).hop(2, -2, 3, o).put('box', 2).hop(2, -2, 3, 'c').hop(2, -2, 4, 's').put('mon', 2, { r: 1 });
     b.turn().hop(1, -3, 3, o).hop(3, -1, 3, o).put('station', 2).hop(2, -2, 3, 's').tail(3, 'pop').hop(2, -2, 3, 'c');
     b.turn().hop(1, -3, 2, o).hop(3, -2, 3, 'mv', { dx: 1.5, per: 3.6 }).hop(3, -2, 4, 's').put('bomb', 3).put('spring', 1).hop(-2, -7, 5, o);
-    b.turn().hop(1, -3, 3, o).put('box', 2).hop(2, -2, 2, 'c').hop(2, -2, 2, 'c').hop(2, -2, 5, 's').put('saw', 3, { h: 0.6, dx: 1.4 }).put('station', 1);
-    b.turn().hop(1, -3, 3, o).hop(2, -2, 3, 's').tail(3, 'pop').hop(2, -2, 3, o).put('boulder', 1, { h: 9 }).hop(3, 0, 3, o);
+    b.turn().hop(1, -3, 3, o).put('box', 2).hop(2, -2, 2, 'c').hop(2, -2, 2, 'c').hop(2, -2, 5, 's').put('saw', 3, { h: 0.6, dx: 1.4 });
+    b.turn().hop(1, -3, 3, o).put('station', 2).hop(2, -2, 3, 's').tail(3, 'pop').hop(2, -2, 3, o).put('boulder', 1, { h: 9 }).hop(3, 0, 3, o);
     b.turn().hop(1, -3, 3, o).hop(2, -1, 3, 'mv', { dy: -2, per: 3.2 }).hop(1, -3, 4, o).put('box', 2, { h: 1 }).hop(2, -2, 3, o).put('bomb', 2);
     b.turn().hop(1, -3, 2, o).hop(3, -2, 2, o).put('saw', 0, { h: 1, dy: 2, per: 2.6 }).hop(3, -2, 3, 's').put('station', 2).put('lever', 1, { next: 1 }).slab(5).hop(0, 0, 3, 's');
-    b.turn().hop(1, -3, 3, o).hop(2, -2, 2, 'c').hop(2, -2, 2, 'c').hop(2, -2, 3, 's').put('spring', 2).hop(-1, -7, 4, o);
+    b.turn().hop(1, -3, 3, o).put('station', 2).hop(2, -2, 2, 'c').hop(2, -2, 2, 'c').hop(2, -2, 3, 's').put('spring', 2).hop(-1, -7, 4, o);
     b.turn().hop(2, -2, 3, o).put('box', 2).hop(2, -3, 3, o).put('boulder', 0, { h: 8 }).hop(2, -2, 3, 's').tail(3, 'pop').hop(2, -2, 3, 'c');
     b.turn().hop(1, -3, 3, o).hop(2, -2, 3, 'mv', { dx: 1.5, per: 3.4 }).hop(3, -2, 3, o).hop(2, -2, 3, o).put('station', 2);
     b.turn().hop(1, -3, 3, 'c').hop(2, -2, 3, o).put('saw', 0, { h: 1.6, dy: 1.6, per: 2.6 }).hop(3, -2, 3, 's').tail(3, 'pop').hop(2, -2, 3, o).put('bomb', 2);
-    b.turn().hop(1, -3, 3, o).hop(2, -2, 2, 'c').hop(2, -1, 5, 's').put('mon', 2, { r: 1 }).put('station', 3).hop(3, -2, 3, o).put('box', 2);
+    b.turn().hop(1, -3, 3, o).put('station', 2).hop(2, -2, 2, 'c').hop(2, -1, 5, 's').put('mon', 2, { r: 1 }).hop(3, -2, 3, o).put('box', 2);
     b.turn().hop(1, -3, 3, o).put('lever', 1, { next: 1 }).slab(4).hop(0, 0, 3, 's').hop(3, -2, 2, 'c').hop(2, -2, 3, o);
     b.turn().hop(1, -3, 3, o).hop(2, -2, 3, 'mv', { dy: -3, per: 3.4 }).hop(2, -4, 4, o).put('boulder', 1, { h: 8 }).put('station', 2).hop(3, 0, 3, 'c');
     b.turn().hop(1, -3, 3, o).hop(3, -1, 3, 's').tail(3, 'pop').hop(3, -2, 2, 'c').hop(2, -2, 3, o).put('box', 1);
@@ -97,12 +97,12 @@
     const S = 'spike';
     b.go(8).start_().put('station', 1).go(6).put('box', 2).gap(2, S).go(7).up(2).go(5).put('mon', 2, { r: 2 }).up(2).go(6).put('bomb', 3).gap(3, S).go(8).put('box', 4).sp(1).go(6);
     b.put('lever', 3, { next: 1 }).bridge(6, S).go(6).up(2).go(5).put('station', 3).pop(3).go(5).up(2).go(6).put('boulder', 1, { h: 8 }).gap(3, S).go(5).gap(3, S).go(6).put('box', 3);
-    b.down(3).go(8).tsp(2, 2.8, 0.8).go(7).put('mon', 3, { r: 2 }).up(2).go(4).up(2).go(5).put('station', 2).mover(8, 3, 4.4, S).go(7).put('cannon', 3).sp(1).go(6);
-    b.crumble(6, S).go(5).put('box', 2).up(3).go(5).up(2).go(6).put('saw', 2, { h: 0.6, dx: 1.5, per: 3.4 }).go(5).gap(3, S).go(6).put('bomb', 3).down(4).go(8).put('boulder', 2, { h: 9 });
-    b.gap(3, S).go(5).up(2).go(5).pop(3).go(5).put('station', 2).put('box', 4, { h: 2 }).sp(1).go(7).gap(3, S).go(5).put('mon', 2, { r: 1 }).up(2).go(5).tsp(2, 2.8, 0.8).go(6);
+    b.down(3).go(8).tsp(2, 2.8, 0.8).go(7).put('mon', 3, { r: 2 }).up(2).go(4).up(2).go(5).put('station', 4).mover(8, 3, 4.4, S).go(7).put('cannon', 3).sp(1).go(6);
+    b.crumble(6, S).go(5).put('box', 2).up(3).go(5).put('station', 3).up(2).go(6).put('saw', 2, { h: 0.6, dx: 1.5, per: 3.4 }).go(5).gap(3, S).go(6).put('bomb', 3).down(4).go(8).put('boulder', 2, { h: 9 });
+    b.gap(3, S).go(5).up(2).go(5).pop(3).go(5).put('station', 4).put('box', 2, { h: 2 }).sp(1).go(7).gap(3, S).go(5).put('mon', 2, { r: 1 }).up(2).go(5).tsp(2, 2.8, 0.8).go(6);
     b.put('box', 3).gap(3, S).go(5).put('cannon', 2, { vx: 800, vy: 780 }).put('lever', 1, { next: 1 }).bridge(7, S).go(5).put('boulder', 1, { h: 8 }).sp(1).go(6).put('station', 2);
-    b.up(2).go(5).up(2).go(5).put('box', 3).crumble(5, S).go(6).put('mon', 3, { r: 2 }).gap(3, S).go(4).gap(3, S).go(6).put('bomb', 2).down(3).go(8).pop(3).go(5).put('saw', 1, { h: 0.6, dx: 1.5, per: 3.4 }).go(3);
-    b.mover(8, 3, 4.2, S).go(6).put('box', 3).up(2).go(5).tsp(2, 2.8, 0.8).go(6).put('station', 2).sp(1).go(6).put('cannon', 1).put('lever', 3, { next: 1 }).bridge(6, S).go(6).put('boulder', 1, { h: 8 }).pop(3).go(9).goal(4);
+    b.up(2).go(5).up(2).go(5).put('box', 3).crumble(5, S).go(6).put('mon', 3, { r: 2 }).gap(3, S).go(4).gap(3, S).go(6).put('bomb', 2).down(3).go(8).put('station', 5).pop(3).go(5).put('saw', 1, { h: 0.6, dx: 1.5, per: 3.4 }).go(3);
+    b.mover(8, 3, 4.2, S).go(6).put('box', 3).up(2).go(5).tsp(2, 2.8, 0.8).go(6).put('station', 4).sp(1).go(6).put('cannon', 1).put('lever', 3, { next: 1 }).bridge(6, S).go(6).put('boulder', 1, { h: 8 }).pop(3).go(9).goal(4);
     return b.build();
   });
 
@@ -141,9 +141,25 @@
     b.room(6).sw(3).put('cannon', 5); b.room(3); b.room(2, { f: 5 }).room(6).sw(3); b.room(2, { c: 5 }).room(6).sw(3); box(5); b.room(2, { f: 5 }).room(5).put('station', 2);
     b.room(3).tspAt(3, -1, 2.4, 0.9); b.room(6).sw(3); b.room(7, { c: 'sp' }); b.put('saw', 3, { h: 2, dy: 1.6, per: 2.8 }); b.room(6).put('bomb', 4).sw(2); b.room(3);
     b.room(10, { f: 'sp' }); b.room(6).sw(3); box(5); b.room(2, { c: 5 }); b.room(5).put('mon', 2, { r: 1 }); b.room(3, { f: 'gap' }).room(5).sw(2); b.room(9, { f: 'sp' }); b.room(6).sw(2).put('station', 4);
-    b.room(2, { c: 6 }).room(5); b.holeBridge(4, 1); b.room(6).sw(3); b.room(2, { f: 5 }).room(4).tspAt(2, -1, 2.4, 0.9); b.room(3, { c: 'gap' }).room(6).sw(2); b.room(8, { c: 'sp' }); b.put('saw', 3, { h: 1, dx: 1.5 }); b.room(6).sw(3); box(1);
+    b.room(2, { c: 6 }).room(5); b.holeBridge(4, 1); b.room(6).sw(3); b.room(2, { f: 5 }).room(4).tspAt(2, -1, 2.4, 0.9); b.room(3, { c: 'gap' }).room(6).sw(2); b.room(8, { c: 'sp' }); b.put('saw', 3, { h: 1, dx: 1.5 }); b.room(6).sw(3).put('station', 5); box(1);
     b.room(9, { f: 'sp' }); b.room(6).sw(3); b.room(3).popAt(3, 1); b.room(3).popAt(3, -1); b.room(3); b.holeBridge(5, 1); b.room(3); b.room(3, { c: 'sp' }); b.room(8).goal(4);
     b.fill(-1, -10, -1, 1); b.fill(b.x, -10, b.x, 1);
+    return b.build();
+  });
+
+  // 8. 온오프 ─ 스위치를 머리로 받으면 맵 전체의 블록이 바뀐다. ON이든 OFF든 길은 늘 하나 있다
+  defs.push(() => {
+    const b = B({ id: 'onoff', name: '온오프 블록', desc: '스위치를 머리로 받으면 온 맵의 블록이 바뀐다', tip: '상대가 블록 위에 있을 때 스위치를 받아라', theme: 'onoff', deep: true, padT: 9 });
+    const L = 'lava', S = 'spike';
+    b.go(8).start_().put('station', 1).go(8).osw(4).put('box', 1).strip('AAABBBAAABBB', L).go(4).sp(1).go(4).put('mon', 1, { r: 2 }).wall('A').go(3).wall('B').go(5).osw(3).put('bomb', 1);
+    b.strip('AABBAABBAABB', S).go(5).put('station', 3).pop(3).go(4).put('box', 1);
+    b.up(2).strip('AAABBB', L).up(2).strip('AAABBB', L).up(2).go(6).osw(3).put('boulder', 1, { h: 8 }).put('lever', 5).sp(2).go(4);
+    b.strip('BBBAAABBBAAA', L).go(3).put('saw', 0, { h: 0.6, dx: 1.3 }).go(4).put('box', 1).tsp(2, 2.4, 0.9).go(5).put('station', 2).osw(4, 4);
+    b.strip('AAABBBAAABBBAAA', S).go(4).put('lever', 1, { next: 1 }).bridge(5, L).go(4).put('mon', 1, { r: 1 }).down(2).go(4).wall('B').go(2).wall('A').go(3).put('bomb', 1).gap(3, L).go(5).osw(3).put('box', 1);
+    b.up(2).strip('BBBAAA', L).up(2).strip('BBBAAA', L).up(2).go(6).put('station', 3).pop(2).go(4).jet(2.6, 1, 0).go(2).jet(2.6, 1, 0.6).go(4).put('box', 1).osw(2);
+    b.strip('AABBAABBAABBAABB', L).go(4).put('boulder', 1, { h: 8 }).sp(2).go(4).down(3).go(5).put('mon', 2, { r: 1 }).go(3).put('bomb', 1);
+    b.strip('AAABBBAAABBB', S).go(6).put('station', 3).osw(1).put('box', 1).wall('A').go(3).pop(3).go(3).put('lever', 1, { next: 1 }).bridge(5, L).go(4).tsp(2, 2.4, 0.9).go(4).osw(2);
+    b.strip('BBBAAABBBAAABBB', L).go(3).pop(2).go(7).goal(4);
     return b.build();
   });
 
