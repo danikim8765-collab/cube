@@ -15,7 +15,8 @@ function audio() {
 }
 const setVol = () => { if (gain) gain.gain.value = (save.vol / 100) ** 1.6; };
 const play = (k, at = 0, g = 1) => { if (!ac) return; const s = ac.createBufferSource(), v = ac.createGain(); s.buffer = sfx[k]; v.gain.value = g; s.connect(v); v.connect(gain); s.start(at); return s; };
-function stopSong(drop) { if (!src) return; const s = src; src = null; try { if (drop) { s.playbackRate.setTargetAtTime(.25, ac.currentTime, .12); s.g.gain.setTargetAtTime(0, ac.currentTime, .13); s.stop(ac.currentTime + .7); } else s.stop(); } catch (e) {} }
+let fading = null;
+function stopSong(drop) { if (!drop && fading) { try { fading.stop(); } catch (e) {} fading = null; } if (!src) return; const s = src; src = null; try { if (drop) { fading = s; s.playbackRate.setTargetAtTime(.25, ac.currentTime, .12); s.g.gain.setTargetAtTime(0, ac.currentTime, .13); s.stop(ac.currentTime + .7); } else s.stop(); } catch (e) {} }
 // 게임 시계는 화면 시계로 흐른다. 소리와의 차이(map)와 소리 지연(hw)은 프레임마다 아주 조금씩만 따라가서
 // 기기가 보고하는 값이 흔들려도 게임이 멈칫하거나 거꾸로 가지 않는다.
 let hw = 0, far = 0;
@@ -39,12 +40,19 @@ function newRun(o) { // o: {practice, demo, from}
   if (!o.demo) { const id = LV[cur].id; save.tries[id] = (save.tries[id] || 0) + 1; G.attempt = save.tries[id]; store(); }
   if (o.from) while (G.k < L.inputs.length && L.inputs[G.k].t < st.t - 1e-9) G.k++;
   if (o.from && G.held.size && (st.mode === 'ship' || st.mode === 'wave')) st.held = true; // 누른 채로 다시 시작하면 이어서 누른 것으로 친다
-  document.body.dataset.practice = o.practice ? 1 : 0; R.reset(); begin(o.from ? .75 : .12);
+  document.body.dataset.practice = o.practice ? 1 : 0; R.reset(); begin(o.from ? 0 : .12);
   $('tag').textContent = o.demo ? '시범' : o.practice ? '연습' : ''; const b = save[o.practice ? 'prac' : 'best'][LV[cur].id] || 0; $('mark').style.left = b + '%'; $('mark').hidden = !b;
 }
 function begin(lead) { // 지금 박자부터 소리를 튼다
   const s = songs[LV[cur].id]; G.b0 = G.beat; G.lead = lead;
+  if (ac && s && !lead) return launch(s);
   if (ac && s) { stopSong(); src = ac.createBufferSource(); src.g = ac.createGain(); src.buffer = s; src.connect(src.g); src.g.connect(gain); G.a0 = ac.currentTime + lead; src.start(G.a0, G.beat * spb()); map = null; syncClock(performance.now()); } else G.a0 = performance.now() / 1000 + lead;
+}
+// 준비 시간 없이 바로 출발: 게임은 지금 박자에서 곧장 흐르고, 소리는 기기의 소리 지연만큼 앞선 곳부터 틀어 박자를 맞춘다
+function launch(s) {
+  const now = performance.now(), d = now / 1000 - ac.currentTime; if (map === null || Math.abs(d - map) > .06) { map = d; hw = hwNow(); } far = 0;
+  const t = audioTime(now), from = G.beat * spb(); G.a0 = t - lag(); const at = t + Math.max(.02, -lag() + .005);
+  stopSong(); src = ac.createBufferSource(); src.g = ac.createGain(); src.buffer = s; src.connect(src.g); src.g.connect(gain); src.g.gain.setValueAtTime(0, at); src.g.gain.linearRampToValueAtTime(1, at + .012); src.start(at, from + at - G.a0);
 }
 const lag = () => save.off / 1000 + hw;
 const beatAt = now => G.b0 + (audioTime(now) - G.a0 - lag()) / spb();
@@ -138,7 +146,7 @@ function frame(now) {
   else if (view === 'play') {
     syncClock(now);
     if (raw > .6 && !G.st.dead) return pause();
-    if (G.st.dead) { if (now - G.deadAt > (G.newBest ? 1150 : 750)) again(); }
+    if (G.st.dead) { if (now - G.deadAt > (G.practice ? 250 : G.newBest ? 1150 : 750)) again(); }
     else if (G.wonAt) { G.beat += dt / spb(); if (now - G.wonAt > 1700) return result(); }
     else { const b = beatAt(now); G.wait = b < G.b0 && G.b0 > 0 ? Math.min(1, (G.b0 - b) * spb()) : 0; G.beat = Math.max(G.b0 > 0 ? G.b0 : -1, b); advance(G.beat); }
     const p = G.wonAt ? 100 : Math.max(0, G.st.t / G.L.end * 100); $('fill').style.width = p + '%'; $('pct').textContent = Math.floor(p) + '%';
