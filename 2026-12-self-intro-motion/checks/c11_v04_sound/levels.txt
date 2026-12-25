@@ -1,0 +1,16 @@
+samples 1440000 peak 0.8317638039588928 last 0.1s peak 0.00012246576079633087
+bar  0 f  0: rms  -25.8 dB  peak -10.5
+bar  1 f 64: rms  -21.6 dB  peak  -7.6
+bar  2 f128: rms  -20.5 dB  peak  -5.8
+bar  3 f192: rms  -20.7 dB  peak -11.9
+bar  4 f256: rms  -18.7 dB  peak  -5.6
+bar  5 f320: rms  -12.9 dB  peak  -1.6
+bar  6 f384: rms  -12.5 dB  peak  -1.6
+bar  7 f448: rms  -13.9 dB  peak  -1.6
+bar  8 f512: rms  -21.8 dB  peak  -7.3
+bar  9 f576: rms  -17.5 dB  peak  -2.5
+bar 10 f640: rms  -11.2 dB  peak  -1.6
+bar 11 f704: rms  -14.4 dB  peak  -1.6
+bar 12 f768: rms  -20.2 dB  peak  -5.9
+bar 13 f832: rms  -26.6 dB  peak -12.7
+bar 14 f896: rms  -88.1 dB  peak -75.7

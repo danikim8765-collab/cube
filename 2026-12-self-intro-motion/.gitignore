@@ -1,0 +1,7 @@
+# 다시 만들 수 있거나 큰 파일은 커밋하지 않는다
+build/
+renders/
+output.mp4
+checks/**/*.ppm
+checks/**/*.png
+__pycache__/
