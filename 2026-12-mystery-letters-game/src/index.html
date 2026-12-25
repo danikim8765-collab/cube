@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>본그림자</title>
+<meta name="claude:search" content="본그림자(Umbra)는 편지로 푸는 한국어 추리 게임이다. 밤의 천문대 책상에 앉아 도착한 답장을 뜯어 읽고, 서로 어긋나는 두 문장을 찾아 다시 묻고, 시간표를 맞춘다. 손글씨 편지지와 스탠드 불빛, 창밖의 월식이 나오는 어두운 화면이며 태블릿 가로와 PC에서 한다. mystery letter detective puzzle game.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="theme-color" content="#0a111f">
+<style>
+/*CSS*/
+</style>
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+
+<section id="title" class="scene" aria-label="제목 화면">
+  <div class="cover"><img id="hill" alt="" draggable="false"></div>
+  <div class="t-box">
+    <h1>본그림자</h1>
+    <p class="t-sub">다섯 통의 답장으로 그 밤을 다시 맞춘다</p>
+    <nav class="t-menu"></nav>
+  </div>
+</section>
+
+<section id="desk" class="scene" aria-label="관리실 책상">
+  <div class="cover" id="room">
+    <div id="lampL"></div><div id="moonL"></div><div id="spots"></div>
+  </div>
+  <p id="goal" role="status"></p>
+</section>
+
+<section id="table" class="scene wood" aria-label="책상 위에 펼친 편지">
+  <header class="bar">
+    <button class="lnk" data-act="desk">책상으로</button>
+    <p id="goal2"></p>
+    <button class="lnk" data-act="note">수첩</button>
+    <button class="lnk" data-act="set">설정</button>
+  </header>
+  <div class="panes"><div class="pane" id="L"></div><div class="pane" id="R"></div></div>
+  <footer id="tray" hidden></footer>
+</section>
+
+<section id="env" class="scene wood" aria-label="봉투"></section>
+<section id="sheet" class="scene wood" aria-label="편지"></section>
+<section id="record" class="scene wood" aria-label="사건 기록"></section>
+<section id="dark" class="scene" aria-live="polite"></section>
+<section id="call" class="scene" aria-live="polite"></section>
+
+<div id="pick" role="toolbar" hidden></div>
+<div id="modal" hidden></div>
+<div id="toast" role="status"></div>
+<div id="fade"></div>
+<div id="turn"><p>기기를 가로로 돌려 주세요</p></div>
+<button id="gear" data-act="set">설정</button>
+<script>
+/*ASSETS*/
+</script>
+<script>
+/*GAME*/
+</script>
+</body>
+</html>
